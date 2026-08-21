@@ -1,5 +1,17 @@
 # ShopAgent — Semana AI Data Engineer 2026
 
+## Propósito Deste Projeto (leia antes de qualquer outra coisa)
+
+Este repositório tem propósito duplo — **não é só o case do ShopAgent**:
+1. **Canvas de prática** para todos os módulos da Formação AI Data Engineer (26 módulos, 3 layers).
+2. **Fábrica de templates portáteis** — metodologias (ex: Spec-Driven Development) devem virar
+   artefatos reaplicáveis em outros projetos de trabalho, não ficar amarradas ao ShopAgent.
+
+O fluxo completo de como aulas viram KB/templates está em **`LEARNING_CHARTER.md`** — leia esse
+arquivo antes de decidir onde um novo conteúdo de aula deve morar (`.claude/kb/` vs
+`.claude/skills/` vs `spec/`). O restante deste arquivo documenta o case ShopAgent, que continua
+sendo o projeto-base usado para validar cada novo conceito/template.
+
 ## Project Overview
 
 Multi-agent e-commerce AI system built across 4 live nights (April 13-16, 2026) + 1 podcast.
