@@ -1,0 +1,947 @@
+{
+  "metadados": {
+    "titulo_projeto": "Cockpit de Automação e Inteligência de Processos RPA na Celonis",
+    "dominio_principal": "Process Mining object-centric (OCPM) sobre logs de execução de RPA, com camada de ROI auditável",
+    "ferramentas_e_tecnologias": [
+      "Celonis Platform (Data Integration, Objects and Events, Perspectives, Knowledge Model, Studio Views)",
+      "Vertica (motor SQL das transformations)",
+      "Oracle / SQL Server (origem dos logs — SQL legado em T-SQL)",
+      "PQL (Process Query Language)",
+      "YAML (Knowledge Model e Views)",
+      "Automation Anywhere (plataforma RPA de origem dos logs)",
+      "Python/pandas (análise exploratória da amostra e geração de dados sintéticos)"
+    ],
+    "nivel": "Avançado — exige domínio de modelagem de dados, SQL analítico e conceitos de process mining object-centric",
+    "objetivo_do_projeto": "Construir um cockpit que mostre (a) o fluxo real de execução de cada bot no Process Explorer e (b) o ROI auditável de cada automação, com rateio de investimento por gerência, partindo de uma tabela bruta de logs de RPA."
+  },
+
+  "classificacao_skill_vs_kb": {
+    "candidatos_a_skill_portatil": [
+      "Análise exploratória da amostra ANTES de modelar: perfil de nulos, cardinalidade, unicidade da chave proposta, ranges de data, distribuição por hora/dia da semana",
+      "Teste empírico da chave primária proposta pelo cliente contra os dados reais, medindo duplicatas antes de escrever qualquer código",
+      "Regra universal de integridade: toda coluna do PARTITION BY deve aparecer no ID gerado, e na mesma granularidade",
+      "Princípio de ID imutável: chave nunca usa valor derivado de tabela de referência editável",
+      "Separação entre 'rejeitar' (sai da base) e 'fora de escopo' (fica na base, sai da análise), com coluna única de flag para a camada analítica",
+      "Detecção e correção de mojibake (UTF-8 lido como Latin-1) antes de agrupar por texto",
+      "Sessionização de log sem identificador de execução: gap temporal dentro de partição (entidade + host + usuário)",
+      "Reconstrução de granularidade dupla (execução × transação) quando o log só tem o grão fino",
+      "Eventos sintéticos de início e fim para dar fluxo a processos com atividade única",
+      "Classificação de outlier por desvio do padrão da própria entidade, em vez de regra global fixa (ex.: fim de semana, horário)",
+      "Geração de dataset sintético com sujeira plantada e manifesto auditável, como teste de aceite da limpeza",
+      "Tabela de auditoria de descarte (rejeitados com motivo) como requisito de auditabilidade",
+      "Padrão 'declarado + inferido + origem visível' para atributos que ainda não têm cadastro",
+      "Congelamento de valor semeado na primeira carga, para impedir que histórico mude sozinho ao recarregar origem",
+      "Padrão de flag de qualidade (audit automático + manual + efetivo) que sinaliza sem excluir",
+      "Modelo de ROI com cada termo da fórmula em coluna visível, refazível na calculadora",
+      "Exposição da incerteza como indicador (ex.: % de dado inferido, valor certificado × total) em vez de omitir o registro",
+      "Carry-forward bidirecional em tabela de referência anual, com flag de origem do valor",
+      "Rateio de investimento compartilhado entre N entidades, com N e valor cheio expostos junto do rateado",
+      "Diagnóstico de sobreposição temporal para validar se duração declarada é somável",
+      "Checkpoints bloqueantes após cada carga (unicidade, valores não mapeados, nulos em campo crítico, idempotência)",
+      "Cadastro em tabela em vez de hardcode para de-para, aliases e exceções",
+      "Consulta pré-insert que valida a chave antes de gravar, evitando recarga de base grande"
+    ],
+    "candidatos_a_kb_celonis": [
+      "Convenção de nomes de tabela OCPM: o_custom_*, e_custom_*, r_custom_*, r_e_custom_*",
+      "Boas práticas de ID: separador '::', prefixo do tipo, ID o mais curto possível (usado no particionamento do motor)",
+      "Sintaxe de transformation de objeto: relação declarada como COLUNA no script de Attributes",
+      "Sintaxe de transformation de evento: objeto RAIZ vira coluna em Attributes; vínculos adicionais exigem script separado na subpasta Relationships",
+      "Falha silenciosa: relação declarada no lugar errado carrega 0 linhas com status Success",
+      "Perspectiva: apenas um caminho de relação por par de objetos; ciclos precisam ser quebrados",
+      "Perspectiva exige criação de versão do OCDM + deploy antes de o Knowledge Model enxergá-la",
+      "Event Log: lead object define o que é um 'caso'",
+      "Event Log: sorting column obrigatória quando timestamps empatam, sob pena de gerar variantes inexistentes",
+      "Event Log: relabel por atributo de texto substitui a criação de N tipos de evento",
+      "Event Log: relabel com atributo numérico gera agrupamento por valor distinto e pode estourar limites",
+      "Aba Event Logs da Perspectiva serve para eventos INDIRETAMENTE conectados ao lead object",
+      "Event logs gerados pelo sistema (prefixo el_) não podem ser marcados como default",
+      "Criação de event log no Perspective Builder está sendo descontinuada em favor do Knowledge Model",
+      "PQL: NULLIF não é suportado — usar CASE WHEN como guarda de divisão por zero",
+      "PQL: PU_COUNT, PU_COUNT_DISTINCT, VARIANT, CALC_THROUGHPUT, REMAP_TIMESTAMPS, DAYS_BETWEEN, SECONDS_BETWEEN, ROUND_MONTH, ROUND_DAY, TODAY",
+      "Knowledge Model: o ID real do KPI usado em KPI(...) é um slug gerado do Display Name, não o ID digitado",
+      "Knowledge Model: acentos no Display Name viram '_' no ID gerado",
+      "Estrutura YAML do Knowledge Model: records/attributes, kpis, filters, variables, eventLogsV2",
+      "Estrutura YAML de View: metadata, tabs (grid.elements + components), dataSources com attributes e referencedEntity",
+      "Tipos de componente de View: kpi-list, table, columns-line-chart, columns-chart, process-explorer, variant-explorer, text-box, filter-dropdown, quick-filters, date-range",
+      "Editor YAML: lint reclama de propriedades que o backend aceita (isDataModelFromBG, type: ATTRIBUTE)",
+      "Editor YAML: entradas inválidas podem ser descartadas silenciosamente ao salvar",
+      "Vertica: CONDITIONAL_TRUE_EVENT para sessionização",
+      "Vertica: funções analíticas não podem ser aninhadas (erro 3587) — pré-calcular LAG em CTE",
+      "Vertica: concatenação com || retorna NULL se qualquer termo for NULL (violação de NOT NULL, SQLSTATE 23502)",
+      "Vertica: UPDATE não aceita função analítica direta — usar tabela temporária + MERGE",
+      "Vertica: SEGMENTED BY HASH para tabelas grandes, UNSEGMENTED ALL NODES para tabelas de referência pequenas",
+      "Tipos de atributo OCPM: String, Long integer, Datetime, Floating point, Boolean",
+      "Referência a tabela de objeto dentro de transformation: \"o_custom_X\" direto, sem prefixo DATASOURCE",
+      "Referência a tabela do data pool: <%=DATASOURCE:NOME_DO_POOL%>.\"TABELA\""
+    ]
+  },
+
+  "metodologia_fluxo_processo": [
+    {
+      "ordem": 1,
+      "fase": "Leitura do pedido e diagnóstico da amostra",
+      "objetivo": "Testar cada premissa do documento de requisitos contra os dados reais antes de escrever qualquer código.",
+      "acoes": [
+        "Ler integralmente o documento de instruções do cliente",
+        "Perfilar o dataset: linhas, colunas, nulos por coluna, cardinalidade, ranges de data",
+        "Testar empiricamente a chave primária proposta pelo cliente e contar duplicatas",
+        "Verificar se as colunas citadas no requisito existem de fato no schema",
+        "Medir o impacto isolado de cada regra de limpeza proposta",
+        "Detectar problemas de encoding, aliases e divergências de identidade",
+        "Produzir documento de diagnóstico com números e backlog de perguntas marcadas por criticidade"
+      ],
+      "decisoes_e_criterios": "Toda premissa do requisito virou uma query. O que não se sustentou nos dados virou bloqueador explícito com número, não opinião. Perguntas foram marcadas como bloqueantes ou não-bloqueantes.",
+      "heuristicas_reaplicaveis": "Nunca aceite a chave primária proposta sem testá-la. Rodar um GROUP BY/HAVING sobre a amostra custa minutos e evita descobrir 41% de duplicatas depois da carga em produção.",
+      "ferramentas_tecnicas_usadas": "Python/pandas sobre o CSV de amostra",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Aceitar o requisito como verdade e começar a codificar; confundir amostra com base completa (a amostra tinha 84 mil linhas, a produção 578 mil).",
+      "pre_requisitos": "Amostra representativa dos dados e o documento de requisitos",
+      "resultado_esperado": "Diagnóstico com bloqueadores quantificados e lista de decisões pendentes do cliente"
+    },
+    {
+      "ordem": 2,
+      "fase": "Geração de dataset sintético para destravar modelagem",
+      "objetivo": "Construir e validar a modelagem quando o dado real ainda não tem a estrutura futura esperada.",
+      "acoes": [
+        "Reproduzir o cenário descrito no requisito em dados sintéticos, com o schema idêntico ao de produção",
+        "Plantar variantes de processo (caminho feliz, retentativa, aborto, exceção)",
+        "Plantar sujeira controlada, uma linha por regra de limpeza, com manifesto auditável",
+        "Fixar seed para reprodutibilidade",
+        "Definir teste de aceite: quantas linhas devem sobrar e quais devem cair em rejeitados"
+      ],
+      "decisoes_e_criterios": "O dado sintético usa o mesmo schema da origem para poder ser carregado no mesmo pipeline sem adaptação. Prefixo identificável (DEMO_) permite excluir tudo com um WHERE quando não for mais necessário.",
+      "heuristicas_reaplicaveis": "Quando o dado real não tem a estrutura futura, gere dado sintético com a forma esperada em vez de esperar. O dataset com sujeira plantada vira o teste de aceite da limpeza.",
+      "ferramentas_tecnicas_usadas": "Python com seed fixa",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Gerar dados 'limpos demais', que não exercitam as regras de limpeza; não documentar qual regra cada linha suja testa.",
+      "pre_requisitos": "Descrição do cenário futuro pelo cliente",
+      "resultado_esperado": "CSV com schema de produção, variantes reais e manifesto do que deve ser descartado"
+    },
+    {
+      "ordem": 3,
+      "fase": "Limpeza e construção de identidade",
+      "objetivo": "Transformar o log bruto em base confiável, com IDs únicos e rastreabilidade do que foi descartado.",
+      "acoes": [
+        "Normalizar encoding antes de qualquer agrupamento por texto",
+        "Normalizar valores categóricos (caixa, sufixos, vazios)",
+        "Extrair informação estruturada de campos de caminho/path",
+        "Resolver identidade canônica (aliases, nulos recuperáveis)",
+        "Classificar cada linha: rejeitada, fora de escopo, ou válida",
+        "Sessionizar para reconstruir o grão superior",
+        "Gerar IDs com desempate",
+        "Gravar rejeitados com motivo",
+        "Carregar de forma incremental por anti-join"
+      ],
+      "decisoes_e_criterios": "Duas categorias distintas de exclusão: 'rejeitada' sai da base; 'fora de escopo' fica na base e sai da análise. A segunda existe porque remover linha do meio de uma sessão quebra a sessionização.",
+      "heuristicas_reaplicaveis": "Antes de descartar por regra global (fim de semana, horário), verifique se o comportamento é recorrente na entidade — se for agenda, não é lixo. Classifique por desvio do padrão da própria entidade.",
+      "ferramentas_tecnicas_usadas": "SQL Vertica com tabelas temporárias, funções analíticas e MERGE",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Partição do ROW_NUMBER divergir da composição do ID; usar valor mutável no ID; descartar linha que quebra a sessionização; filtrar por negação em campo com mais de dois valores.",
+      "pre_requisitos": "Decisões do cliente sobre cada regra de limpeza",
+      "resultado_esperado": "Tabela cumulativa limpa + tabela de rejeitados auditável"
+    },
+    {
+      "ordem": 4,
+      "fase": "Unificação de cadastro e ciclo de vida",
+      "objetivo": "Consolidar as fontes de metadados e derivar atributos de ciclo de vida que ainda não existem como cadastro.",
+      "acoes": [
+        "FULL OUTER JOIN entre as fontes de cadastro, com precedência declarada",
+        "Normalizar chave de agrupamento organizacional",
+        "Observar ciclo de vida no log (primeira e última ocorrência)",
+        "Semear tabela de cadastro na primeira carga e congelar",
+        "Derivar status e flags de qualidade",
+        "Calcular o denominador de rateio por período"
+      ],
+      "decisoes_e_criterios": "FULL OUTER JOIN de propósito: entidade presente em só uma das fontes não pode desaparecer. Valor semeado congela — recarregar origem não muda histórico.",
+      "heuristicas_reaplicaveis": "Para atributo que ainda não tem cadastro, use o padrão declarado + inferido + origem visível. Tudo a jusante lê só a coluna efetiva, então o cadastro pode ser preenchido aos poucos sem reescrever nenhuma regra.",
+      "ferramentas_tecnicas_usadas": "SQL com window functions e normalização de texto",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Recalcular o valor inferido a cada carga, fazendo o histórico mudar sozinho; deixar variações de grafia criarem grupos duplicados no denominador do rateio.",
+      "pre_requisitos": "Tabela de log limpa carregada",
+      "resultado_esperado": "Cadastro unificado com ciclo de vida e denominador de rateio por período"
+    },
+    {
+      "ordem": 5,
+      "fase": "Tabela de referência de custos",
+      "objetivo": "Transformar cadastro de custos sem chave de join em dicionário de constantes por período.",
+      "acoes": [
+        "Declarar explicitamente quais linhas de custo alimentam cada componente",
+        "Pivotar para uma linha por período",
+        "Aplicar carry-forward bidirecional",
+        "Marcar a origem de cada valor (vigência própria ou herdada)",
+        "Validar que nenhum período ficou sem valor crítico"
+      ],
+      "decisoes_e_criterios": "Sem chave de join, a tabela é dicionário e não dimensão. Uma linha por período elimina risco de fan-out. Filtro por valor exato, nunca LIKE genérico.",
+      "heuristicas_reaplicaveis": "Quando existem linhas concorrentes para o mesmo componente, declare a escolha numa tabela de escopo em vez de embutir no SQL. Assim a correção não exige mexer em código.",
+      "ferramentas_tecnicas_usadas": "SQL com LAST_VALUE/FIRST_VALUE IGNORE NULLS",
+      "erros_comuns_ou_armadilhas_nesta_fase": "LIKE genérico casar com a linha errada e o MAX() escolher o valor mais caro; período sem valor zerar o cálculo em silêncio.",
+      "pre_requisitos": "Valores reais da tabela de custos conferidos",
+      "resultado_esperado": "Uma linha por período, com todos os componentes preenchidos e origem rastreável"
+    },
+    {
+      "ordem": 6,
+      "fase": "Modelo financeiro auditável",
+      "objetivo": "Calcular o retorno com cada termo da fórmula visível e refazível.",
+      "acoes": [
+        "Montar o fato por entidade × período",
+        "Trazer o custo por período via join de período",
+        "Trazer o denominador de rateio",
+        "Expor cada termo em coluna própria",
+        "Calcular resultado e razão",
+        "Produzir consolidado por área",
+        "Produzir duas leituras: certificada e total"
+      ],
+      "decisoes_e_criterios": "Nenhuma conta escondida. O denominador do rateio e o valor cheio aparecem ao lado do rateado.",
+      "heuristicas_reaplicaveis": "Modelo de retorno que nunca dá negativo não é modelo, é carimbo. Valide a fórmula nos dois extremos, incluindo um caso deliberadamente negativo.",
+      "ferramentas_tecnicas_usadas": "SQL com CTEs e joins por período",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Somar duração de linhas que se sobrepõem; contar volume de registros de preparação junto com os de transação; usar negação em filtro de tipo.",
+      "pre_requisitos": "Cadastro unificado e tabela de custos por período",
+      "resultado_esperado": "Uma linha por entidade × período, com fórmula auditável"
+    },
+    {
+      "ordem": 7,
+      "fase": "Modelagem object-centric",
+      "objetivo": "Levar o dado preparado para objetos e eventos, com cardinalidade explícita e sem ciclos.",
+      "acoes": [
+        "Definir objetos por grão, não por tabela de origem",
+        "Definir cardinalidade de cada relação",
+        "Escolher um único caminho por par de objetos",
+        "Definir tipos de dado de cada atributo",
+        "Definir eventos: quantos tipos e qual o objeto raiz de cada um",
+        "Criar eventos sintéticos de marco quando o processo tem atividade única",
+        "Adicionar coluna de ordenação quando timestamps podem empatar"
+      ],
+      "decisoes_e_criterios": "Um tipo de evento com atributo de nome, em vez de N tipos, quando as atividades são muitas e mudam. Granularidade dupla quando o log tem só o grão fino mas a análise precisa do grão superior.",
+      "heuristicas_reaplicaveis": "O objeto líder define o que é um caso no explorador de processo. Escolha o grão que produz 'uma execução = um traço'; grãos acima ou abaixo produzem diagramas inúteis.",
+      "ferramentas_tecnicas_usadas": "Celonis Objects and Events + transformations",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Atalho de relação criar ciclo; declarar vínculo adicional no lugar errado e carregar 0 linhas sem erro; declarar valor monetário como inteiro e zerar o cálculo.",
+      "pre_requisitos": "Camada de preparação estável e validada",
+      "resultado_esperado": "Objetos e eventos carregados, com relações populadas e IDs únicos"
+    },
+    {
+      "ordem": 8,
+      "fase": "Camada semântica e visualização",
+      "objetivo": "Expor indicadores e o fluxo de processo para o usuário final.",
+      "acoes": [
+        "Criar atributos derivados de agrupamento",
+        "Criar indicadores organizados por tema",
+        "Criar filtros reutilizáveis",
+        "Configurar o event log com objeto líder, coluna de ordenação e relabel",
+        "Montar a visualização com abas por tema"
+      ],
+      "decisoes_e_criterios": "Indicadores autocontidos, sem depender de atributo derivado, para reduzir acoplamento. Indicadores de qualidade do dado expostos junto com os de negócio.",
+      "heuristicas_reaplicaveis": "Escreva o nome definitivo do indicador antes de criá-lo — em ferramentas que geram o identificador a partir do nome, renomear depois quebra tudo que referencia.",
+      "ferramentas_tecnicas_usadas": "Knowledge Model (YAML e UI), Views (YAML)",
+      "erros_comuns_ou_armadilhas_nesta_fase": "Colar YAML grande de uma vez e não descobrir onde está o erro; assumir que o identificador do indicador é o que foi digitado.",
+      "pre_requisitos": "Objetos publicados na perspectiva, com versão e deploy",
+      "resultado_esperado": "Cockpit com abas de operação, processo, retorno e qualidade do dado"
+    }
+  ],
+
+  "conhecimento_tecnico_celonis": [
+    {
+      "conceito": "Convenção de nomes de tabela OCPM",
+      "definicao": "Prefixo + namespace + nome. o_ para objeto, e_ para evento, r_ para relação, custom para conteúdo criado por usuário.",
+      "sintaxe_ou_padrao_usado": "o_custom_BOTExecucao · e_custom_BOTAtividade · r_e_custom_BOTAtividade__BOTExecucao",
+      "quando_usar": "Ao escrever transformations que leem ou escrevem em tabelas de objeto/evento.",
+      "gotchas_ou_limitacoes": "A plataforma provisiona a tabela quando o tipo é criado na UI; o nome exato pode variar por versão e deve ser confirmado."
+    },
+    {
+      "conceito": "Boas práticas de ID de objeto e evento",
+      "definicao": "IDs devem ser únicos, curtos e usar separador '::'. O motor usa o ID no particionamento.",
+      "sintaxe_ou_padrao_usado": "'BOTTrx::' || codigoBot || '::' || TO_CHAR(dtInicio,'YYYYMMDDHH24MISS') || '::' || chaveAcao || '::' || seq",
+      "quando_usar": "Sempre que criar objeto ou evento customizado.",
+      "gotchas_ou_limitacoes": "ID duplicado impede a carga da perspectiva. Concatenação com || retorna NULL se qualquer termo for NULL — exige COALESCE em cada termo."
+    },
+    {
+      "conceito": "Relação declarada como coluna na transformation do objeto",
+      "definicao": "Ao declarar uma relação na UI, a Celonis cria uma coluna na transformation do objeto, a ser populada com o ID recriado do objeto de destino.",
+      "sintaxe_ou_padrao_usado": "'BOTMeta::' || l.codigoBot AS \"BOTMetadados\"",
+      "quando_usar": "Relações objeto-objeto.",
+      "gotchas_ou_limitacoes": "Torna redundantes as tabelas r_custom_* separadas para esse vínculo."
+    },
+    {
+      "conceito": "Objeto raiz vs vínculos adicionais em eventos",
+      "definicao": "Cada evento tem UM objeto raiz, declarado como coluna no script de Attributes. Vínculos adicionais exigem script próprio na subpasta Relationships.",
+      "sintaxe_ou_padrao_usado": "Transformation Scripts → Attributes (objeto raiz) | Relationships → <Objeto> → <script>",
+      "quando_usar": "Sempre que um evento se relaciona com mais de um objeto.",
+      "gotchas_ou_limitacoes": "FALHA SILENCIOSA: vínculo adicional colocado como coluna em Attributes não popula nada; a tabela r_e_custom_* carrega com 0 linhas e o job reporta Success."
+    },
+    {
+      "conceito": "Ciclos em perspectiva",
+      "definicao": "Uma perspectiva aceita apenas um caminho explícito de relação por par de objetos.",
+      "sintaxe_ou_padrao_usado": "Cadeia: BOTMetadados → BOTExecucao → BOTTransacao. O atalho BOTMetadados → BOTTransacao fecharia o ciclo e ficou fora.",
+      "quando_usar": "Ao montar a perspectiva.",
+      "gotchas_ou_limitacoes": "Atalhos criados por conveniência de PQL podem fechar ciclo. A relação continua no modelo de dados; só não entra na perspectiva."
+    },
+    {
+      "conceito": "Versão e deploy do OCDM",
+      "definicao": "Após salvar a perspectiva, é preciso criar uma versão do object-centric data model e fazer deploy.",
+      "sintaxe_ou_padrao_usado": "[REVISAR] passos exatos da UI não foram detalhados nesta conversa",
+      "quando_usar": "Antes de o Knowledge Model conseguir referenciar a perspectiva.",
+      "gotchas_ou_limitacoes": "Sem deploy, o objeto líder não aparece na lista ao criar o event log."
+    },
+    {
+      "conceito": "Event Log — lead object",
+      "definicao": "O objeto líder define o que é um caso na análise de processo.",
+      "sintaxe_ou_padrao_usado": "leadObjectId: o_custom_BOTExecucao",
+      "quando_usar": "Ao criar o event log no Knowledge Model.",
+      "gotchas_ou_limitacoes": "Grão fino demais dá um evento por caso (sem fluxo); grão grosso demais colapsa todo o histórico num traço só."
+    },
+    {
+      "conceito": "Event Log — sorting column",
+      "definicao": "Coluna usada para desempatar eventos com timestamp idêntico dentro do mesmo caso.",
+      "sintaxe_ou_padrao_usado": "sortingColumn: seqEvento · ROW_NUMBER() OVER (PARTITION BY idExecucao ORDER BY dtFim, dtInicio, ID)",
+      "quando_usar": "Sempre que o log tiver granularidade de segundo ou menor precisão que os intervalos entre atividades.",
+      "gotchas_ou_limitacoes": "Sem ela, a ordem vem de detalhe de implementação (ordem alfanumérica) e o grafo mostra variantes que não existem."
+    },
+    {
+      "conceito": "Event Log — relabel",
+      "definicao": "Permite diferenciar atividades a partir de um atributo do evento, sem criar um tipo de evento por atividade.",
+      "sintaxe_ou_padrao_usado": "activityDetailAttributes: [ActivityName, nomeEvento] · Três pontinhos → Relabel event → Add attribute",
+      "quando_usar": "Quando há muitas atividades distintas e elas mudam com o tempo.",
+      "gotchas_ou_limitacoes": "Só use atributo de texto. Atributos numéricos geram um agrupamento por valor distinto e podem estourar limites."
+    },
+    {
+      "conceito": "Aba Event Logs da Perspectiva",
+      "definicao": "Serve para incluir eventos que NÃO estão diretamente conectados ao objeto líder, mas alcançáveis pelas relações da perspectiva.",
+      "sintaxe_ou_padrao_usado": "Event log name + Set as default event log + Lead Object",
+      "quando_usar": "Quando o evento se liga a um objeto intermediário e não ao líder.",
+      "gotchas_ou_limitacoes": "A criação de event log no Perspective Builder está sendo descontinuada em favor do Knowledge Model. Event logs gerados pelo sistema (prefixo el_) não podem ser default."
+    },
+    {
+      "conceito": "PQL — NULLIF não suportado",
+      "definicao": "A função NULLIF não existe no PQL da Celonis.",
+      "sintaxe_ou_padrao_usado": "Em vez de NULLIF(x,0), usar: CASE WHEN x = 0 THEN NULL ELSE x END",
+      "quando_usar": "Guarda contra divisão por zero em KPIs de razão.",
+      "gotchas_ou_limitacoes": "Erro retornado: 'Unknown operator: [NULLIF]'."
+    },
+    {
+      "conceito": "Knowledge Model — ID do KPI gerado do Display Name",
+      "definicao": "O identificador usado em KPI(...) é um slug derivado do Display Name, não do ID digitado ao criar.",
+      "sintaxe_ou_padrao_usado": "'# Execucoes' → KPI(\"execucoes\") · 'Tempo médio de rodada (min)' → KPI(\"tempo_m_dio_de_rodada_min_\") · 'Bots por gerência (média)' → KPI(\"bots_por_ger_ncia_m_dia_\")",
+      "quando_usar": "Ao referenciar KPIs em Views ou em outros KPIs.",
+      "gotchas_ou_limitacoes": "Minúsculas; não-alfanumérico vira '_'; acentos viram '_'; marcadores iniciais como # e % são descartados. Renomear o KPI muda o ID e quebra referências."
+    },
+    {
+      "conceito": "Estrutura YAML do Knowledge Model",
+      "definicao": "Blocos principais: records (com attributes), kpis, filters, variables, eventLogsV2.",
+      "sintaxe_ou_padrao_usado": "records: [{id: O_CUSTOM_BOTEXECUCAO, attributes: [{id, displayName, pql, format, type: ATTRIBUTE, attributeSource: KNOWLEDGE_MODEL}]}] · kpis: [{id, displayName, pql, format, unit, type: KPI, origin: PACKAGE}] · filters: [{id, displayName, pql: 'FILTER ...;'}]",
+      "quando_usar": "Ao editar o KM via YAML.",
+      "gotchas_ou_limitacoes": "O lint reclama de propriedades que o backend aceita (isDataModelFromBG, type: ATTRIBUTE). Entradas inválidas podem ser descartadas silenciosamente ao salvar. Variáveis ${...} não resolvidas impedem a validação."
+    },
+    {
+      "conceito": "Estrutura YAML de View",
+      "definicao": "metadata (key, name, knowledgeModelKey, flags) + tabs (cada aba com grid.elements e components) + filters.",
+      "sintaxe_ou_padrao_usado": "grid.elements referenciam componentId; components definem type e settings; settings.dataSources[].attributes[] têm pql: KPI(\"...\"), columnType, aggregation e referencedEntity",
+      "quando_usar": "Ao criar ou editar a View via YAML.",
+      "gotchas_ou_limitacoes": "Não é possível criar o asset colando YAML — é preciso criar a View vazia na UI primeiro. metadata.key precisa bater com a key gerada; knowledgeModelKey precisa bater com a key do KM."
+    },
+    {
+      "conceito": "Tipos de componente de View",
+      "definicao": "Componentes disponíveis observados no sample de produção.",
+      "sintaxe_ou_padrao_usado": "filter-dropdown, text-box, quick-filters, date-range, kpi-list, input-dropdown, table, columns-line-chart, button, process-explorer, pie-chart, columns-chart, stacked-columns-chart, histogram, variant-explorer, pivot-table, image-v, case-explorer, bar-chart",
+      "quando_usar": "Ao montar a View.",
+      "gotchas_ou_limitacoes": "kpi-list e table são os mais robustos; charts dependem do encadeamento visuals → encodings → field → dataSources.attributes.id."
+    },
+    {
+      "conceito": "Vertica — funções analíticas aninhadas",
+      "definicao": "Vertica não aceita função analítica dentro de outra.",
+      "sintaxe_ou_padrao_usado": "Pré-calcular LAG em CTE/tabela temporária e referenciar como coluna comum dentro do CONDITIONAL_TRUE_EVENT",
+      "quando_usar": "Sessionização com detecção de gap.",
+      "gotchas_ou_limitacoes": "Erro documentado: código 3587."
+    },
+    {
+      "conceito": "Vertica — CONDITIONAL_TRUE_EVENT",
+      "definicao": "Incrementa um contador cada vez que uma condição é verdadeira, dentro de uma partição.",
+      "sintaxe_ou_padrao_usado": "CONDITIONAL_TRUE_EVENT(dtFimAnterior IS NULL OR DATEDIFF(second, dtFimAnterior, dtInicio) > 900) OVER (PARTITION BY codigoBot, hostName, userName ORDER BY dtInicio)",
+      "quando_usar": "Sessionização de log sem identificador de execução.",
+      "gotchas_ou_limitacoes": "Todas as colunas da partição precisam entrar no ID gerado."
+    },
+    {
+      "conceito": "Vertica — UPDATE com função analítica",
+      "definicao": "Não é aceito diretamente.",
+      "sintaxe_ou_padrao_usado": "CREATE LOCAL TEMPORARY TABLE com ROW_NUMBER/LAG → MERGE INTO tabela USING temporária",
+      "quando_usar": "Correções em massa que dependem de ordenação.",
+      "gotchas_ou_limitacoes": "Nenhuma além da necessidade da temporária."
+    },
+    {
+      "conceito": "Vertica — segmentação de tabela",
+      "definicao": "Distribuição dos dados entre os nós.",
+      "sintaxe_ou_padrao_usado": "ORDER BY codigoBot, dtInicio SEGMENTED BY HASH(codigoBot) ALL NODES · ORDER BY dataRef UNSEGMENTED ALL NODES",
+      "quando_usar": "HASH para tabelas grandes agregadas por uma chave; UNSEGMENTED para tabelas de referência pequenas usadas em muitos joins.",
+      "gotchas_ou_limitacoes": "UNSEGMENTED replica em todos os nós — só para tabelas pequenas."
+    },
+    {
+      "conceito": "Tipos de atributo OCPM",
+      "definicao": "String, Long integer, Datetime, Floating point, Boolean.",
+      "sintaxe_ou_padrao_usado": "custoSegundoMOI: Floating point · flagAbortada: Boolean · tempoParedeSeg: Long integer",
+      "quando_usar": "Ao criar o tipo de objeto/evento na UI.",
+      "gotchas_ou_limitacoes": "Valor monetário decimal declarado como Long integer é truncado para 0 sem erro. Boolean aceita NULL — a conversão precisa preservar o terceiro estado quando ele for significativo."
+    },
+    {
+      "conceito": "Referência a tabelas em transformations",
+      "definicao": "Tabelas de data pool usam prefixo DATASOURCE; tabelas de objeto são referenciadas diretamente.",
+      "sintaxe_ou_padrao_usado": "<%=DATASOURCE:EXTRACTION_DATA_POOL_RPAMETRICAS%>.\"DEVops_LogsRPA\" · \"o_custom_botexecucao\" AS e",
+      "quando_usar": "Ao escrever transformations de objeto e evento.",
+      "gotchas_ou_limitacoes": "Ler direto da tabela de objeto elimina duplicação de lógica de agregação entre transformations."
+    }
+  ],
+
+  "licoes_aprendidas_feedback_usuario": [
+    {
+      "licao": "Ler o arquivo de instruções em profundidade antes de propor qualquer coisa",
+      "tipo": "correcao",
+      "gatilho": "Primeiro turno do usuário, invocando a skill e pedindo explicitamente 'Leia detalhadamente o arquivo instrucoes_cockpit_rpa_celonis.txt para analisar meu pedido'",
+      "instrucao_para_projetos_futuros": "Em projeto com documento de requisitos anexo, ler integralmente e testar as premissas contra os dados antes de produzir qualquer entregável.",
+      "porque": "O usuário tinha um documento estruturado de requisitos e queria análise, não execução imediata.",
+      "momento_da_conversa": "Primeiro turno"
+    },
+    {
+      "licao": "Quando o dado real não tem a estrutura futura, gerar dado sintético em vez de travar",
+      "tipo": "correcao",
+      "gatilho": "A IA identificou como bloqueador crítico que não existia nenhum registro 'dataprep' na base",
+      "instrucao_para_projetos_futuros": "Ao encontrar bloqueador de estrutura ausente, oferecer geração de dataset sintético com o schema de produção como caminho para destravar a modelagem, em vez de apenas reportar o bloqueio.",
+      "porque": "O usuário respondeu: 'em dados futuros, teremos linhas com esse valor' e pediu 'considere criar e adicionar os registros de um bot fake conforme exemplo do item 6.10, isso vai nos ajudar a ter os insumos iniciais necessários'",
+      "momento_da_conversa": "Após o diagnóstico inicial, ao responder as três primeiras perguntas"
+    },
+    {
+      "licao": "Simplicidade auditável pode vencer sofisticação estatística no rateio de custo",
+      "tipo": "correcao",
+      "gatilho": "A IA recomendou rateio ponderado por tempo de execução como opção mais defensável",
+      "instrucao_para_projetos_futuros": "Ao propor regras de rateio, apresentar a opção simples (divisão igual) como alternativa legítima e explicitar sua virtude: a soma das partes reconstitui o todo por construção, o que é ideal em auditoria.",
+      "porque": "O usuário escolheu 'Dividido igualmente entre os bots' sem justificar, priorizando simplicidade.",
+      "momento_da_conversa": "Resposta às três primeiras perguntas de decisão"
+    },
+    {
+      "licao": "Modelo de dois objetos (execução × transação) foi aceito sem questionamento",
+      "tipo": "confirmacao",
+      "gatilho": "A IA propôs granularidade dupla — BOTExecucao e BOTTransacao — em vez do objeto único do requisito original",
+      "instrucao_para_projetos_futuros": "Quando o log tem só o grão fino mas a análise precisa do grão superior, propor granularidade dupla com justificativa técnica (tempo de parede vs tempo em loop). É aceito quando bem fundamentado.",
+      "porque": "O usuário aceitou implicitamente ao pedir o bot fake para 'seguir com a modelagem dos eventos'",
+      "momento_da_conversa": "Resposta às três primeiras perguntas"
+    },
+    {
+      "licao": "A fonte da verdade da identidade é sempre o campo canônico, não o inferido",
+      "tipo": "correcao",
+      "gatilho": "A IA apresentou 10 divergências entre o código extraído do path e o nomeIniciativa, perguntando qual seria a fonte da verdade",
+      "instrucao_para_projetos_futuros": "Quando há duas fontes possíveis de identidade, perguntar explicitamente qual é canônica; informação derivada deve ser usada apenas como enriquecimento opcional, e só quando fizer sentido.",
+      "porque": "O usuário: 'A fonte da verdade sempre vai ser o nomeIniciativa, as informações do código do path devem ser usadas opcionalmente somente para ajustar e dar mais clareza para os eventos... devemos usar somente se fazer sentido'",
+      "momento_da_conversa": "Rodada de respostas sobre metadados e custos"
+    },
+    {
+      "licao": "Apontar contradição entre duas decisões do usuário antes de implementar",
+      "tipo": "correcao",
+      "gatilho": "O usuário disse que versão 2.0 de automação deveria ser 'tratada como um novo BOT de fato', mas também que nomeIniciativa é a fonte da verdade — duas regras incompatíveis",
+      "instrucao_para_projetos_futuros": "Quando duas decisões do usuário se contradizem, expor a contradição com o dado concreto (5.662 linhas em 5 iniciativas) e oferecer as saídas possíveis, em vez de escolher uma silenciosamente.",
+      "porque": "O usuário reconheceu e mudou para 'Vamos seguir com a opção (i) Versão como atributo'",
+      "momento_da_conversa": "Ao responder sobre V2 de automações"
+    },
+    {
+      "licao": "Modelo de dados não pode ter pontas soltas — atributo derivado precisa de estratégia completa",
+      "tipo": "correcao",
+      "gatilho": "A IA propôs dataGoLive e dataDescontinuacao com fallback do log, mas deixou o comportamento de atualização e de descontinuação em aberto",
+      "instrucao_para_projetos_futuros": "Ao propor atributo derivado, definir também: quando congela, quem sobrescreve, o que acontece na recarga, e como a origem do valor fica visível. Meia definição não é aceitável.",
+      "porque": "O usuário: 'Não posso deixar pontas soltas no nosso modelo de dados'",
+      "momento_da_conversa": "Ao pedir sugestão sobre dataGoLive e dataDescontinuacao"
+    },
+    {
+      "licao": "Contestar regra de limpeza global com evidência nos dados muda a decisão do usuário",
+      "tipo": "confirmacao",
+      "gatilho": "O usuário havia decidido 'Linhas de Final de Semana devem ser descartadas'; a IA mostrou que dois bots rodavam fim de semana em 40 e 23 fins de semana distintos, com 27% e 22% do volume",
+      "instrucao_para_projetos_futuros": "Antes de aplicar regra de descarte global, verificar se o comportamento é recorrente em alguma entidade. Apresentar o número e propor classificação por desvio do padrão da própria entidade.",
+      "porque": "O usuário reverteu: 'vamos entao considerar como válidos os registros do final de semana / Vamos seguir a sua sugestão e descartar por desvio do padrão do próprio BOT'",
+      "momento_da_conversa": "Ao decidir as regras de limpeza finais"
+    },
+    {
+      "licao": "Ampliar janela de horário quando o dado mostra concentração suspeita",
+      "tipo": "confirmacao",
+      "gatilho": "A IA se recusou a descartar 2.728 registros às 21h sem confirmar o fuso horário, e depois apontou 1.454 linhas às 07h como possível agenda de abertura",
+      "instrucao_para_projetos_futuros": "Volume concentrado num horário único é sinal de agenda, não de ruído. Sempre confirmar antes de descartar, e apresentar a distribuição por hora.",
+      "porque": "O usuário ampliou a janela duas vezes: primeiro para 08–22, depois incluindo 07h — recuperando 3.035 e 1.454 linhas respectivamente",
+      "momento_da_conversa": "Duas rodadas distintas de decisão sobre a janela"
+    },
+    {
+      "licao": "O usuário propôs a coluna audit; a IA refinou sem descartar a ideia",
+      "tipo": "confirmacao",
+      "gatilho": "O usuário propôs uma coluna 'audit (S ou N)' para marcar linhas a revisar; a IA apontou dois furos (sobrescrita da marcação manual e ambiguidade sobre o que fazer com N) e propôs o padrão automático + manual + efetivo, sem excluir ninguém",
+      "instrucao_para_projetos_futuros": "Quando o usuário propõe um mecanismo, preservar a intenção e refinar a mecânica, explicitando os furos. Não substituir a ideia por outra.",
+      "porque": "O usuário aceitou: 'Conforme o desenho do audit sem excluir ninguem'",
+      "momento_da_conversa": "Ao enviar METADADOS_BOT e DEVops_CUSTOS"
+    },
+    {
+      "licao": "LIKE genérico em cadastro de custos escolhe a linha errada em silêncio",
+      "tipo": "correcao",
+      "gatilho": "A IA havia escrito o pivot de custos com padrões LIKE ('%VDI%', '%LICEN%', '%RPA AA%') calibrados nos rótulos da planilha, não nos valores reais da coluna",
+      "instrucao_para_projetos_futuros": "Nunca calibrar filtro de cadastro por rótulo de documento. Pedir SELECT DISTINCT dos valores reais antes de escrever o filtro, e usar valor exato ou tabela de escopo declarada.",
+      "porque": "Os dados reais mostraram: '%VDI%' casava com OCI e Azure; '%RPA AA%' com Atendida e Não Atendida; '%LICEN%' com zero linhas. O usuário então declarou explicitamente: 'Considere somente VDI OCI', 'Considere somente Licença Atendida'",
+      "momento_da_conversa": "Após o envio de DEVopsCUSTOS.csv"
+    },
+    {
+      "licao": "Entregar código consolidado, não acúmulo de patches",
+      "tipo": "correcao",
+      "gatilho": "A IA vinha entregando correções como patches incrementais sobre transformations anteriores",
+      "instrucao_para_projetos_futuros": "Após duas ou três correções sobre o mesmo artefato, consolidar num arquivo completo e numerado. Patch acumulado vira dívida de navegação.",
+      "porque": "O usuário: 'Claude, esta muito complexo de entender a sequencia de execucao aqui'",
+      "momento_da_conversa": "Ao pedir a sequência de execução do Data Job"
+    },
+    {
+      "licao": "Quando o usuário demonstra frustração, responder com clareza estrutural e não com mais explicação",
+      "tipo": "correcao",
+      "gatilho": "Sucessão de bugs descobertos a cada camada nova construída",
+      "instrucao_para_projetos_futuros": "Diante de frustração, entregar tabela de 'onde mexer' e checklist executável em vez de mais prosa. E contextualizar honestamente: se os bugs são a mesma causa raiz repetida, dizer isso e quantos pontos ainda podem tê-la.",
+      "porque": "O usuário: 'Poxa vida, parece que cada vez que mexo temos mais bugs para corrigir, isso parece não ter fim!' e 'seja claro e didático!'",
+      "momento_da_conversa": "Após a descoberta do bug do idExecucao"
+    },
+    {
+      "licao": "Conhecimento de domínio do usuário muda o diagnóstico técnico",
+      "tipo": "correcao",
+      "gatilho": "A IA havia diagnosticado a sobreposição de intervalos como possível paralelismo de execução",
+      "instrucao_para_projetos_futuros": "Antes de fechar diagnóstico sobre comportamento operacional, perguntar ao usuário como o sistema realmente opera. A informação de negócio pode eliminar hipóteses inteiras.",
+      "porque": "O usuário: 'hoje NÃO existe execuções simultâneas de processos e usernames diferentes nas máquinas, CADA PROCESSO é executado por vez!' — o que provou que a sobreposição era estrutural no log, não concorrência real",
+      "momento_da_conversa": "Ao reportar 310.896 pares sobrepostos"
+    },
+    {
+      "licao": "Reapresentar arquivos completos e atualizados quando pedido, não apenas o delta",
+      "tipo": "correcao",
+      "gatilho": "A IA havia entregue as correções de seqEvento e tipos Boolean como patch separado",
+      "instrucao_para_projetos_futuros": "Quando o usuário pede reapresentação, entregar os arquivos inteiros com tudo integrado, e informar quais arquivos anteriores podem ser descartados.",
+      "porque": "O usuário: 'Por favor, certifique-se de me reapresentar aqui os arquivos... ATUALIZADOS com as novas correções, isso facilita pra mim'",
+      "momento_da_conversa": "Após a entrega dos tipos de dados e do seqEvento"
+    },
+    {
+      "licao": "Exemplos reais do ambiente do usuário revelam padrões que a documentação não mostra",
+      "tipo": "correcao",
+      "gatilho": "A IA havia escrito as transformations de evento lendo do data pool com prefixo DATASOURCE, por não saber se tabelas de objeto eram referenciáveis",
+      "instrucao_para_projetos_futuros": "Pedir exemplos reais de artefatos já em produção no ambiente do usuário antes de escrever código para plataforma pouco documentada. Eles revelam convenções que a documentação omite.",
+      "porque": "O usuário anexou dois exemplos de transformation de evento que mostravam LEFT JOIN direto em \"o_custom_DetalhamentoFaturasMetra\", eliminando a duplicação de lógica de agregação",
+      "momento_da_conversa": "Ao pedir a T06 atualizada"
+    },
+    {
+      "licao": "O usuário identificou a mecânica de relações de evento e pediu que fosse registrada como lição",
+      "tipo": "confirmacao",
+      "gatilho": "A carga mostrou quatro tabelas r_e_custom_* com 0 linhas; a IA diagnosticou que só o objeto raiz vai como coluna",
+      "instrucao_para_projetos_futuros": "Registrar em documento persistente as particularidades de plataforma descobertas em produção, especialmente as que falham em silêncio.",
+      "porque": "O usuário: 'Essa é uma particularidade importante para termos aqui como lição aprendida sobre como e onde devemos estabelecer tais relacionamentos!'",
+      "momento_da_conversa": "Após a segunda carga dos eventos"
+    },
+    {
+      "licao": "Abandonar colagem de YAML em massa quando ela falha de forma opaca",
+      "tipo": "correcao",
+      "gatilho": "A IA entregou o Knowledge Model completo em YAML; ao colar, só 7 métricas apareceram e não foi possível identificar quais falharam",
+      "instrucao_para_projetos_futuros": "Quando colagem em massa falha sem diagnóstico claro, mudar para criação item a item com catálogo copiável, e reescrever os itens para serem autocontidos (sem dependência entre eles).",
+      "porque": "O usuário: 'Vamos mudar a estratégia, passe aqui pra mim os KPIs para que eu construa manualmente no KM'",
+      "momento_da_conversa": "Após a tentativa de colar o KM completo"
+    },
+    {
+      "licao": "NULLIF não é suportado no PQL da Celonis",
+      "tipo": "correcao",
+      "gatilho": "A IA usou NULLIF como guarda de divisão por zero em 8 KPIs de razão",
+      "instrucao_para_projetos_futuros": "Em PQL, usar CASE WHEN como guarda de divisão por zero. Não assumir disponibilidade de funções SQL padrão.",
+      "porque": "O usuário reportou o erro literal: 'Unknown operador: [NULLIF]' e corrigiu manualmente com CASE WHEN",
+      "momento_da_conversa": "Após criar os KPIs manualmente"
+    },
+    {
+      "licao": "O ID de KPI usado em PQL é gerado do Display Name, não do ID digitado",
+      "tipo": "correcao",
+      "gatilho": "A IA gerou a View inteira referenciando KPIs pelo ID que havia proposto (RPA_Metric_...), que não existia",
+      "instrucao_para_projetos_futuros": "Em ferramentas que derivam identificador do nome de exibição, confirmar o identificador real antes de escrever qualquer referência. Solicitar de-para ao usuário quando os itens já foram criados.",
+      "porque": "O usuário anexou planilha de de-para com 22 pares mostrando a diferença",
+      "momento_da_conversa": "Após criar os KPIs manualmente e receber o de-para"
+    },
+    {
+      "licao": "Evitar caracteres especiais e acentos em nomes de KPI",
+      "tipo": "correcao",
+      "gatilho": "A IA nomeou KPIs com acentuação ('% Execuções abortadas', 'Tempo médio de rodada'), gerando IDs ilegíveis",
+      "instrucao_para_projetos_futuros": "Nomear KPIs sem acentos e sem caracteres especiais além do marcador inicial. O nome vira identificador.",
+      "porque": "O usuário: 'evite fazer uso de caracteres especiais ($éãõç) por exemplo: Ao invés do Nome % Execuções abortadas opte por % Execucoes abortadas'",
+      "momento_da_conversa": "Última rodada de lições aprendidas"
+    },
+    {
+      "licao": "Prefixar nomes de KPI com # para organizar o Knowledge Model",
+      "tipo": "correcao",
+      "gatilho": "Nem todos os KPIs propostos seguiam padrão de prefixo",
+      "instrucao_para_projetos_futuros": "Adotar prefixo consistente nos nomes de KPI para agrupamento visual no KM.",
+      "porque": "O usuário: 'Para nome de KPIs sempre inicie com # isso ajuda a deixar organizado nosso KM'",
+      "momento_da_conversa": "Última rodada de lições aprendidas"
+    },
+    {
+      "licao": "Toda métrica precisa de descrição autoexplicativa",
+      "tipo": "confirmacao",
+      "gatilho": "A IA escreveu descrições detalhadas em alguns KPIs, explicando o que entra, o que fica de fora e como ler — exemplo citado: '% Execuções abortadas'",
+      "instrucao_para_projetos_futuros": "Padronizar descrição substantiva em todo indicador, cobrindo escopo, exclusões e ressalvas de leitura. Beneficia também assistentes de IA que consomem o modelo semântico.",
+      "porque": "O usuário: 'é importante que todos os indicadores tenham um texto auto explicativo semelhante ao que vc fez por exemplo do KPI % Execuções abortadas'",
+      "momento_da_conversa": "Última rodada de lições aprendidas"
+    },
+    {
+      "licao": "Ser mais explícito sobre onde e como aplicar artefatos na UI",
+      "tipo": "correcao",
+      "gatilho": "A IA entregou o YAML do KM sem detalhar o procedimento de aplicação na interface",
+      "instrucao_para_projetos_futuros": "Ao entregar artefato que exige passos de UI, detalhar: onde clicar, o que criar antes, o que fazer backup, e em que ordem.",
+      "porque": "O usuário: 'Pode ser um pouco mais detalhista onde devo colocar o código YAML? Devo criar algum kpis inicialmente no KM ou criar alguma View inicial manualmente?'",
+      "momento_da_conversa": "Após a entrega do KM em YAML"
+    },
+    {
+      "licao": "Manter no cockpit apenas métricas cujo dado é confiável",
+      "tipo": "confirmacao",
+      "gatilho": "A IA excluiu tempoLoopSeg, tempoDataprepSeg e tempoOciosoSeg do KM e da View enquanto o durEtapaSeg não fosse aplicado",
+      "instrucao_para_projetos_futuros": "Métrica que exibiria valor falso (não apenas incompleto) deve ficar fora do produto até a causa ser resolvida. Documentar a exclusão e a condição de retorno.",
+      "porque": "O usuário aceitou sem contestar, tendo confirmado antes que aplicaria o durEtapaSeg",
+      "momento_da_conversa": "Ao montar o Knowledge Model"
+    },
+    {
+      "licao": "Expor o denominador do rateio como coluna e KPI visíveis",
+      "tipo": "confirmacao",
+      "gatilho": "A IA recomendou expor qtdBotsNaArea e investimentoRateado como colunas visíveis, não como conta escondida",
+      "instrucao_para_projetos_futuros": "Em modelo financeiro com rateio, expor o denominador e o valor cheio junto do rateado. É o que torna o número defensável em auditoria.",
+      "porque": "O usuário: 'Vamos seguir com sua recomendacao qtdBotsNaArea e investimentoRateado como colunas visíveis no cockpit, não como conta escondida'",
+      "momento_da_conversa": "Ao decidir a estrutura de rateio"
+    },
+    {
+      "licao": "Bot descontinuado deve contar no ROI dos anos em que executou",
+      "tipo": "correcao",
+      "gatilho": "A IA levantou que contar bots inativos no denominador dilui o investimento dos ativos",
+      "instrucao_para_projetos_futuros": "Em modelo de retorno por safra anual, considerar que entidade hoje inativa contribuiu para o resultado dos períodos em que operou. O denominador deve refletir a realidade do período, não a de hoje.",
+      "porque": "O usuário: 'O N deve contar todos os BOTs da area, pois na visao anual, em algum momento o bot que hoje esta inativo, deve ter sido executado, gerando e contribuindo na economia que calculamos'",
+      "momento_da_conversa": "Ao responder sobre o denominador do rateio"
+    },
+    {
+      "licao": "Tabela sem chave de join vira dicionário de referência, não dimensão",
+      "tipo": "confirmacao",
+      "gatilho": "A IA apontou que DEVops_CUSTOS não tem coluna de bot nem de área; o usuário primeiro sugeriu enriquecer via left join por codigoBOT, depois reconheceu que não havia caminho",
+      "instrucao_para_projetos_futuros": "Quando não há chave de join, pivotar a tabela para uma linha por período e consumir por broadcast. Nunca replicar por entidade, sob risco de fan-out e multiplicação do valor.",
+      "porque": "O usuário: 'realmente não temos um caminho de Join... nesse caso a tabela de custos deve estritamente ser usada como uma tabela de referência que iremos usar na hora de fazer o cálculo do ROI'",
+      "momento_da_conversa": "Ao definir a estrutura de custos"
+    },
+    {
+      "licao": "Perguntar antes de seguir quando a decisão muda o desenho",
+      "tipo": "confirmacao",
+      "gatilho": "A IA propôs criar um 5º objeto (BOTRoiAno) e perguntou antes de escrever o Knowledge Model",
+      "instrucao_para_projetos_futuros": "Quando uma decisão estrutural muda vários artefatos a jusante, perguntar antes de produzir. O usuário convidou explicitamente a esse comportamento.",
+      "porque": "O usuário pediu: 'Peço que me ajude a criar esses itens e me questione, se necessário, antes de seguirmos' e depois 'Se tiver alguma dúvida, pergunte aqui antes de seguir!'",
+      "momento_da_conversa": "Ao iniciar a camada de assets"
+    },
+    {
+      "licao": "Contestar atalho do usuário quando ele não resolve a causa raiz",
+      "tipo": "confirmacao",
+      "gatilho": "O usuário propôs remover completamente um bot problemático da análise; a IA apontou que isso não corrigiria o bug de granularidade e mudaria o rateio dos colegas de área",
+      "instrucao_para_projetos_futuros": "Quando o usuário propõe atalho, avaliar se ele resolve a causa raiz e quais efeitos colaterais gera. Oferecer a alternativa que preserva o que funciona, e implementar o atalho por cadastro (reversível) se ainda for desejado.",
+      "porque": "O usuário não insistiu no atalho e seguiu com a correção estrutural",
+      "momento_da_conversa": "Após os 50 IDs duplicados restantes"
+    },
+    {
+      "licao": "Trocar o Time do evento de dtInicio para dtFim quando dtInicio é constante",
+      "tipo": "confirmacao",
+      "gatilho": "A IA descobriu que dtInicio era fixo por execução (cronômetro acumulado) e recomendou trocar o Time do evento",
+      "instrucao_para_projetos_futuros": "Validar que o campo de timestamp escolhido para o evento realmente progride dentro do caso. Se não progredir, o tempo entre atividades será zero e o explorador de processo perde a capacidade de mostrar gargalo.",
+      "porque": "O usuário aplicou a mudança e confirmou: 'Time de Evento BOTAtividade alterado de t.dtinicio AS Time para t.dtFim AS Time'",
+      "momento_da_conversa": "Após o diagnóstico de sobreposição"
+    },
+    {
+      "licao": "Estruturar entregáveis por tipo de consumo, mesmo quando o usuário pergunta se cabe unificar",
+      "tipo": "confirmacao",
+      "gatilho": "O usuário perguntou se fazia sentido 'economicamente' juntar o guia de pipeline com o JSON estruturado",
+      "instrucao_para_projetos_futuros": "Entregar na mesma resposta, mas em artefatos separados quando os consumidores são diferentes (humano navegando vs máquina consumindo). Explicar o motivo da separação.",
+      "porque": "Guia é para navegação humana; JSON é insumo para Skill/KB",
+      "momento_da_conversa": "Último turno"
+    }
+  ],
+
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Granularidade dos objetos",
+      "opcao_a": "Um objeto único no grão de transação, como no requisito original",
+      "opcao_b": "Dois objetos: execução (rodada) e transação (linha do log)",
+      "criterio_de_escolha": "Capacidade de medir tempo de parede (com espera entre passos) e viabilizar o Process Explorer",
+      "o_que_foi_escolhido_e_por_que": "Opção B. Com um objeto só, o KPI de tempo mediria apenas soma de loops e perderia login, navegação e logout. E o Process Explorer precisa do grão de execução como caso."
+    },
+    {
+      "decisao": "Número de tipos de evento",
+      "opcao_a": "Um tipo de evento por atividade (57 tipos)",
+      "opcao_b": "Um tipo de evento com o nome da atividade como atributo, diferenciado por relabel no Knowledge Model",
+      "criterio_de_escolha": "Sustentabilidade da manutenção e estabilidade dos IDs",
+      "o_que_foi_escolhido_e_por_que": "Opção B. 57 tipos exigiriam 57 cadastros e um novo a cada passo novo de bot. Com relabel, mudar o de-para muda o rótulo sem invalidar nenhum ID."
+    },
+    {
+      "decisao": "Composição do ID da transação",
+      "opcao_a": "Usar nomeEvento (valor do de-para) no ID",
+      "opcao_b": "Usar nomeAcao (valor bruto da origem) no ID",
+      "criterio_de_escolha": "Imutabilidade da chave",
+      "o_que_foi_escolhido_e_por_que": "Opção B. O de-para é editável; cadastrar uma linha nova mudaria todos os IDs, o anti-join deixaria de reconhecer o histórico e a carga reinseriria a base inteira duplicada."
+    },
+    {
+      "decisao": "Tratamento das linhas fora de escopo",
+      "opcao_a": "Descartar na limpeza (não entram na tabela)",
+      "opcao_b": "Manter na tabela com flag de escopo analítico",
+      "criterio_de_escolha": "Integridade da sessionização e do ciclo de vida",
+      "o_que_foi_escolhido_e_por_que": "Opção B. Remover linha do meio de uma sessão alarga o gap e parte uma execução em duas. Além disso, a linha ainda prova que o bot estava vivo naquele instante."
+    },
+    {
+      "decisao": "Onde aplicar o filtro de tipo de solução (AUTOMATION ANYWHERE)",
+      "opcao_a": "Na transformation de limpeza do log",
+      "opcao_b": "Na camada analítica (perspectiva / Knowledge Model)",
+      "criterio_de_escolha": "Evitar dependência circular e preservar histórico para cockpits futuros",
+      "o_que_foi_escolhido_e_por_que": "Opção B. Filtrar no log exigiria ler metadados, que por sua vez lê o log para derivar ciclo de vida — dependência circular. E o histórico completo permite criar cockpits de outras plataformas sem recarga."
+    },
+    {
+      "decisao": "Regra de descarte de fim de semana",
+      "opcao_a": "Descartar todos os registros de sábado e domingo",
+      "opcao_b": "Descartar apenas quando não for padrão recorrente do próprio bot",
+      "criterio_de_escolha": "Evidência nos dados",
+      "o_que_foi_escolhido_e_por_que": "Opção B. Dois bots rodavam em 40 e 23 fins de semana distintos, representando 27% e 22% do volume deles. O limiar mostrou-se estável entre (3 dias/3%) e (8 dias/10%)."
+    },
+    {
+      "decisao": "Regra de rateio do investimento",
+      "opcao_a": "Ponderado por tempo de execução do bot",
+      "opcao_b": "Dividido igualmente entre os bots da gerência",
+      "criterio_de_escolha": "Simplicidade e auditabilidade",
+      "o_que_foi_escolhido_e_por_que": "Opção B, escolhida pelo usuário. A soma dos ROIs individuais reconstitui o da área por construção. Efeitos colaterais documentados: bot novo melhora o ROI aparente dos demais; bot ocioso dilui o custo."
+    },
+    {
+      "decisao": "Composição do denominador do rateio (N)",
+      "opcao_a": "Somente bots ativos",
+      "opcao_b": "Todos os bots da gerência no período, inclusive inativos",
+      "criterio_de_escolha": "Fidelidade à realidade do período",
+      "o_que_foi_escolhido_e_por_que": "Opção B, escolhida pelo usuário: bot hoje inativo contribuiu para a economia dos períodos em que operou."
+    },
+    {
+      "decisao": "Tratamento de versões de bot (V2, V3)",
+      "opcao_a": "Versão como identidade — cada versão é um bot novo",
+      "opcao_b": "Versão como atributo do mesmo bot",
+      "criterio_de_escolha": "Compatibilidade com a fonte da verdade e com o cadastro existente",
+      "o_que_foi_escolhido_e_por_que": "Opção B. A opção A exigiria criar linha nova de metadados para cada versão, e contradiz a decisão de que nomeIniciativa é a fonte da verdade."
+    },
+    {
+      "decisao": "Como trazer o ROI para o modelo semântico",
+      "opcao_a": "Recalcular em PQL a partir dos objetos existentes",
+      "opcao_b": "Criar um objeto dedicado no grão bot × ano",
+      "criterio_de_escolha": "Disponibilidade do denominador de rateio e auditabilidade",
+      "o_que_foi_escolhido_e_por_que": "Opção B. O denominador (qtdBotsNaArea) não existia em nenhum objeto. Com objeto dedicado, os KPIs viram agregações simples e cada termo da fórmula fica visível."
+    },
+    {
+      "decisao": "Relação do objeto de ROI",
+      "opcao_a": "Relacionar com metadados e com custo",
+      "opcao_b": "Relacionar apenas com metadados",
+      "criterio_de_escolha": "Evitar ciclo na perspectiva",
+      "o_que_foi_escolhido_e_por_que": "Opção B. Relacionar com custo fecharia o ciclo ROI → Metadados → Execução → Custo → ROI. O ano já é atributo e os valores de custo já vêm calculados nas colunas."
+    },
+    {
+      "decisao": "Estratégia de criação dos KPIs",
+      "opcao_a": "Colar o Knowledge Model completo em YAML",
+      "opcao_b": "Criar item a item pela UI com catálogo copiável",
+      "criterio_de_escolha": "Diagnosticabilidade do erro",
+      "o_que_foi_escolhido_e_por_que": "Opção B, após a A falhar silenciosamente. Os KPIs foram reescritos como autocontidos, sem dependência de atributos derivados, para permitir criação em qualquer ordem."
+    }
+  ],
+
+  "erros_comuns_e_armadilhas_gerais": [
+    {
+      "erro": "Partição da função de janela divergir da composição do ID",
+      "por_que_acontece": "As duas expressões são escritas em blocos diferentes do código e evoluem separadamente",
+      "como_evitar": "Calcular a chave uma única vez e reutilizá-la nos dois lugares; garantir a mesma granularidade (ex.: truncar timestamp nos dois)",
+      "como_identificar": "GROUP BY do ID com HAVING COUNT(*) > 1; e comparar COUNT(*) com MAX(sequencial) por chave antes de inserir"
+    },
+    {
+      "erro": "Usar valor mutável na composição do ID",
+      "por_que_acontece": "O valor derivado parece mais legível ou semântico que o bruto",
+      "como_evitar": "ID usa apenas valores imutáveis da origem; o derivado vira atributo",
+      "como_identificar": "Perguntar: se alguém editar a tabela de referência, os IDs mudam? Se sim, a carga incremental vai duplicar o histórico"
+    },
+    {
+      "erro": "Filtrar por negação em campo com mais de dois valores",
+      "por_que_acontece": "O campo parecia binário no início e ganhou valores novos depois",
+      "como_evitar": "Sempre filtrar por igualdade explícita",
+      "como_identificar": "Contar os valores distintos do campo; se forem mais de dois, revisar todos os filtros com <>"
+    },
+    {
+      "erro": "Somar durações que se sobrepõem no tempo",
+      "por_que_acontece": "Assume-se que a duração declarada é do passo, quando pode ser tempo acumulado desde o início da execução",
+      "como_evitar": "Validar que a soma das durações não excede o tempo de parede da execução",
+      "como_identificar": "Contar execuções onde SUM(duração) > tempo de parede; e classificar os pares sobrepostos em idênticos, aninhados e parciais"
+    },
+    {
+      "erro": "Declarar valor monetário decimal como tipo inteiro",
+      "por_que_acontece": "O valor é pequeno e parece caber num inteiro",
+      "como_evitar": "Todo valor monetário é ponto flutuante",
+      "como_identificar": "Valor 0,039 vira 0 e todo cálculo derivado zera sem erro"
+    },
+    {
+      "erro": "Converter Boolean nulável para dois estados",
+      "por_que_acontece": "CASE WHEN x = 1 THEN TRUE ELSE FALSE END transforma NULL em FALSE",
+      "como_evitar": "Preservar o terceiro estado quando ele for significativo",
+      "como_identificar": "Comparar a proporção de nulos na origem com a de FALSE no destino"
+    },
+    {
+      "erro": "Filtro de cadastro com LIKE genérico casando com linha errada",
+      "por_que_acontece": "O padrão é calibrado no rótulo do documento, não no valor real da coluna",
+      "como_evitar": "Declarar a escolha em tabela de escopo com valores exatos",
+      "como_identificar": "Contar quantas linhas cada padrão captura; mais de uma indica ambiguidade resolvida por MAX() arbitrário"
+    },
+    {
+      "erro": "Tabela de referência anual sem valor para algum período",
+      "por_que_acontece": "O cadastro só tem a vigência corrente, mas o histórico é mais longo",
+      "como_evitar": "Carry-forward bidirecional com flag de origem do valor",
+      "como_identificar": "Verificar se algum período tem valor crítico nulo — o cálculo daquele período vira zero sem erro"
+    },
+    {
+      "erro": "Remover linhas que quebram a sessionização",
+      "por_que_acontece": "A regra de exclusão é aplicada na limpeza sem considerar o efeito temporal",
+      "como_evitar": "Manter a linha e marcá-la fora de escopo",
+      "como_identificar": "Comparar a quantidade de sessões antes e depois da exclusão"
+    },
+    {
+      "erro": "Atalho de relação criando ciclo no modelo",
+      "por_que_acontece": "O atalho é criado por conveniência de consulta",
+      "como_evitar": "Um caminho por par de objetos",
+      "como_identificar": "Desenhar o grafo e procurar loops fechados"
+    },
+    {
+      "erro": "Valor derivado recalculado a cada carga",
+      "por_que_acontece": "O cálculo fica na transformation em vez de ser semeado e congelado",
+      "como_evitar": "Semear na primeira carga e nunca sobrescrever",
+      "como_identificar": "Recarregar dado histórico e verificar se indicadores de períodos anteriores mudaram"
+    },
+    {
+      "erro": "Confundir amostra com base completa",
+      "por_que_acontece": "Os números de referência são calibrados na amostra",
+      "como_evitar": "Recalcular os valores esperados quando a base real for carregada",
+      "como_identificar": "Comparar a contagem de linhas da amostra com a da produção"
+    }
+  ],
+
+  "principios_e_regras_gerais": [
+    {
+      "principio": "Toda coluna do PARTITION BY precisa aparecer no ID, e na mesma granularidade",
+      "justificativa": "É a regra que teria evitado os três bugs de identidade deste projeto. Quando partição e ID divergem, o sistema gera chaves duplicadas ou funde entidades distintas.",
+      "exemplos_de_aplicacao": [
+        "ROW_NUMBER particionava por nomeAcao enquanto o ID usava nomeEvento → 17.307 duplicatas",
+        "ID truncava o timestamp no segundo enquanto a partição usava milissegundos → 50 duplicatas",
+        "Partição incluía userName mas o ID não → execuções de usuários diferentes fundidas, tempo de parede de 93 dias"
+      ]
+    },
+    {
+      "principio": "Chave nunca usa valor derivado de tabela editável",
+      "justificativa": "Se o valor muda, todos os IDs mudam, o anti-join da carga incremental deixa de reconhecer o histórico e a base é reinserida duplicada.",
+      "exemplos_de_aplicacao": [
+        "nomeEvento (do de-para) removido do idTransacao em favor de nomeAcao (bruto da origem)"
+      ]
+    },
+    {
+      "principio": "Distinguir 'sair da base' de 'sair da análise'",
+      "justificativa": "Remover linha tem efeitos estruturais (quebra sessionização, encurta ciclo de vida); marcar tem efeito apenas analítico e é reversível.",
+      "exemplos_de_aplicacao": [
+        "flagEscopoAnalise mantém 26.058 linhas indefinidas no log e fora dos KPIs",
+        "Bot problemático excluído por cadastro reversível, não por DELETE"
+      ]
+    },
+    {
+      "principio": "Nunca excluir em silêncio — expor a incerteza como indicador",
+      "justificativa": "Registro que some sem rastro produz número errado com cara de certo. Incerteza visível cria pressão natural para a curadoria acontecer.",
+      "exemplos_de_aplicacao": [
+        "ROI Certificado × ROI Total lado a lado",
+        "% de go-live inferido",
+        "# de anos com custo herdado",
+        "Tabela de rejeitados com motivo"
+      ]
+    },
+    {
+      "principio": "Cadastro em tabela, não hardcode",
+      "justificativa": "Permite que o negócio ajuste sem abrir chamado de SQL, e mantém a decisão auditável num lugar só.",
+      "exemplos_de_aplicacao": [
+        "De-para de eventos",
+        "De-para de aliases de bot",
+        "Escopo de linhas de custo",
+        "Bots fora de escopo",
+        "Cadastro de datas de ciclo de vida"
+      ]
+    },
+    {
+      "principio": "Declarado + inferido + origem visível",
+      "justificativa": "Permite começar sem cadastro e migrar para cadastro real sem reescrever nenhuma regra, mantendo rastreável qual valor é dado e qual é heurística.",
+      "exemplos_de_aplicacao": [
+        "dataGoLive: declarada, inferida do log, efetiva, e origemGoLive",
+        "audit: manual, automático, efetivo"
+      ]
+    },
+    {
+      "principio": "Cálculo auditável = cada termo da fórmula em coluna visível",
+      "justificativa": "Quem auditar precisa refazer o número na calculadora olhando só para a linha.",
+      "exemplos_de_aplicacao": [
+        "qtdBotsNaArea, investimentoRecorrenteGerencia e investimentoRateado lado a lado",
+        "volume, tempoUnitario e custoSegundo expostos junto da economia bruta"
+      ]
+    },
+    {
+      "principio": "Modelo que nunca dá resultado negativo não é modelo, é carimbo",
+      "justificativa": "A validação precisa cobrir os dois extremos para provar que o cálculo discrimina.",
+      "exemplos_de_aplicacao": [
+        "Bot fake construído com ROI ano 1 de -27,1% de propósito, para contrastar com o payback de 1,33 mês da planilha de referência"
+      ]
+    },
+    {
+      "principio": "Classificar outlier por desvio do padrão da própria entidade, não por regra global",
+      "justificativa": "Regra global descarta comportamento legítimo de entidades com agenda diferente.",
+      "exemplos_de_aplicacao": [
+        "Fim de semana: mantido para bots com ≥4 dias distintos e ≥5% das linhas",
+        "Horário: 1.454 linhas às 07h recuperadas por serem agenda de abertura"
+      ]
+    },
+    {
+      "principio": "Checkpoint bloqueante antes de avançar de camada",
+      "justificativa": "Os erros mais caros deste projeto não geraram erro nenhum — falharam com status de sucesso.",
+      "exemplos_de_aplicacao": [
+        "Unicidade de ID antes de carregar a perspectiva",
+        "Nenhum valor não mapeado no campo de tipo",
+        "Nenhum período com custo nulo",
+        "Auditoria pré-insert comparando COUNT(*) com MAX(sequencial)",
+        "Idempotência: rodar duas vezes não muda a contagem"
+      ]
+    },
+    {
+      "principio": "Conhecimento de domínio do usuário precede diagnóstico técnico",
+      "justificativa": "Uma informação operacional pode eliminar hipóteses inteiras e redirecionar a investigação.",
+      "exemplos_de_aplicacao": [
+        "A confirmação de que não há execução simultânea provou que a sobreposição de intervalos era estrutural no log, não concorrência"
+      ]
+    },
+    {
+      "principio": "Consolidar artefatos após poucas iterações de patch",
+      "justificativa": "Patch acumulado vira dívida de navegação e aumenta o risco de aplicar correção fora de ordem.",
+      "exemplos_de_aplicacao": [
+        "Transformations renumeradas T00 a T08 após o usuário relatar dificuldade com a sequência"
+      ]
+    }
+  ],
+
+  "exemplo_completo_worked_example": {
+    "contexto_do_caso": "Instituição do setor financeiro (infraestrutura de mercado) com um parque de automações RPA distribuído por diversas gerências. Existia uma tabela bruta de logs de execução dos bots e planilhas de metadados e custos, mas nenhuma visão consolidada de (a) o que cada bot efetivamente faz, passo a passo, nem (b) qual o retorno financeiro de cada automação. O objetivo era construir um cockpit de process mining object-centric que respondesse às duas perguntas, com o cálculo de retorno auditável o suficiente para sustentar questionamento de área de negócio.",
+
+    "dados_de_entrada": "Log de execuções (amostra de 83.982 linhas, produção com 577.861) com as colunas: dataExecucao, nomeIniciativa, nomeBot (caminho hierárquico), nomeAcao, tipoIndicador, ambienteName, hostName, userName, ipName, dataInicio, dataFim, volumeTrabalhado, sucesso. Cadastro de bots (135 linhas após dedup, com hierarquia organizacional, tempoUnitario do analista, periodicidade e tipo de solução). Cadastro de custos (10 linhas, apenas vigência 2025, sem chave de join com bot ou área). Planilha de referência de cálculo de retorno. Procedures SQL legadas da solução anterior. Problemas encontrados na amostra: nenhum registro do tipo 'dataprep' (a produção depois trouxe 31.664), 30 de 41 bots com uma única ação distinta, 17.307 colisões na chave primária proposta, mojibake em ~17.000 linhas, aliases de bot, 26.058 registros sem tipo, e duração declarada como cronômetro acumulado em 90% das execuções.",
+
+    "objetos_e_eventos_modelados": "Cinco objetos: BOTMetadados (1 por bot, com hierarquia, baseline e ciclo de vida), BOTExecucao (1 por rodada, derivada por sessionização), BOTTransacao (1 por linha do log), BOTCusto (1 por ano, dicionário de constantes) e BOTRoiAno (1 por bot × ano). Cardinalidades: Metadados 1:N Execucao, Execucao 1:N Transacao, Custo 1:N Execucao, RoiAno N:1 Metadados. O atalho Metadados 1:N Transacao existe no modelo de dados mas fica fora da perspectiva por fechar ciclo. Três tipos de evento: BOTAtividade (1 por linha do log, com o nome da atividade em atributo e diferenciação por relabel), BOTInicioExecucao e BOTFimExecucao (marcos sintéticos, 1 por rodada). Cardinalidades evento-objeto: BOTAtividade 1:1 Transacao, N:1 Execucao, N:1 Metadados; os marcos 1:1 Execucao e N:1 Metadados. Volumes carregados: 552.576 transações e atividades, 14.140 execuções e marcos, 82 bots, 4 anos de custo.",
+
+    "transformations_criadas": "T00 Setup (DDL e tabelas de cadastro com carga inicial). T01 TrRPAMetricas: normalização de encoding com cadeia de REPLACE, normalização de tipoIndicador com SPLIT_PART, extração de sub-rotina e versão do caminho com REGEXP, identidade canônica com de-para de aliases, perfil de fim de semana por bot, classificação em motivoRejeicao e flagEscopoAnalise, sessionização e carga incremental por anti-join. Trecho da sessionização: 'CONDITIONAL_TRUE_EVENT(l.dtFimAnterior IS NULL OR DATEDIFF(second, l.dtFimAnterior, l.dtInicio) > 900) OVER (PARTITION BY l.codigoBot, l.hostName, l.userName ORDER BY l.dtInicio)' com o LAG pré-calculado em tabela temporária por causa da restrição de funções analíticas aninhadas. ID final: 'BOTTrx::' || codigoBot || '::' || TO_CHAR(dtInicio,'YYYYMMDDHH24MISS') || '::' || chaveAcao || '::' || seqDesempate, e 'BOTExec::' || codigoBot || '::' || seqSessao || '::' || hostName || '::' || userName. T02 TrMetadadosUnificado: FULL OUTER JOIN das duas fontes, normalização da chave de gerência com TRANSLATE e REGEXP_REPLACE, semeadura congelada do ciclo de vida, auditAutomatico/auditManual/auditEfetivo, e cálculo do N por gerência × ano. T03 TrCustosReferencia: join com tabela de escopo declarada, pivot por MAX(CASE), carry-forward bidirecional com LAST_VALUE e FIRST_VALUE IGNORE NULLS. T04 TrROI: fato por bot × ano, tempo de parede agregado por execução, e cada termo da fórmula em coluna. T05 objetos e relações objeto-objeto (relação declarada como coluna: \"'BOTMeta::' || l.codigoBot AS \\\"BOTMetadados\\\"\"). T06 eventos lendo direto das tabelas de objeto. T07 relações evento-objeto adicionais em scripts separados (ex.: 'SELECT a.\\\"ID\\\" AS \\\"BOTAtividade\\\", a.idExecucao AS \\\"BOTExecucao\\\" FROM \\\"e_custom_BOTAtividade\\\" a INNER JOIN \\\"o_custom_BOTExecucao\\\" e ON e.\\\"ID\\\" = a.idExecucao'). T08 objeto de ROI. Correções aplicadas ao longo do caminho: LAG em CTE (erro 3587), COALESCE em cada termo da concatenação (violação de NOT NULL), ampliação de VARCHAR, DATE_TRUNC na partição, userName no idExecucao, seqEvento como coluna de ordenação, e Time do evento de dtInicio para dtFim.",
+
+    "perspectiva_final": "Perspectiva RPAMetricas com os objetos BOTExecucao, BOTTransacao, BOTMetadados, BOTCusto (e BOTRoiAno na etapa seguinte). Relações marcadas como Included: Metadados↔Execucao, Execucao↔Transacao, Custo↔Execucao. A relação Metadados↔Transacao ficou fora por fechar ciclo. Após salvar, é necessário criar versão do OCDM e fazer deploy para que o Knowledge Model enxergue a perspectiva.",
+
+    "yaml_gerado_kpis_e_assets": "Knowledge Model (key kmrpa) com: records para O_CUSTOM_BOTEXECUCAO (atributos do event log gerados pela UI mais atributos derivados de faixa), EG__ETAPAS_DAS_AUTOMACOES (duração de etapa e flag de SLA), O_CUSTOM_BOTMETADADOS e O_CUSTOM_BOTROIANO; 28 KPIs em quatro blocos (operação, processo, financeiro, qualidade do dado); 8 filtros; e o bloco eventLogsV2 gerado pela UI com leadObjectId o_custom_BOTExecucao, sortingColumn seqEvento e relabel de e_custom_BOTAtividade por nomeEvento. Exemplo de KPI de razão, já com a correção do NULLIF: 'SUM(\"o_custom_BOTRoiAno\".\"resultadoLiquidoAno\") * 100.0 / CASE WHEN SUM(\"o_custom_BOTRoiAno\".\"investimentoTotalAno\") = 0 THEN NULL ELSE SUM(\"o_custom_BOTRoiAno\".\"investimentoTotalAno\") END'. View (key cockpit-rpa) com quatro abas — Visão Geral (kpi-list, columns-line-chart por mês, table por gerência), Processo (kpi-list, process-explorer, variant-explorer), ROI (kpi-list, columns-chart por ano, table por bot) e Qualidade (kpi-list, table de status e inatividade) — com todas as referências KPI(...) usando os identificadores reais gerados pela plataforma a partir do Display Name. Process Adherence Manager e Process Copilot não foram construídos: [REVISAR] ambos exigem passos de UI que não chegaram a ser executados nesta conversa.",
+
+    "observacao": "O projeto foi construído em camadas, e cada camada nova revelou um defeito da anterior que não havia gerado erro. A sequência dos três bugs de identidade (nomeAcao vs nomeEvento, granularidade do timestamp, userName ausente) é o exemplo mais instrutivo: sempre a mesma causa raiz — partição divergindo do ID — e sempre descoberta apenas no checkpoint da camada seguinte. Pendências no encerramento: durEtapaSeg não aplicado (o que mantém tempoLoopSeg, tempoDataprepSeg e tempoOciosoSeg fora do cockpit), base do custo de desenvolvimento divergente da planilha de referência em R$ 6.334, e dois bots com problemas de cadastro/instrumentação na origem."
+  },
+
+  "perguntas_que_ficam_abertas": [
+    "Base de cálculo do custo de desenvolvimento: MOI B3 × custoMensal × 2 dá R$ 46.666 e investimento ano 1 de R$ 57.690,60, mas a planilha de referência usa R$ 53.000 e chega em R$ 64.024,89. Os R$ 53.000 batem com MOE RPA Pleno × 2 meses (53.443). Além disso, a própria linha MOI B3 é internamente inconsistente: custoAnual÷12 = 23.333, mas custoHora×176h = 24.640.",
+    "VDI é cobrada por área ou por máquina? A base tem 28 hostnames distintos e alguns bots rodam em até 4 VDIs. Se for por máquina, o investimento recorrente está subestimado.",
+    "Causa raiz da sobreposição de intervalos: confirmado que o dtInicio é fixo por execução (cronômetro acumulado) e que há bots gravando o lote inteiro com janela idêntica, mas a correção na origem (instrumentação dos bots) não foi encaminhada.",
+    "Cadastro do bot SIMPL_04122025 (294 linhas, volume 7.069) ausente em METADADOS_BOT — o usuário indicou que precisa atualizar com dados reais.",
+    "Instrumentação do bot SIMPL_15042023: sem nomeAcao e sem sub-rotina no caminho, aparece como nó único SEM_EVENTO no Process Explorer. Só corrigível na origem.",
+    "Ação 'Aprovação e Reprovação de Participantes' (75 linhas) vs 'Aprovação ou Reprovação de Participantes' (5.585): não foi confirmado se são o mesmo evento.",
+    "Os 8 valores 'acao<data>' do BOTATHON_18342024 foram tratados como placeholders e agregados em um evento único, mas a confirmação de que são de desenvolvimento não foi explícita.",
+    "Quatro identificadores de KPI foram inferidos por não constarem no de-para fornecido: execucoes_abortadas, bots_no_escopo, sucesso e investimento_rateado_por_bot_r_. [REVISAR] no Knowledge Model.",
+    "Process Adherence Manager: exige modelo de processo alvo (BPMN) desenhado na UI. Não foi construído. O bloco pamWorkloads existe no Knowledge Model de referência, mas os passos não foram detalhados.",
+    "Process Copilot: configurado na UI consumindo o Knowledge Model. Não foi construído nesta conversa.",
+    "Passos exatos de criação de versão e deploy do OCDM na UI não foram detalhados.",
+    "Nomes exatos das colunas das tabelas de relação (SourceID/TargetID e EventID/ObjectID) foram inferidos por convenção; o usuário depois confirmou que a plataforma gera as colunas na própria transformation, mas a nomenclatura genérica não chegou a ser verificada.",
+    "Se as tabelas r_custom_* de relação objeto-objeto ainda são necessárias, dado que o usuário populou as relações como colunas nas transformations dos objetos.",
+    "Sintaxe de comparação de Boolean em PQL (= 1 vs = TRUE) não foi confirmada explicitamente após a criação manual dos KPIs.",
+    "Se o KM perdeu entradas na tentativa de colagem em massa do YAML — o usuário mencionou que 7 métricas passaram a constar, mas depois relatou ter apagado sem querer os 7 KPIs originais do event log."
+  ],
+
+  "resumo_denso": "Projeto de construção de um cockpit de process mining object-centric na Celonis sobre logs de execução de RPA (Automation Anywhere) de uma instituição de infraestrutura do mercado financeiro, com o duplo objetivo de mostrar o fluxo real de cada bot no Process Explorer e calcular um ROI auditável com rateio de investimento por gerência. O trabalho começou por um diagnóstico da amostra que derrubou cinco premissas do documento de requisitos — entre elas a chave primária proposta, que produzia 17.307 colisões, e a ausência total do tipo de registro sobre o qual toda a modelagem de eventos havia sido desenhada — e prosseguiu por um dataset sintético com sujeira plantada que destravou a modelagem antes de o dado real existir. A camada de preparação foi construída em cinco transformations (limpeza com normalização de encoding, identidade canônica com de-para de aliases, sessionização por gap de 15 minutos, unificação de cadastro com ciclo de vida semeado e congelado, tabela de custos pivotada por ano com carry-forward bidirecional, e modelo de ROI com cada termo em coluna visível), e a camada OCPM em quatro (cinco objetos, três tipos de evento com relabel no lugar de 57 tipos, e as relações evento-objeto). O caminho foi marcado por defeitos que falhavam em silêncio — três bugs de identidade com a mesma causa raiz (partição da função de janela divergindo da composição do ID), relações de evento declaradas no lugar errado carregando zero linhas com status de sucesso, filtros LIKE escolhendo a linha de custo errada, e o identificador de KPI da Celonis sendo gerado a partir do nome de exibição em vez do ID digitado. O resultado entregue foi um pipeline numerado de T00 a T08 com checkpoints bloqueantes em cada etapa, um Knowledge Model com 28 indicadores organizados em operação, processo, financeiro e qualidade do dado, e uma View de quatro abas com Process Explorer e Variant Explorer funcionando sobre 552.576 atividades e 14.140 execuções — deixando em aberto a correção da duração acumulada na origem, a divergência de R$ 6.334 na base do custo de desenvolvimento, e os assets de Process Adherence Manager e Process Copilot."
+}

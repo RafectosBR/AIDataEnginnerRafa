@@ -1,0 +1,158 @@
+schema_version: "1.0"
+domain: celonis
+file_type: platform-reference-spec
+last_validated: null   # extraído de retrospectiva de projeto real (ago/2026), sem validação MCP
+source: "learning/celonis-ocpm-rpa-skill/source.json (projeto Cockpit de Automação RPA)"
+
+# Celonis OCPM — Referência de plataforma (machine-readable)
+# Agnóstico ao domínio de negócio. Exemplos usam nomes de um projeto de RPA como ilustração.
+
+naming_conventions:
+  object_table:
+    pattern: "o_custom_<TipoDoObjeto>"
+    example: "o_custom_BOTExecucao"
+  event_table:
+    pattern: "e_custom_<TipoDoEvento>"
+    example: "e_custom_BOTAtividade"
+  object_object_relation:
+    pattern: "r_custom_<Origem>__<Destino>"
+  event_object_relation:
+    pattern: "r_e_custom_<Evento>__<Objeto>"
+    example: "r_e_custom_BOTAtividade__BOTExecucao"
+  system_event_log:
+    pattern: "el_<algo>"
+    note: "gerado pelo sistema; não pode ser marcado como default"
+
+attribute_types:
+  - name: String
+    use: "texto"
+  - name: Long integer
+    use: "contagem, tempo em segundos"
+    gotcha: "valor monetário decimal declarado aqui é truncado para 0 SEM erro"
+  - name: Datetime
+    use: "timestamps"
+  - name: Floating point
+    use: "todo valor monetário / decimal"
+  - name: Boolean
+    use: "flags"
+    gotcha: "aceita NULL; preservar o terceiro estado quando significativo"
+
+id_rules:
+  separator: "::"
+  constraints:
+    - "toda coluna do PARTITION BY que gera o registro aparece no ID, na mesma granularidade"
+    - "ID usa apenas valores imutáveis da origem (nunca valor de tabela editável / de-para)"
+    - "cada termo da concatenação || envolto em COALESCE (|| com NULL zera o ID inteiro)"
+    - "ID o mais curto possível (usado no particionamento do motor)"
+  failure_if_violated:
+    partition_id_mismatch: "chaves duplicadas ou entidades distintas fundidas"
+    mutable_value_in_id: "anti-join da carga incremental não reconhece o histórico; base reinserida duplicada"
+    null_term_no_coalesce: "SQLSTATE 23502 (violação de NOT NULL)"
+
+transformations:
+  object_to_object_relation:
+    where: "coluna na transformation do objeto (Attributes)"
+    syntax: "'PREFIXO::' || chave AS \"NomeDoObjetoDestino\""
+    effect: "torna redundante uma tabela r_custom_* separada para esse vínculo"
+  event_root_object:
+    where: "coluna na transformation do evento (Attributes)"
+    cardinality: "exatamente 1 objeto raiz por evento"
+  event_additional_relation:
+    where: "script próprio na subpasta Relationships/<Objeto>"
+    silent_failure: "se colocado como coluna em Attributes: r_e_custom_* carrega 0 linhas, job = Success"
+    mitigation: "conferir SELECT COUNT(*) FROM r_e_custom_* após a carga, não só o status do job"
+  table_reference:
+    object_table: "\"o_custom_botexecucao\"  (direto, sem prefixo)"
+    data_pool_table: "<%=DATASOURCE:NOME_DO_POOL%>.\"TABELA\""
+
+perspective:
+  rules:
+    - "apenas um caminho de relação por par de objetos"
+    - "ciclos precisam ser quebrados (relação continua no modelo, fica fora da perspectiva)"
+    - "após salvar: criar versão do OCDM + deploy antes de o Knowledge Model referenciar"
+  symptom_missing_deploy: "objeto líder não aparece na lista ao criar o event log"
+
+event_log:
+  lead_object: "define o que é um 'caso'; grão fino demais = sem fluxo, grão grosso = 1 traço só"
+  sorting_column:
+    required_when: "timestamps podem empatar"
+    without_it: "ordem vem de detalhe de implementação; grafo mostra variantes inexistentes"
+  relabel:
+    purpose: "diferenciar atividades por atributo, sem criar N tipos de evento"
+    constraint: "apenas atributo de TEXTO (numérico gera agrupamento por valor distinto, pode estourar limites)"
+  time_field: "precisa progredir dentro do caso; se constante, tempo entre atividades = 0"
+  deprecation: "criação de event log no Perspective Builder descontinuada em favor do Knowledge Model (eventLogsV2)"
+
+pql:
+  unsupported:
+    - name: NULLIF
+      error: "Unknown operator: [NULLIF]"
+      replacement: "CASE WHEN x = 0 THEN NULL ELSE x END"
+  useful_functions:
+    - PU_COUNT
+    - PU_COUNT_DISTINCT
+    - VARIANT
+    - CALC_THROUGHPUT
+    - REMAP_TIMESTAMPS
+    - DAYS_BETWEEN
+    - SECONDS_BETWEEN
+    - ROUND_MONTH
+    - ROUND_DAY
+    - TODAY
+  unconfirmed:
+    - "comparação de Boolean (= 1 vs = TRUE) — testar no ambiente [REVISAR]"
+
+knowledge_model:
+  yaml_blocks: [records, attributes, kpis, filters, variables, eventLogsV2]
+  kpi_id_generation:
+    rule: "o ID usado em KPI(...) é um slug do Display Name, NÃO o ID digitado ao criar"
+    transforms:
+      - "minúsculas"
+      - "não-alfanumérico vira '_'"
+      - "acento vira '_'"
+      - "marcador inicial (#, %) descartado"
+    consequence: "renomear o KPI muda o ID e quebra toda referência"
+    examples:
+      "# Execucoes": "execucoes"
+      "Tempo médio de rodada (min)": "tempo_m_dio_de_rodada_min_"
+      "Bots por gerência (média)": "bots_por_ger_ncia_m_dia_"
+  editor_gotchas:
+    false_positives: ["isDataModelFromBG", "type: ATTRIBUTE"]
+    silent_drop: "entradas realmente inválidas podem ser descartadas ao salvar, sem diagnóstico"
+    unresolved_variables: "${...} não resolvido impede a validação"
+
+view:
+  yaml_blocks: [metadata, tabs, filters]
+  metadata_keys:
+    key: "precisa bater com a key gerada pela UI"
+    knowledgeModelKey: "precisa bater com a key do KM"
+  creation: "NÃO é possível criar a View colando YAML — criar vazia na UI primeiro"
+  component_types:
+    robust: [kpi-list, table]
+    event_log_dependent: [process-explorer, variant-explorer, case-explorer]
+    chart_chain_dependent: [columns-line-chart, columns-chart, stacked-columns-chart, bar-chart, pie-chart, histogram, pivot-table]
+    auxiliary: [text-box, filter-dropdown, input-dropdown, quick-filters, date-range, button, image-v]
+    chart_chain: "visuals -> encodings -> field -> dataSources.attributes.id"
+
+vertica:
+  restrictions:
+    nested_analytics:
+      error: "3587"
+      workaround: "pré-calcular LAG/LEAD/ROW_NUMBER em CTE ou tabela temporária"
+    update_with_analytics:
+      workaround: "CREATE LOCAL TEMPORARY TABLE com a função + MERGE INTO"
+    concat_null:
+      error: "SQLSTATE 23502"
+      workaround: "COALESCE em cada termo"
+  functions:
+    CONDITIONAL_TRUE_EVENT: "incrementa contador a cada vez que a condição é verdadeira na partição; base da sessionização"
+  segmentation:
+    large_table: "SEGMENTED BY HASH(chave) ALL NODES"
+    small_reference_table: "UNSEGMENTED ALL NODES  (replica em todos os nós)"
+
+open_questions:
+  - "passos exatos de criação de versão e deploy do OCDM na UI"
+  - "nomes das colunas geradas nas tabelas de relação (SourceID/TargetID, EventID/ObjectID)"
+  - "se as tabelas r_custom_* separadas ainda são necessárias quando a relação é populada como coluna"
+  - "sintaxe de comparação de Boolean em PQL"
+  - "Process Adherence Manager e Process Copilot exigem passos de UI não detalhados"
