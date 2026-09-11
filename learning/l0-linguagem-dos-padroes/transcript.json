@@ -1,0 +1,902 @@
+{
+  "metadados": {
+    "titulo_inferido": "A Linguagem dos Padrões: Vocabulário Arquitetural para IA Native e Sistemas Agênticos",
+    "dominio_principal": "Arquitetura de Software, Engenharia de Prompt, Sistemas Agênticos e IA Native",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de engenharia de prompt",
+      "Familiaridade com conceitos de software (front-end, back-end, APIs)",
+      "Noções de arquitetura de software (monolitos, microserviços)",
+      "Entendimento básico de LLMs e agentes de IA"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a entender por que o vocabulário e a linguagem precisos são fundamentais para obter melhores resultados com IA, apresentando os padrões arquiteturais que definem a qualidade do output em sistemas AI native, e diferenciando workflows de sistemas agênticos com seus respectivos padrões."
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Vocabulário e Linguagem Atrelados aos Resultados",
+      "definicao": "A ideia de que a precisão e riqueza do vocabulário utilizado ao interagir com sistemas de IA determina diretamente a qualidade, foco e inteligência do output gerado. Coisas genéricas geram outputs bons, mas coisas específicas geram outputs ainda mais inteligentes, focados e com menos alucinação.",
+      "importancia": "Permite acessar partes específicas do algoritmo de IA, fazendo um 'narrowing' correto para extrair o máximo do modelo. Sem um vocabulário forte e enriquecido, não é possível entregar exatamente o que se deseja, e cada conversa começa do zero, gerando retrabalho constante.",
+      "relacoes": [
+        "Padrões de Projeto (Design Patterns)",
+        "Engenharia de Prompt",
+        "Sistemas Agênticos",
+        "AI Native Mindset"
+      ]
+    },
+    {
+      "conceito": "Padrões de Projeto (Design Patterns) - Gang of Four (GoF)",
+      "definicao": "22 padrões de programação orientada a objetos publicados em 1994 no livro 'Design Patterns: Elements of Reusable Object-Oriented Software' por Erich Gamma, Richard Helm, Ralph Johnson e John Vlissides (o Gang of Four). Esses padrões mudaram a forma como as pessoas constroem software, permitindo reutilizar componentes e resolver problemas recorrentes de design.",
+      "importancia": "Ao aplicar um padrão como 'factory', 'adapter' ou 'server', o mecanismo de atenção do algoritmo de IA é direcionado para o foco exato desejado, melhorando a qualidade do output. São fundamentais para a mentalidade AI native, pois definem a qualidade do output e ajudam a tomar decisões sobre o que é realmente importante.",
+      "relacoes": [
+        "Vocabulário e Linguagem",
+        "Arquitetura de Software",
+        "AI Native Mindset"
+      ]
+    },
+    {
+      "conceito": "Padrões de Sistemas Distribuídos em Escala (Microserviços, Event-Driven, CQRS)",
+      "definicao": "Conjunto de padrões arquiteturais que surgiram por volta de 2010 para lidar com sistemas distribuídos em larga escala. Incluem microserviços (quebrar um monolito em serviços menores), event-driven (arquitetura orientada a eventos), CQRS (Command Query Responsibility Segregation - separar leitura e escrita em componentes diferentes para dividir cargas), circuit breaker (encapsular problemas e interromper ciclos de falha), entre outros.",
+      "importancia": "São extremamente importantes para profissionais AI native, pois ao invés de focar tempo em aprender linguagens de programação específicas, é mais valioso entender a estrutura, os padrões, as melhores práticas e como perguntar. Isso é mais valioso na era de Software 3.0.",
+      "relacoes": [
+        "Padrões de Projeto (GoF)",
+        "AI Agent Patterns",
+        "Vocabulário e Linguagem",
+        "Software 3.0"
+      ]
+    },
+    {
+      "conceito": "AI Agent Patterns",
+      "definicao": "Padrões específicos para sistemas agênticos de IA, com duas famílias principais: workflows (topologia linear, controle humano, caminho previsível e determinístico) e agentic (topologia em grafo, autonomia, adaptação e feedback loops). Dentro dessas famílias existem padrões como reflection, routing, prompt chaining, paralelização (split-merge), orchestrator workflows, planejamento e multiagentes.",
+      "importancia": "Quanto mais linguagem específica de AI agent patterns for trazida para a conversa, mais rico será o output. Entender exatamente qual tipo de workflow está sendo usado permite maior exatidão na resposta. Não existe apenas um padrão por sistema; pode-se usar dois, três ou mais tipos de padrões combinados.",
+      "relacoes": [
+        "Workflows",
+        "Sistemas Agênticos",
+        "Reflection",
+        "Routing",
+        "Prompt Chaining",
+        "Paralelização",
+        "Orchestrator Workflows",
+        "Planejamento",
+        "Multiagentes"
+      ]
+    },
+    {
+      "conceito": "Workflows",
+      "definicao": "Categoria de sistema de IA com topologia linear, controle humano e caminho previsível, determinístico e controlado. Exemplo: pipeline de dados com input, processador, validação e output. Cada etapa alimenta a próxima. O controle é humano e o caminho é pré-estabelecido e fixo.",
+      "importancia": "Representa cerca de 80% dos workflows atuais, sendo um caminho previsível e que mantém o humano no loop. Muitas coisas não precisam ser agênticas. Porém, os outros 20% (sistemas agênticos) trazem 80% do resultado (Princípio de Pareto).",
+      "relacoes": [
+        "Prompt Chaining",
+        "Routing",
+        "Paralelização (Split-Merge)",
+        "Orchestrator Workflows",
+        "Sistemas Agênticos"
+      ]
+    },
+    {
+      "conceito": "Sistemas Agênticos (Agentic)",
+      "definicao": "Categoria de sistema de IA com topologia em grafo, onde há autonomia, adaptação e feedback loops. No core há um LLM, com planos que são feitos, reflexão (validações para entender o ambiente) e ferramentas para executar uma lista de tarefas. É adaptativo, autônomo e dinâmico.",
+      "importancia": "Permite ao sistema analisar, entender o que está sendo feito e tomar as próprias decisões. Traz a complexidade necessária para resolver os 20% dos problemas que geram 80% do resultado. Com guardrails, ferramentas, boa reflexão, bom prompt e bom contexto, o agente pode ter autonomia com segurança.",
+      "relacoes": [
+        "Reflection",
+        "Planejamento",
+        "Ferramentas",
+        "Multiagentes",
+        "Workflows"
+      ]
+    },
+    {
+      "conceito": "Prompt Chaining (Encadeamento de Prompt)",
+      "definicao": "Padrão de workflow onde cada etapa alimenta a próxima etapa, similar a um pipeline ETL (Extract, Transform, Load). O output de uma etapa se torna o input da etapa seguinte. Utilizado em ferramentas como Claude, Codecs, entre outros.",
+      "importancia": "Permite decompor um processo complexo em etapas sequenciais e gerenciáveis, onde cada etapa se beneficia do output da anterior, criando um fluxo de refinamento progressivo.",
+      "relacoes": [
+        "Workflows",
+        "Pipeline ETL",
+        "Orchestrator Workflows"
+      ]
+    },
+    {
+      "conceito": "Routing (Roteamento)",
+      "definicao": "Padrão de workflow onde se classifica uma entrada (ex: um ticket de suporte) antes de processá-la, roteando para o local ou tratamento correto. Exemplo: antes de fazer um bug fix ou escrever uma especificação, primeiro classificar e rotear o ticket.",
+      "importancia": "Permite direcionar diferentes tipos de entrada para os fluxos de processamento mais adequados, aumentando a eficiência e precisão do sistema.",
+      "relacoes": [
+        "Workflows",
+        "Classificação",
+        "Orchestrator Workflows"
+      ]
+    },
+    {
+      "conceito": "Paralelização (Split-Merge)",
+      "definicao": "Padrão de workflow onde se recebe uma entrada, divide o trabalho entre vários trabalhadores, subagentes ou tarefas que operam em paralelo, e depois junta (merge) as informações resultantes.",
+      "importancia": "Permite acelerar o processamento de tarefas que podem ser decompostas em subtarefas independentes, combinando os resultados ao final.",
+      "relacoes": [
+        "Workflows",
+        "Multiagentes",
+        "Orchestrator Workflows"
+      ]
+    },
+    {
+      "conceito": "Orchestrator Workflows",
+      "definicao": "Padrão de workflow onde um orquestrador comanda diferentes partes do processo, como um pedaço escrevendo em SQL, um pedaço validando o schema, um outro pedaço validando o teste. O orquestrador coordena a execução das tarefas especializadas.",
+      "importancia": "Permite coordenar múltiplas tarefas especializadas de forma centralizada, garantindo que cada parte do processo seja executada por um componente adequado.",
+      "relacoes": [
+        "Workflows",
+        "Prompt Chaining",
+        "Routing",
+        "Paralelização"
+      ]
+    },
+    {
+      "conceito": "Reflection (Reflexão)",
+      "definicao": "Conceito central em sistemas agênticos que consiste em um loop onde o agente olha o ambiente em volta, gerando código, revisando, corrigindo, até passar nos testes. É um processo de 'thinking', 'thinking harder' ou 'deep thinking', onde o agente entende qual é a lista de tarefas, o que tem que fazer, qual a relação sobre isso e qual a sequência que tem que executar.",
+      "importancia": "Todo sistema agêntico tem esse conceito de reflexão. É o que permite ao agente validar seu trabalho contra o ambiente, iterar e melhorar até atingir o objetivo. Coloca o agente em um processo de pensamento profundo e auto-correção.",
+      "relacoes": [
+        "Sistemas Agênticos",
+        "Planejamento",
+        "Ferramentas",
+        "Multiagentes"
+      ]
+    },
+    {
+      "conceito": "Ferramentas (Tools) em Sistemas Agênticos",
+      "definicao": "Ferramentas que os agentes têm disponíveis para executar ações, como conectar-se a uma API REST, fazer uma query no SQL, fazer uma pesquisa, através de protocolos como NCP (provavelmente MCP - Model Context Protocol). O agente deve ser munido com as ferramentas corretas.",
+      "importancia": "Sem as ferramentas corretas, o agente não consegue executar as tarefas necessárias. Munir os agentes com ferramentas corretas é essencial para o sucesso do sistema agêntico.",
+      "relacoes": [
+        "Sistemas Agênticos",
+        "Reflection",
+        "Planejamento",
+        "API REST",
+        "SQL"
+      ]
+    },
+    {
+      "conceito": "Planejamento (Planning) em Sistemas Agênticos",
+      "definicao": "Capacidade do sistema agêntico de decompor problemas em subtarefas. O sistema recebe o prompt, analisa, injeta informações para trazer mais qualidade, entende o objetivo, cria uma to-do list de tarefas, e dentro dessas tarefas há subtarefas que podem ser executadas de forma paralela ou sequencial.",
+      "importancia": "Permite ao agente estruturar a execução de tarefas complexas, como migrar um legado, mapear dependências, planejar e executar. É fundamental para a autonomia e adaptação do sistema.",
+      "relacoes": [
+        "Sistemas Agênticos",
+        "Reflection",
+        "Multiagentes",
+        "Decomposição de Problemas"
+      ]
+    },
+    {
+      "conceito": "Multiagentes (Multi-Agent Systems)",
+      "definicao": "Conceito onde vários agentes trabalham simultaneamente, cada um podendo executar uma tarefa específica ou compartilhar uma lista de tarefas em que trabalham juntos. Traz uma ideia de como utilizar o processo autônomo para crescer no processo em geral, tirando o humano do loop cada vez mais.",
+      "importancia": "Permite escalar a autonomia e a capacidade de resolução de problemas, com múltiplos agentes colaborando ou trabalhando em paralelo em tarefas distintas ou compartilhadas.",
+      "relacoes": [
+        "Sistemas Agênticos",
+        "Paralelização",
+        "Planejamento",
+        "Reflection"
+      ]
+    },
+    {
+      "conceito": "Software 1.0, 2.0 e 3.0",
+      "definicao": "Evolução do paradigma de software. Software 1.0 e 2.0 referem-se a paradigmas anteriores (provavelmente software tradicional e software com alguma automação/IA), enquanto Software 3.0 é o paradigma atual onde a linguagem, os padrões e as melhores práticas de IA são mais valiosos que o domínio de linguagens de programação específicas.",
+      "importancia": "Entender essa evolução é fundamental para a mentalidade AI native. Na era de Software 3.0, saber a linguagem específica, os patterns, as melhores práticas e como perguntar é mais valioso do que focar em aprender linguagens de programação.",
+      "relacoes": [
+        "AI Native Mindset",
+        "Vocabulário e Linguagem",
+        "Padrões de Projeto",
+        "AI Agent Patterns"
+      ]
+    },
+    {
+      "conceito": "AI Native Mindset",
+      "definicao": "Mentalidade que integra o uso de IA de forma nativa nos processos, onde a linguagem, os padrões e as melhores práticas de sistemas agênticos são fundamentais. Envolve diagnosticar, comunicar e decidir com vocabulário preciso, escolhendo a arquitetura certa para o contexto.",
+      "importancia": "É o que permite tirar o humano do loop cada vez mais, criando processos mentais que se tornam padrões reutilizáveis. Sem essa mentalidade, há retrabalho constante e falta de clareza no que está sendo escrito.",
+      "relacoes": [
+        "Vocabulário e Linguagem",
+        "Padrões de Projeto",
+        "AI Agent Patterns",
+        "Software 3.0"
+      ]
+    },
+    {
+      "conceito": "Diagnosticar, Comunicar e Decidir",
+      "definicao": "Três pilares fundamentais para a mentalidade AI native. Diagnosticar: gastar tempo entendendo, identificando padrões e encontrando coisas reutilizáveis para componentizar. Comunicar: falar continuamente usando o vocabulário preciso, adaptando a linguagem para cada interlocutor (CEO, data architect, agente). Decidir: escolher a arquitetura certa para o contexto.",
+      "importancia": "São os padrões que devem estar na cabeça do profissional AI native. O sucesso da entrega do resultado depende de comunicação chave e decisão arquitetural correta. Sem esses pilares, o sucesso da entrega é muito baixo.",
+      "relacoes": [
+        "AI Native Mindset",
+        "Vocabulário e Linguagem",
+        "Padrões de Projeto",
+        "Arquitetura de Software"
+      ]
+    },
+    {
+      "conceito": "Quatro Interfaces/Pilares para Interagir com Agentes",
+      "definicao": "Mencionado que construir sistemas agênticos e interagir com agentes exige basicamente quatro interfaces/pilares que serão destravados no processo. O instrutor afirma que vai fazer um narrowing para entender quais são esses quatro grandes pilares e interfaces.",
+      "importancia": "São os fundamentos para literalmente destravar o processo de construção e interação com sistemas agênticos. Serão detalhados na próxima aula.",
+      "relacoes": [
+        "Sistemas Agênticos",
+        "AI Native Mindset",
+        "Arquitetura de Software"
+      ]
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Assim como o Goff (Gang of Four) definiu os padrões de programação orientada a objetos, existem padrões já bem definidos em sistemas agênticos. O que não existia dois, três anos atrás, mas já existe hoje.",
+      "conceito_explicado": "A existência e importância de padrões bem definidos em sistemas agênticos, paralelamente aos padrões de design de software tradicionais.",
+      "dominio_fonte": "Engenharia de Software / Programação Orientada a Objetos",
+      "insight_central": "Assim como os padrões GoF revolucionaram a construção de software ao fornecer vocabulário e soluções reutilizáveis, os padrões de sistemas agênticos estão fazendo o mesmo para IA, definindo a qualidade do output e permitindo decisões mais informadas."
+    },
+    {
+      "analogia": "Se você chega para um CTO e você quer pedir alguma coisa para ele, você não chega com a sua carga tecnológica. Não é 'porque eu estou tendo um problema no paralelismo ali especificamente, porque a gente escolheu um routing, e daí eu preciso que você me passe aquela informação, porque se essa informação eu não consigo ter uma memória compartilhada'. Não é essa linguagem que você tem que ter.",
+      "conceito_explicado": "A importância de adaptar a linguagem e o vocabulário ao interlocutor, seja um CEO, um data architect ou um agente de IA.",
+      "dominio_fonte": "Comunicação Profissional / Hierarquia Corporativa",
+      "insight_central": "Comunicar-se com um agente de IA exige a mesma adaptação de linguagem que você usaria com diferentes stakeholders humanos. Usar o vocabulário preciso e adequado ao contexto é chave para o sucesso da entrega do resultado."
+    },
+    {
+      "analogia": "Pensa num pipeline de dados aqui. Você tem um input dos dados, você tem um processador. Você tem um processamento deles, você tem a validação e você tem o output. Então ele é literalmente previsível, determinístico e, obviamente, controlado.",
+      "conceito_explicado": "Workflows - topologia linear, controle humano, caminho previsível e determinístico.",
+      "dominio_fonte": "Engenharia de Dados / Pipeline ETL",
+      "insight_central": "Workflows são como pipelines de dados: sequenciais, previsíveis e controlados. Isso contrasta com sistemas agênticos, que são adaptativos, autônomos e dinâmicos, como grafos."
+    },
+    {
+      "analogia": "No core você tem um LLM, um sistema agêntico. Você tem planos que são feitos. Você tem reflexão, que são validações para que ele entenda o ambiente dele. E você tem ferramentas para que ele possa executar uma lista de tarefas. Então ele é adaptativo, autônomo e dinâmico.",
+      "conceito_explicado": "Sistemas Agênticos - topologia em grafo, com LLM no core, planejamento, reflexão e ferramentas.",
+      "dominio_fonte": "Arquitetura de Sistemas / Teoria dos Grafos",
+      "insight_central": "Sistemas agênticos funcionam como grafos com múltiplos nós interconectados (planejamento, reflexão, ferramentas), permitindo adaptação e autonomia, ao contrário da linearidade dos workflows."
+    },
+    {
+      "analogia": "Eu posso criar, por exemplo, um chatbot... um agente de vendas que tenha processos estabelecidos. Ah, primeiro eu abordo, depois eu pergunto e depois eu entrego o produto. Ou você pode ter um sistema agêntico que ele analisa, entende o que está sendo feito e a partir disso ele toma as próprias decisões.",
+      "conceito_explicado": "Diferença entre workflow (processo estabelecido, linear) e sistema agêntico (analisa, entende e decide autonomamente).",
+      "dominio_fonte": "Vendas / Atendimento ao Cliente",
+      "insight_central": "A mesma situação de negócio (agente de vendas) pode ser implementada como workflow previsível ou como sistema agêntico adaptativo, com trade-offs entre controle e autonomia."
+    },
+    {
+      "analogia": "Imagina o seguinte, na prática eu tenho um pipeline ETL que eu vou extrair, depois eu vou transformar, depois eu vou carregar. Então segue esse processo. Cada etapa alimenta a próxima etapa. Isso é um chaining, porque você está se alimentando dos outputs.",
+      "conceito_explicado": "Prompt Chaining - encadeamento de prompts onde cada etapa alimenta a próxima.",
+      "dominio_fonte": "Engenharia de Dados / Pipeline ETL",
+      "insight_central": "Prompt chaining é análogo a um pipeline ETL: extrair, transformar, carregar. Cada etapa depende do output da anterior, criando um fluxo sequencial e interdependente."
+    },
+    {
+      "analogia": "Eu quero classificar um ticket. Então vamos supor que eu recebi um ticket e antes de eu fazer um book fix, ou literalmente escrever uma especificação sobre ele ou documentar, eu primeiro vou classificar esse cara. Eu vou fazer um roteamento disso. Eu vou entender e vou rotear para o local correto.",
+      "conceito_explicado": "Routing - classificar uma entrada antes de processá-la, roteando para o local correto.",
+      "dominio_fonte": "Suporte Técnico / Help Desk",
+      "insight_central": "Routing é como um sistema de triagem de tickets: antes de resolver, classifique e direcione para o fluxo adequado. Isso evita processamento desnecessário ou inadequado."
+    },
+    {
+      "analogia": "Você tem um orquestrador que comanda um pedaço escrevendo em SQL, um pedaço validando o schema, um outro pedaço validando o teste.",
+      "conceito_explicado": "Orchestrator Workflows - um orquestrador coordena diferentes partes especializadas do processo.",
+      "dominio_fonte": "Música / Orquestra",
+      "insight_central": "Assim como um maestro coordena diferentes instrumentos, um orquestrador em workflows coordena diferentes tarefas especializadas (SQL, validação de schema, testes) para atingir um objetivo comum."
+    },
+    {
+      "analogia": "Gerar código, revisar, corrigir, até passar no testes. Então essa reflexão bota ele no processo de thinking, de thinking harder, ou de deep thinking realmente. Que é ele entender, cara, qual é a lista de tarefas que ele tem, o que ele tem que fazer, qual é a relação sobre isso, e qual a sequência que ele tem que executar.",
+      "conceito_explicado": "Reflection - loop de gerar, revisar, corrigir até passar nos testes, colocando o agente em deep thinking.",
+      "dominio_fonte": "Desenvolvimento de Software / Testes",
+      "insight_central": "Reflection é como um desenvolvedor iterando: escreve código, testa, revisa, corrige, até que tudo passe. O agente faz isso autonomamente, em um loop de auto-aperfeiçoamento."
+    },
+    {
+      "analogia": "Quando eu falo, cara, eu quero migrar um legado, eu quero mapear as dependências, planejar e executar. Ele vai entender o contexto, se passado correto, e daí ele vai trabalhar.",
+      "conceito_explicado": "Planejamento - decompor problemas em subtarefas, como migrar um legado, mapear dependências, planejar e executar.",
+      "dominio_fonte": "Engenharia de Software / Migração de Sistemas",
+      "insight_central": "Planejamento em sistemas agênticos é como um projeto de migração: o agente entende o contexto, mapeia dependências, cria um plano e executa, decompondo o problema em subtarefas gerenciáveis."
+    },
+    {
+      "analogia": "Imagina que cada agente pode fazer uma tarefa específica ou eles podem ter uma lista compartilhada em que eles vão trabalhar. Então isso começa a trazer uma ideia de como eu consigo utilizar esse processo autônomo para crescer no processo em geral. Me tirando do loop cada vez mais.",
+      "conceito_explicado": "Multiagentes - vários agentes trabalhando em tarefas específicas ou em uma lista compartilhada, tirando o humano do loop.",
+      "dominio_fonte": "Trabalho em Equipe / Colaboração",
+      "insight_central": "Multiagentes funcionam como uma equipe: cada um pode ter uma especialidade ou compartilhar uma lista de tarefas. Isso permite escalar a autonomia e reduzir a intervenção humana."
+    },
+    {
+      "analogia": "Muitos dos workflows que a gente tem hoje podem ser feitos por workflows. Então 80% aí é o que a gente tem hoje. Então é um caminho previsível. Muita coisa você não precisa ser agêntica. Mas os outros 20% vão te trazer os 80% do resultado. Então a gente fala um pouquinho de pareto nessa questão aqui.",
+      "conceito_explicado": "Princípio de Pareto aplicado a workflows vs. sistemas agênticos: 80% dos workflows são previsíveis e não precisam ser agênticos, mas 20% (agênticos) trazem 80% do resultado.",
+      "dominio_fonte": "Economia / Gestão (Princípio de Pareto)",
+      "insight_central": "A maioria dos casos de uso atuais pode ser resolvida com workflows previsíveis. No entanto, os casos que realmente geram impacto desproporcional são os sistemas agênticos, que exigem mais complexidade mas trazem mais resultado."
+    },
+    {
+      "analogia": "Quando você delega isso para um agente, essa é a grande questão do momento é, cara, o agente é bom ou não? Depende. Depende do que você embrulha ele. Se você embrulha ele com ferramentas, com uma boa reflexão, com um bom prompt, com um bom contexto, obviamente ele vai ser excelente. Porque você está dando, mas você está verificando cada pedaço. Então isso vai fazer com que ele possa ter uma autonomia com guardrails, com segurança, e muito mais adaptativo, porque ele sempre vai saber aonde ele pode ir, aonde ele não pode ir.",
+      "conceito_explicado": "A qualidade de um agente depende do que você o 'embrulha': ferramentas, reflexão, prompt, contexto. Com guardrails e segurança, ele pode ter autonomia e adaptabilidade.",
+      "dominio_fonte": "Educação / Criação (embrulhar = fornecer condições)",
+      "insight_central": "Um agente não é bom ou ruim por si só; sua qualidade depende das condições que você fornece (ferramentas, reflexão, prompt, contexto) e dos limites que você estabelece (guardrails). É como educar: você dá as ferramentas e verifica cada passo."
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "O instrutor tem ótima expertise em engenharia de dados, mas se tentar criar um website que se comunique com front-end, back-end, React, Vite (ou vitex), sua linguagem é muito chula e ruim para isso. Por mais que ele tente fazer um bom trabalho, não vai funcionar. Vai ser igual a uma pessoa que tem domínio e expertise disso.",
+      "conceito_ilustrado": "Vocabulário e Linguagem Atrelados aos Resultados - a falta de vocabulário específico em um domínio leva a resultados ruins.",
+      "contexto": "Engenharia de Dados vs. Desenvolvimento Web Front-end/Back-end",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Aplicar um 'factory', um 'adapter' ou um 'server' em programação orientada a objetos. Isso muda completamente o mecanismo de atenção do algoritmo para entender exatamente em qual foco ele vai ter.",
+      "conceito_ilustrado": "Padrões de Projeto (GoF) - como o vocabulário específico direciona o foco do algoritmo de IA.",
+      "contexto": "Programação Orientada a Objetos",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Circuit breaker: possibilita encapsular problemas, resolvê-los ou literalmente acabar com esse ciclo. CQRS: permite fazer leitura e escrita em componentes diferentes para dividir as cargas. Microserviços: em vez de um grande monolito, quebrar em partes menores.",
+      "conceito_ilustrado": "Padrões de Sistemas Distribuídos em Escala - exemplos de padrões que profissionais AI native devem conhecer.",
+      "contexto": "Arquitetura de Sistemas Distribuídos",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Pipeline de dados: input dos dados, processador, processamento, validação e output. É literalmente previsível, determinístico e controlado. O processo flui dessa forma.",
+      "conceito_ilustrado": "Workflows - topologia linear, controle humano, caminho previsível.",
+      "contexto": "Engenharia de Dados / Pipeline ETL",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Sistema agêntico: no core tem um LLM, planos que são feitos, reflexão (validações para entender o ambiente) e ferramentas para executar uma lista de tarefas. É adaptativo, autônomo e dinâmico.",
+      "conceito_ilustrado": "Sistemas Agênticos - topologia em grafo, autonomia, adaptação e feedback loops.",
+      "contexto": "Arquitetura de Sistemas Agênticos",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Agente de vendas com processos estabelecidos: primeiro aborda, depois pergunta, depois entrega o produto. Versus sistema agêntico que analisa, entende o que está sendo feito e toma as próprias decisões.",
+      "conceito_ilustrado": "Diferença entre Workflow e Sistema Agêntico no mesmo caso de uso.",
+      "contexto": "Vendas / Atendimento ao Cliente",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Pipeline ETL: extrair, transformar, carregar. Cada etapa alimenta a próxima. Isso é um chaining. Utilizado em ferramentas como Claude, Codecs e assim por diante.",
+      "conceito_ilustrado": "Prompt Chaining - encadeamento de prompts onde cada etapa alimenta a próxima.",
+      "contexto": "Engenharia de Dados / Ferramentas de IA",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Classificar um ticket: antes de fazer um bug fix, escrever uma especificação ou documentar, primeiro classificar o ticket, fazer um roteamento, entender e rotear para o local correto.",
+      "conceito_ilustrado": "Routing - classificação e roteamento de entradas.",
+      "contexto": "Suporte Técnico / Help Desk",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Paralelização (split-merge): recebe algo, faz vários trabalhadores ou vários subagentes ou várias tarefas trabalharem e depois junta essas informações.",
+      "conceito_ilustrado": "Paralelização (Split-Merge) - dividir trabalho e combinar resultados.",
+      "contexto": "Processamento Paralelo / Sistemas Multiagentes",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Orchestrator workflows: um orquestrador que comanda um pedaço escrevendo em SQL, um pedaço validando o schema, um outro pedaço validando o teste.",
+      "conceito_ilustrado": "Orchestrator Workflows - coordenação de tarefas especializadas.",
+      "contexto": "Engenharia de Dados / Desenvolvimento de Software",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Reflection: gerar código, revisar, corrigir, até passar nos testes. Isso bota o agente no processo de thinking, thinking harder, ou deep thinking. Ele entende qual é a lista de tarefas, o que tem que fazer, qual a relação sobre isso, e qual a sequência que ele tem que executar.",
+      "conceito_ilustrado": "Reflection - loop de auto-correção e deep thinking.",
+      "contexto": "Desenvolvimento de Software / Sistemas Agênticos",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Ferramentas do agente: conectar-se a uma API REST, fazer uma query no SQL, fazer uma pesquisa, através de NCP (MCP). Você deve munir os agentes com ferramentas corretas. Sempre.",
+      "conceito_ilustrado": "Ferramentas (Tools) em Sistemas Agênticos - ferramentas disponíveis para execução de tarefas.",
+      "contexto": "Sistemas Agênticos / Integração de APIs",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Planejamento: o sistema agente recebe o prompt, analisa, injeta algumas coisas para trazer mais qualidade para a entrega, entende o objetivo, cria a to-do list de tarefas, e dentro dessas tarefas há subtarefas que podem ser executadas de forma paralela ou sequencial. Exemplo: migrar um legado, mapear as dependências, planejar e executar.",
+      "conceito_ilustrado": "Planejamento (Planning) em Sistemas Agênticos - decomposição de problemas em subtarefas.",
+      "contexto": "Migração de Sistemas Legados / Sistemas Agênticos",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Multiagentes: vários agentes fazendo tudo isso ao mesmo tempo. Cada agente pode fazer uma tarefa específica ou eles podem ter uma lista compartilhada em que eles vão trabalhar. Isso traz uma ideia de como utilizar o processo autônomo para crescer no processo em geral, tirando o humano do loop cada vez mais.",
+      "conceito_ilustrado": "Multiagentes - colaboração e paralelismo entre agentes.",
+      "contexto": "Sistemas Multiagentes / Automação",
+      "codigo": ""
+    },
+    {
+      "exemplo": "No módulo 1, cada workshop ancora em um padrão: prompt chaining, routing, paralelismo entre agentes, reflexão de como ele se entende com o ambiente, planejamento para decompor várias tarefas, multiagentes trabalhando.",
+      "conceito_ilustrado": "Aplicação prática dos AI Agent Patterns em workshops.",
+      "contexto": "Workshops do curso / Módulo 1",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Comunicação com diferentes interlocutores: com o CEO tenho uma linguagem, com o data architect tenho outra, com o meu agente tenho uma linguagem específica, estou conversando com um expert. Como que eu devo comunicar e pedir para ele?",
+      "conceito_ilustrado": "Comunicar - adaptação da linguagem ao interlocutor.",
+      "contexto": "Comunicação Profissional / Interação com Agentes de IA",
+      "codigo": ""
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Profissional com expertise em engenharia de dados tentando criar um website com front-end, back-end, React, Vite, mas com vocabulário 'chulo e ruim' para isso.",
+      "solucao_apresentada": "Reconhecer que, por mais que tente fazer um bom trabalho, não vai funcionar, porque a linguagem é inadequada. A solução é adquirir o vocabulário específico do domínio ou trabalhar com alguém que o tenha.",
+      "quando_aplicar": "Quando você está atuando em um domínio fora da sua expertise principal e precisa interagir com IA para gerar resultados de qualidade.",
+      "quando_nao_aplicar": "Quando você já domina o vocabulário específico do domínio em questão."
+    },
+    {
+      "situacao": "Necessidade de escolher entre um workflow previsível e um sistema agêntico para um agente de vendas.",
+      "solucao_apresentada": "Workflow: agente de vendas com processos estabelecidos (primeiro aborda, depois pergunta, depois entrega o produto). Sistema agêntico: analisa, entende o que está sendo feito e toma as próprias decisões.",
+      "quando_aplicar": "Workflow: quando o processo é bem definido, previsível e o controle humano é desejado. Sistema agêntico: quando a situação exige adaptação, autonomia e capacidade de tomar decisões complexas.",
+      "quando_nao_aplicar": "Workflow: quando a situação exige adaptação dinâmica e imprevisibilidade. Sistema agêntico: quando o processo é simples, previsível e não justifica a complexidade adicional."
+    },
+    {
+      "situacao": "Classificação de um ticket de suporte antes de processá-lo.",
+      "solucao_apresentada": "Usar routing para classificar o ticket e roteá-lo para o local correto antes de fazer bug fix, escrever especificação ou documentar.",
+      "quando_aplicar": "Quando há diferentes tipos de entrada que exigem tratamentos distintos e é necessário direcioná-los eficientemente.",
+      "quando_nao_aplicar": "Quando todas as entradas são homogêneas e não requerem classificação prévia."
+    },
+    {
+      "situacao": "Migração de um sistema legado.",
+      "solucao_apresentada": "Usar planejamento em sistema agêntico: mapear as dependências, planejar e executar. O agente entende o contexto, se passado correto, e trabalha.",
+      "quando_aplicar": "Quando se tem um problema complexo que pode ser decomposto em subtarefas e requer coordenação de múltiplas etapas.",
+      "quando_nao_aplicar": "Quando o problema é simples e não requer decomposição ou coordenação complexa."
+    },
+    {
+      "situacao": "Construção de um sistema que precisa executar código, revisar e corrigir até passar nos testes.",
+      "solucao_apresentada": "Usar reflection: loop de gerar código, revisar, corrigir, até passar nos testes. Isso coloca o agente em deep thinking.",
+      "quando_aplicar": "Quando a tarefa exige iteração, validação e auto-correção, como geração de código, escrita, ou qualquer processo que se beneficie de refinamento iterativo.",
+      "quando_nao_aplicar": "Quando a tarefa é de execução única e não requer iteração ou validação contínua."
+    },
+    {
+      "situacao": "Necessidade de conectar um agente a diferentes fontes de dados e ações.",
+      "solucao_apresentada": "Munir o agente com ferramentas corretas: API REST, query SQL, pesquisa, através de NCP (MCP).",
+      "quando_aplicar": "Sempre que o agente precisar interagir com sistemas externos para executar tarefas.",
+      "quando_nao_aplicar": "Quando o agente opera apenas com conhecimento interno e não precisa de acesso a sistemas externos."
+    },
+    {
+      "situacao": "Necessidade de escalar a capacidade de resolução de problemas com autonomia.",
+      "solucao_apresentada": "Usar multiagentes: vários agentes trabalhando em tarefas específicas ou em uma lista compartilhada, tirando o humano do loop cada vez mais.",
+      "quando_aplicar": "Quando o volume ou a complexidade das tarefas excede a capacidade de um único agente ou quando diferentes especialidades são necessárias.",
+      "quando_nao_aplicar": "Quando a tarefa é simples o suficiente para ser executada por um único agente ou workflow."
+    },
+    {
+      "situacao": "Escolha da arquitetura para um sistema de IA.",
+      "solucao_apresentada": "Diagnosticar, comunicar e decidir: escolher a arquitetura certa para o contexto. 80% dos workflows atuais podem ser feitos por workflows previsíveis; 20% (agênticos) trazem 80% do resultado (Pareto).",
+      "quando_aplicar": "Sempre que se está projetando um sistema de IA, é preciso avaliar se o caso de uso se beneficia mais de previsibilidade e controle ou de autonomia e adaptação.",
+      "quando_nao_aplicar": "Não se aplica quando não há clareza sobre os requisitos ou quando se está apenas experimentando."
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Escolher entre workflow previsível e sistema agêntico adaptativo.",
+      "opcao_a": "Workflow: topologia linear, controle humano, caminho previsível e determinístico. Exemplo: pipeline de dados com input, processador, validação e output.",
+      "opcao_b": "Sistema Agêntico: topologia em grafo, autonomia, adaptação e feedback loops. Exemplo: LLM no core com planos, reflexão e ferramentas.",
+      "criterio_de_escolha": "O contexto e a necessidade de adaptação vs. previsibilidade. 80% dos workflows atuais podem ser feitos por workflows previsíveis. Os outros 20% (agênticos) trazem 80% do resultado (Princípio de Pareto).",
+      "recomendacao_do_instrutor": "Muitas coisas você não precisa ser agêntica. Mas os outros 20% vão te trazer os 80% do resultado. A escolha deve ser baseada no contexto. O agente é bom ou não? Depende do que você embrulha ele: ferramentas, boa reflexão, bom prompt, bom contexto. Com guardrails e segurança, ele pode ter autonomia e adaptabilidade."
+    },
+    {
+      "decisao": "Usar um único padrão ou combinar múltiplos padrões em um sistema.",
+      "opcao_a": "Usar apenas um tipo de padrão (ex: apenas prompt chaining).",
+      "opcao_b": "Combinar dois, três ou até mais tipos de padrões (ex: routing + paralelização + orchestrator workflows).",
+      "criterio_de_escolha": "Os fechos que você quer entregar, os componentes e como isso tudo se conecta. Não existe somente um padrão quando você constrói um sistema.",
+      "recomendacao_do_instrutor": "Não pense somente nisso, mas pense exatamente nos fechos que você quer entregar, nos componentes e como isso tudo se conecta. Às vezes você pode utilizar dois, três ou até quatro, ou até mais tipos de padrões."
+    },
+    {
+      "decisao": "Focar em aprender linguagens de programação vs. focar em aprender padrões e vocabulário de IA.",
+      "opcao_a": "Focar tempo em aprender linguagem de programação (Python, Go, Rust, Kotlin).",
+      "opcao_b": "Focar tempo em entender a estrutura das linguagens, mas principalmente aprender a linguagem específica, os patterns, as melhores práticas, e literalmente como perguntar.",
+      "criterio_de_escolha": "Na era de Software 3.0, saber a linguagem específica, os patterns, as melhores práticas e como perguntar é mais valioso do que focar em aprender linguagens de programação.",
+      "recomendacao_do_instrutor": "Obviamente, você entender a estrutura de um Python, de um Go, de um Rust, de um Kotlin, o que seja. Você entender isso. Mas vai ser muito mais valioso você saber a linguagem específica, os patterns, as melhores práticas, e literalmente como perguntar. Isso vai ser muito mais valioso na era de software 3.0."
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Usar vocabulário fraco, genérico ou inadequado ao interagir com IA.",
+      "por_que_acontece": "Falta de conhecimento do vocabulário específico do domínio ou da arquitetura de sistemas agênticos. As pessoas não sabem que a precisão da linguagem afeta diretamente a qualidade do output.",
+      "como_evitar": "Adquirir e usar vocabulário preciso e rico. Quanto mais detalhes adicionar, melhor. Entender os padrões, as melhores práticas e como perguntar. Estudar os padrões de projeto (GoF), padrões de sistemas distribuídos e AI agent patterns.",
+      "como_identificar": "Outputs genéricos, de baixa qualidade, com alucinações. Retrabalho constante. Cada conversa começa do zero porque não há referência, padrão ou entendimento."
+    },
+    {
+      "erro": "Não conseguir fazer o 'narrowing' correto ao interagir com IA.",
+      "por_que_acontece": "Falta de um vocabulário forte e enriquecido para o que se está perguntando. Sem esse vocabulário, não se consegue acessar as partes específicas do algoritmo.",
+      "como_evitar": "Desenvolver um vocabulário forte e enriquecido. Ser detalhista. Quanto mais detalhes adicionar, melhor. Usar termos precisos como 'reflection', 'routing', 'prompt chaining', etc.",
+      "como_identificar": "Incapacidade de extrair o máximo do modelo. Resultados que não correspondem exatamente ao que se deseja. Necessidade de muitas iterações para chegar ao resultado esperado."
+    },
+    {
+      "erro": "Achar que o agente é bom ou ruim por si só, sem considerar o contexto em que está inserido.",
+      "por_que_acontece": "Falta de entendimento de que a qualidade do agente depende do que você o 'embrulha': ferramentas, reflexão, prompt, contexto, guardrails.",
+      "como_evitar": "Entender que 'o agente é bom ou não? Depende. Depende do que você embrulha ele.' Fornecer ferramentas corretas, boa reflexão, bom prompt, bom contexto, e estabelecer guardrails e segurança.",
+      "como_identificar": "Agentes com comportamento errático, alucinações, ou que não conseguem executar tarefas de forma autônoma e segura."
+    },
+    {
+      "erro": "Usar linguagem inadequada ao se comunicar com diferentes interlocutores (humanos ou agentes).",
+      "por_que_acontece": "Não adaptar a linguagem ao interlocutor. Usar a mesma carga tecnológica com um CEO, um data architect ou um agente.",
+      "como_evitar": "Adaptar a linguagem ao interlocutor. Com o CEO tenho uma linguagem, com o data architect tenho outra, com o meu agente tenho uma linguagem específica. Pensar como uma pessoa: se você chega para um CTO, você não chega com a sua carga tecnológica.",
+      "como_identificar": "O sucesso da entrega do resultado é muito baixo. O interlocutor não entende ou não consegue processar a informação adequadamente."
+    },
+    {
+      "erro": "Começar cada conversa do zero, sem referências, padrões ou entendimento.",
+      "por_que_acontece": "Falta de um vocabulário forte e de padrões estabelecidos. Sem esses elementos, não há continuidade nem reaproveitamento de conhecimento.",
+      "como_evitar": "Desenvolver padrões para cada vez mais tirar o humano do loop. Fazer do uso de vocabulário e padrões um processo mental. Assistir o vídeo várias vezes, pegar informações e reutilizá-las no dia a dia.",
+      "como_identificar": "Retrabalho constante para implementação. Falta de clareza no que está sendo escrito. Ausência de padrão."
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "A linguagem e o vocabulário estão totalmente atrelados aos resultados que você obtém com IA.",
+      "justificativa": "Coisas genéricas geram outputs bons, mas coisas específicas geram ainda mais inteligência, foco e menos alucinação. Se você aborda isso com a linguagem correta, melhores resultados você tem.",
+      "exemplos_de_aplicacao": [
+        "Usar termos como 'reflection' em vez de 'revisão', 'routing' em vez de 'classificação', 'prompt chaining' em vez de 'encadeamento'.",
+        "Aplicar um 'factory', um 'adapter' ou um 'server' em programação orientada a objetos para direcionar o foco do algoritmo.",
+        "Comunicar-se com um agente usando o vocabulário específico de AI agent patterns."
+      ]
+    },
+    {
+      "principio": "Quanto mais detalhes você adicionar, melhor.",
+      "justificativa": "Se você não tiver esse entendimento, cada conversa começa literalmente do zero, porque você não tem nenhuma referência, nenhum padrão, nenhum entendimento. E você sempre vai ter retrabalho constante para implementação, porque você não tem clareza no que está sendo escrito.",
+      "exemplos_de_aplicacao": [
+        "Ao invés de 'me escreva um prompt pra melhorar', ser mais detalhista.",
+        "Ao invés de 'escreva uma função no Google pra fazer isso', especificar exatamente o que se quer.",
+        "Ao invés de 'preciso de um workflow', especificar se é 'prompt chaining', 'routing', 'paralelização' ou 'orchestrator workflow'."
+      ]
+    },
+    {
+      "principio": "Precisamos achar padrões para cada vez mais te tirar do loop.",
+      "justificativa": "Esse tipo de coisa tem que ser o seu processo mental. Padrões permitem reutilização, componentização e autonomia, reduzindo a necessidade de intervenção humana constante.",
+      "exemplos_de_aplicacao": [
+        "Usar os padrões GoF para reutilizar componentes de software.",
+        "Usar padrões de sistemas distribuídos (microserviços, CQRS, circuit breaker) para escalar sistemas.",
+        "Usar AI agent patterns (reflection, routing, prompt chaining, paralelização, orchestrator workflows, planejamento, multiagentes) para construir sistemas agênticos."
+      ]
+    },
+    {
+      "principio": "Muitos dos workflows que temos hoje podem ser feitos por workflows previsíveis. Mas os outros 20% vão trazer 80% do resultado (Princípio de Pareto).",
+      "justificativa": "80% dos workflows atuais são previsíveis e não precisam ser agênticos. No entanto, os 20% que são agênticos trazem 80% do resultado. É importante saber diferenciar e escolher a arquitetura certa para o contexto.",
+      "exemplos_de_aplicacao": [
+        "Um pipeline de dados (input, processador, validação, output) é um workflow previsível.",
+        "Um sistema agêntico que analisa, entende e toma decisões é mais complexo mas traz mais resultado.",
+        "Escolher entre um agente de vendas com processos estabelecidos vs. um sistema agêntico que analisa e decide."
+      ]
+    },
+    {
+      "principio": "O agente é bom ou não? Depende do que você embrulha ele.",
+      "justificativa": "Se você embrulha ele com ferramentas, com uma boa reflexão, com um bom prompt, com um bom contexto, obviamente ele vai ser excelente. Você está dando, mas está verificando cada pedaço. Isso faz com que ele possa ter uma autonomia com guardrails, com segurança, e muito mais adaptativo, porque ele sempre vai saber aonde ele pode ir, aonde ele não pode ir.",
+      "exemplos_de_aplicacao": [
+        "Fornecer ferramentas corretas (API REST, SQL, pesquisa) para o agente.",
+        "Implementar reflection para auto-correção.",
+        "Criar bons prompts e fornecer contexto adequado.",
+        "Estabelecer guardrails e segurança para autonomia controlada."
+      ]
+    },
+    {
+      "principio": "Na era de Software 3.0, saber a linguagem específica, os patterns, as melhores práticas e como perguntar é mais valioso do que focar em aprender linguagens de programação.",
+      "justificativa": "Obviamente, você entender a estrutura de um Python, de um Go, de um Rust, de um Kotlin, o que seja. Você entender isso. Mas vai ser muito mais valioso você saber a linguagem específica, os patterns, as melhores práticas, e literalmente como perguntar. Isso vai ser muito mais valioso na era de software 3.0.",
+      "exemplos_de_aplicacao": [
+        "Entender a estrutura das linguagens de programação, mas focar em padrões arquiteturais.",
+        "Aprender os AI agent patterns em vez de apenas a sintaxe de linguagens.",
+        "Desenvolver a habilidade de fazer perguntas precisas e detalhadas."
+      ]
+    },
+    {
+      "principio": "Os três pilares da mentalidade AI native: Diagnosticar, Comunicar e Decidir.",
+      "justificativa": "Diagnosticar: gastar tempo entendendo, identificando padrões e encontrando coisas reutilizáveis para componentizar. Comunicar: falar continuamente usando o vocabulário preciso, adaptando a linguagem para cada interlocutor. Decidir: escolher a arquitetura certa para o contexto.",
+      "exemplos_de_aplicacao": [
+        "Diagnosticar: identificar que um problema é um 'reflection' ou que precisa de 'routing'.",
+        "Comunicar: usar linguagem adequada com CEO, data architect ou agente.",
+        "Decidir: escolher entre workflow e sistema agêntico com base no contexto."
+      ]
+    },
+    {
+      "principio": "Não existe apenas um padrão quando você constrói um sistema. Você pode usar dois, três ou até mais tipos de padrões combinados.",
+      "justificativa": "Às vezes você pode utilizar dois, três ou até quatro, ou até mais tipos de padrões. Não pense somente nisso, mas pense exatamente nos fechos que você quer entregar, nos componentes e como isso tudo se conecta.",
+      "exemplos_de_aplicacao": [
+        "Combinar routing + paralelização + orchestrator workflows em um mesmo sistema.",
+        "Usar prompt chaining em uma etapa e reflection em outra.",
+        "Integrar multiagentes com planejamento e ferramentas."
+      ]
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Coisas genéricas geram outputs bons, mas coisas específicas geram ainda mais. Mais inteligência, foco e menos alucinação.",
+      "contexto": "Discussão sobre como o vocabulário e a linguagem estão atrelados aos resultados obtidos com IA.",
+      "insight": "Destaca que a especificidade não é apenas um diferencial, mas um multiplicador de qualidade, inteligência e precisão, reduzindo alucinações."
+    },
+    {
+      "frase": "Se você não tem um vocabulário forte, enriquecido, pra o que você está perguntando, obviamente você não consegue fazer o narrowing correto.",
+      "contexto": "Explicação sobre por que o vocabulário importa e como a falta dele impede acessar partes específicas do algoritmo.",
+      "insight": "O 'narrowing' é a capacidade de direcionar o foco do algoritmo para a parte exata que se deseja. Sem vocabulário, não há como fazer isso, e o resultado é genérico."
+    },
+    {
+      "frase": "Cada conversa começa literalmente do zero. Porque você não tem nenhuma referência, você não tem nenhum padrão, você não tem nenhum entendimento.",
+      "contexto": "Consequências de não ter um vocabulário forte e padrões estabelecidos.",
+      "insight": "A falta de padrões e vocabulário leva à ausência de continuidade e ao retrabalho constante, pois não há base para reutilização ou evolução."
+    },
+    {
+      "frase": "Por isso que eu venho falando, em todas as aulas, a gente precisa achar padrões pra cada vez mais te tirar do loop. Porque esse tipo de coisa tem que ser o que? O seu processo mental.",
+      "contexto": "Recomendação central do instrutor sobre a importância de padrões para autonomia.",
+      "insight": "Padrões não são apenas ferramentas, mas devem se tornar processos mentais automáticos, permitindo que o profissional se torne cada vez mais estratégico e menos operacional."
+    },
+    {
+      "frase": "O prompt, obviamente, é muito importante porque ele tem um conteúdo indexado em cima dele.",
+      "contexto": "Discussão sobre a importância do prompt e a necessidade de arquitetar desde o primeiro dia.",
+      "insight": "O prompt é importante não apenas pelo que ele diz, mas pelo conteúdo indexado que carrega, reforçando a necessidade de arquitetura desde o início."
+    },
+    {
+      "frase": "Desenho no drawing board primeiro, passa tempo ali entendendo, enfim, pra depois você fazer.",
+      "contexto": "Recomendação de arquitetar desde o primeiro dia, entendendo o problema antes de implementar.",
+      "insight": "A fase de entendimento e arquitetura é crucial e deve preceder a implementação, para garantir que o resultado seja coerente e de qualidade."
+    },
+    {
+      "frase": "A gente quer ensinar realmente é o agêntico e a complexidade. Obviamente que aqui você tem um controle muito melhor porque você sabe o que vai acontecer entre os pedaços.",
+      "contexto": "Discussão sobre workflows vs. sistemas agênticos e a questão do controle.",
+      "insight": "Workflows oferecem controle e previsibilidade, enquanto sistemas agênticos oferecem adaptabilidade e complexidade. Saber o que acontece entre os pedaços é uma vantagem dos workflows."
+    },
+    {
+      "frase": "O agente é bom ou não? Depende. Depende do que você embrulha ele.",
+      "contexto": "Discussão sobre a qualidade dos agentes e os fatores que a determinam.",
+      "insight": "A qualidade do agente não é intrínseca, mas depende das condições fornecidas: ferramentas, reflexão, prompt, contexto e guardrails."
+    },
+    {
+      "frase": "Se você embrulha ele com ferramentas, com uma boa reflexão, com um bom prompt, com um bom contexto, obviamente ele vai ser excelente. Porque você está dando, mas você está verificando cada pedaço.",
+      "contexto": "Explicação sobre como garantir que um agente seja excelente.",
+      "insight": "A excelência do agente vem de um fornecimento cuidadoso de recursos e verificação contínua, permitindo autonomia com segurança e adaptabilidade."
+    },
+    {
+      "frase": "Com o CEO eu tenho uma linguagem, com o data architect eu tenho outra, com o meu agente eu tenho uma linguagem específica, eu estou conversando com um expert. Como que eu devo comunicar e pedir para ele? Pensa como uma pessoa.",
+      "contexto": "Discussão sobre a importância de adaptar a linguagem ao interlocutor.",
+      "insight": "A comunicação eficaz com agentes de IA segue os mesmos princípios da comunicação humana: adaptar a linguagem ao interlocutor e pensar como uma pessoa."
+    },
+    {
+      "frase": "O sucesso dessa entrega do resultado vai ser muito baixo se você fizer assim.",
+      "contexto": "Consequência de não adaptar a linguagem ao interlocutor (ex: falar com CTO usando carga tecnológica inadequada).",
+      "insight": "A inadequação da linguagem leva diretamente ao baixo sucesso na entrega do resultado, seja com humanos ou com agentes."
+    },
+    {
+      "frase": "A ideia é que todo esse conceito que você está aprendendo nesse layer aqui vai servir justamente para você entrar nos conceitos e já nas práticas de cada uma daquelas aulas.",
+      "contexto": "Conexão entre os conceitos apresentados nesta aula e os workshops do Módulo 1.",
+      "insight": "Os conceitos são a base para a prática; cada workshop ancora em um padrão específico, reforçando a aprendizagem."
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que é workflow e o que é agentic?",
+      "resposta": "Workflow: na maioria das vezes, é uma topologia linear e o controle é humano. Caminho muito mais previsível, determinístico e controlado. Exemplo: pipeline de dados com input, processador, validação e output. Agentic: topologia em grafo. Controle não é humano. Há autonomia, adaptação e feedback loops. No core há um LLM, com planos que são feitos, reflexão (validações para entender o ambiente) e ferramentas para executar uma lista de tarefas. É adaptativo, autônomo e dinâmico."
+    },
+    {
+      "pergunta": "O que é prompt chaining?",
+      "resposta": "É encadeamento de prompt. Na prática, é como um pipeline ETL: extrair, transformar, carregar. Cada etapa alimenta a próxima etapa. Isso é um chaining, porque você está se alimentando dos outputs. Utilizado em ferramentas como Claude, Codecs e assim por diante."
+    },
+    {
+      "pergunta": "O que é routing?",
+      "resposta": "É um padrão onde você classifica uma entrada antes de processá-la. Exemplo: recebeu um ticket, antes de fazer um bug fix, escrever uma especificação ou documentar, primeiro classifica esse ticket, faz um roteamento, entende e roteia para o local correto."
+    },
+    {
+      "pergunta": "O que é paralelização (split-merge)?",
+      "resposta": "É um padrão onde você recebe algo, faz vários trabalhadores ou vários subagentes ou várias tarefas trabalharem e depois junta essas informações."
+    },
+    {
+      "pergunta": "O que é orchestrator workflows?",
+      "resposta": "É um padrão onde você tem um orquestrador que comanda um pedaço escrevendo em SQL, um pedaço validando o schema, um outro pedaço validando o teste."
+    },
+    {
+      "pergunta": "O que é reflection?",
+      "resposta": "É um loop. Todo sistema agêntico tem esse conceito de reflexão. É olhar o ambiente em volta. Exemplo: gerar código, revisar, corrigir, até passar nos testes. Essa reflexão bota o agente no processo de thinking, de thinking harder, ou de deep thinking realmente. É ele entender qual é a lista de tarefas que ele tem, o que ele tem que fazer, qual é a relação sobre isso, e qual a sequência que ele tem que executar."
+    },
+    {
+      "pergunta": "O que são as ferramentas (tools) de um agente?",
+      "resposta": "São as ferramentas que eles têm disponíveis, por exemplo, por NCP (MCP). Ele pode se conectar para uma API REST, pode fazer uma query no SQL, pode fazer uma pesquisa. Você deve munir os agentes com ferramentas corretas. Sempre."
+    },
+    {
+      "pergunta": "O que é planejamento em sistemas agênticos?",
+      "resposta": "É decompor problemas em subtarefas. O sistema agente sempre vai fazer isso. Ele vai receber o seu prompt, vai analisar, vai injetar algumas coisas para trazer ainda mais qualidade para a entrega. E daí ele vai entender qual é o objetivo. Ele vai criar a to-do list, que são as tarefas. E dentro dessas tarefas você tem subtarefas que podem ser executadas, por exemplo, de forma paralela ou de forma sequencial. Exemplo: migrar um legado, mapear as dependências, planejar e executar."
+    },
+    {
+      "pergunta": "O que são multiagentes?",
+      "resposta": "É um conceito onde você vai ter vários agentes fazendo tudo isso ao mesmo tempo. Cada agente pode fazer uma tarefa específica ou eles podem ter uma lista compartilhada em que eles vão trabalhar. Isso começa a trazer uma ideia de como utilizar esse processo autônomo para crescer no processo em geral, tirando o humano do loop cada vez mais."
+    },
+    {
+      "pergunta": "Quais são os padrões que você tem que ter na sua cabeça?",
+      "resposta": "Primeiro, diagnosticar: gastar tempo tentando entender, identificar padrões e fazer com que você consiga achar coisas que podem ser reutilizáveis e componentizar cada pedaço. Comunicar: falar contínuo usando o vocabulário preciso. Decisão: escolher a arquitetura certa para o contexto."
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Gang of Four (GoF) - Padrões de Projeto",
+      "como_se_relaciona": "O instrutor usa o GoF como exemplo de padrões que mudaram o mundo do software, estabelecendo um paralelo com os padrões de sistemas agênticos que estão surgindo agora. O GoF definiu 22 padrões em 1994.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Livro 'Design Patterns: Elements of Reusable Object-Oriented Software' (1994)",
+      "como_se_relaciona": "Publicação do GoF que definiu os 22 padrões de programação orientada a objetos que mudaram a forma como as pessoas constroem software.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Microserviços",
+      "como_se_relaciona": "Padrão de sistemas distribuídos em escala que surgiu por volta de 2010. Em vez de um grande monolito, quebrar em partes menores.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Event-Driven (Arquitetura Orientada a Eventos)",
+      "como_se_relaciona": "Padrão de sistemas distribuídos em escala mencionado como parte dos padrões que surgiram por volta de 2010.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "CQRS (Command Query Responsibility Segregation)",
+      "como_se_relaciona": "Padrão de sistemas distribuídos que permite fazer leitura e escrita em componentes diferentes, para dividir as cargas.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Circuit Breaker",
+      "como_se_relaciona": "Padrão de sistemas distribuídos que possibilita encapsular problemas, resolvê-los ou literalmente acabar com esse ciclo. É uma melhor prática.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "React",
+      "como_se_relaciona": "Mencionado como exemplo de tecnologia front-end com a qual o instrutor não tem vocabulário adequado, ilustrando a importância do vocabulário específico.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Vite (ou vitex)",
+      "como_se_relaciona": "Mencionado como exemplo de ferramenta front-end com a qual o instrutor não tem vocabulário adequado.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Python",
+      "como_se_relaciona": "Mencionado como exemplo de linguagem de programação cuja estrutura é importante entender, mas menos valioso que aprender padrões e vocabulário de IA.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Go (Golang)",
+      "como_se_relaciona": "Mencionado como exemplo de linguagem de programação cuja estrutura é importante entender.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Rust",
+      "como_se_relaciona": "Mencionado como exemplo de linguagem de programação cuja estrutura é importante entender.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Kotlin",
+      "como_se_relaciona": "Mencionado como exemplo de linguagem de programação cuja estrutura é importante entender.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Claude",
+      "como_se_relaciona": "Mencionado como ferramenta onde se utiliza prompt chaining.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Codecs",
+      "como_se_relaciona": "Mencionado como ferramenta onde se utiliza prompt chaining.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "NCP (provavelmente MCP - Model Context Protocol)",
+      "como_se_relaciona": "Mencionado como protocolo através do qual agentes podem se conectar a ferramentas como API REST, SQL, pesquisa.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "API REST",
+      "como_se_relaciona": "Exemplo de ferramenta que um agente pode usar para se conectar e executar ações.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "SQL",
+      "como_se_relaciona": "Exemplo de ferramenta que um agente pode usar para fazer queries, e também como parte de orchestrator workflows.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Princípio de Pareto",
+      "como_se_relaciona": "Aplicado à relação entre workflows (80%) e sistemas agênticos (20%), onde os 20% agênticos trazem 80% do resultado.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Pipeline ETL (Extract, Transform, Load)",
+      "como_se_relaciona": "Usado como analogia para explicar prompt chaining e workflows lineares.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Drawing Board",
+      "como_se_relaciona": "Mencionado como metáfora para a fase de arquitetura e entendimento antes da implementação.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Software 1.0, 2.0 e 3.0",
+      "como_se_relaciona": "Conceito de evolução do paradigma de software, onde Software 3.0 é a era atual em que padrões e vocabulário de IA são mais valiosos que linguagens de programação específicas.",
+      "profundidade_mencionada": "explicada"
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Workflow Linear (Pipeline de Dados)",
+      "passos": [
+        {"ordem": 1, "acao": "Input dos dados", "resultado_esperado": "Dados brutos são inseridos no sistema"},
+        {"ordem": 2, "acao": "Processamento dos dados", "resultado_esperado": "Dados são transformados ou processados"},
+        {"ordem": 3, "acao": "Validação", "resultado_esperado": "Dados processados são validados"},
+        {"ordem": 4, "acao": "Output", "resultado_esperado": "Resultado final é entregue"}
+      ],
+      "observacoes": "Processo previsível, determinístico e controlado. O controle é humano e o caminho é pré-estabelecido e fixo. Cada etapa alimenta a próxima."
+    },
+    {
+      "nome_do_processo": "Sistema Agêntico (Topologia em Grafo)",
+      "passos": [
+        {"ordem": 1, "acao": "LLM no core recebe o prompt", "resultado_esperado": "O sistema analisa a entrada"},
+        {"ordem": 2, "acao": "Planejamento: o sistema entende o objetivo e cria uma to-do list de tarefas", "resultado_esperado": "Tarefas e subtarefas são definidas"},
+        {"ordem": 3, "acao": "Reflexão: o sistema olha o ambiente em volta, valida e itera", "resultado_esperado": "O sistema se auto-corrige e se adapta"},
+        {"ordem": 4, "acao": "Ferramentas: o sistema executa tarefas usando ferramentas disponíveis", "resultado_esperado": "Tarefas são executadas (API REST, SQL, pesquisa, etc.)"},
+        {"ordem": 5, "acao": "Feedback loops: o sistema itera até atingir o objetivo", "resultado_esperado": "Resultado final é entregue de forma adaptativa e autônoma"}
+      ],
+      "observacoes": "Sistema adaptativo, autônomo e dinâmico. O controle não é humano. Pode combinar múltiplos padrões (reflection, routing, paralelização, orchestrator workflows, multiagentes)."
+    },
+    {
+      "nome_do_processo": "Prompt Chaining (Encadeamento de Prompt)",
+      "passos": [
+        {"ordem": 1, "acao": "Primeira etapa do prompt é executada", "resultado_esperado": "Output da primeira etapa é gerado"},
+        {"ordem": 2, "acao": "Output da primeira etapa alimenta a segunda etapa", "resultado_esperado": "Segunda etapa é executada com base no output anterior"},
+        {"ordem": 3, "acao": "Output da segunda etapa alimenta a terceira etapa", "resultado_esperado": "Processo continua sequencialmente"},
+        {"ordem": 4, "acao": "Última etapa gera o resultado final", "resultado_esperado": "Resultado final é entregue"}
+      ],
+      "observacoes": "Análogo a um pipeline ETL (extrair, transformar, carregar). Cada etapa alimenta a próxima. Utilizado em ferramentas como Claude, Codecs."
+    },
+    {
+      "nome_do_processo": "Routing (Roteamento)",
+      "passos": [
+        {"ordem": 1, "acao": "Receber a entrada (ex: um ticket)", "resultado_esperado": "Entrada é recebida"},
+        {"ordem": 2, "acao": "Classificar a entrada", "resultado_esperado": "Entrada é classificada em uma categoria"},
+        {"ordem": 3, "acao": "Rotear para o local correto", "resultado_esperado": "Entrada é direcionada para o fluxo de processamento adequado"},
+        {"ordem": 4, "acao": "Processar a entrada no local roteado", "resultado_esperado": "Tratamento adequado é realizado (bug fix, especificação, documentação, etc.)"}
+      ],
+      "observacoes": "Evita processamento inadequado ou desnecessário. Exemplo: classificar ticket antes de fazer bug fix."
+    },
+    {
+      "nome_do_processo": "Paralelização (Split-Merge)",
+      "passos": [
+        {"ordem": 1, "acao": "Receber a entrada", "resultado_esperado": "Entrada é recebida"},
+        {"ordem": 2, "acao": "Dividir o trabalho entre vários trabalhadores/subagentes/tarefas", "resultado_esperado": "Trabalho é distribuído em paralelo"},
+        {"ordem": 3, "acao": "Executar as tarefas em paralelo", "resultado_esperado": "Tarefas são executadas simultaneamente"},
+        {"ordem": 4, "acao": "Juntar (merge) as informações resultantes", "resultado_esperado": "Resultados são combinados em uma saída unificada"}
+      ],
+      "observacoes": "Permite acelerar o processamento de tarefas que podem ser decompostas em subtarefas independentes."
+    },
+    {
+      "nome_do_processo": "Orchestrator Workflows",
+      "passos": [
+        {"ordem": 1, "acao": "Orquestrador recebe a tarefa principal", "resultado_esperado": "Tarefa é analisada e decomposta"},
+        {"ordem": 2, "acao": "Orquestrador comanda um pedaço escrevendo em SQL", "resultado_esperado": "Parte de SQL é executada"},
+        {"ordem": 3, "acao": "Orquestrador comanda um pedaço validando o schema", "resultado_esperado": "Schema é validado"},
+        {"ordem": 4, "acao": "Orquestrador comanda um outro pedaço validando o teste", "resultado_esperado": "Testes são validados"},
+        {"ordem": 5, "acao": "Orquestrador integra os resultados", "resultado_esperado": "Resultado final é entregue"}
+      ],
+      "observacoes": "Coordena diferentes partes especializadas do processo. Cada pedaço executa uma função específica."
+    },
+    {
+      "nome_do_processo": "Reflection (Reflexão)",
+      "passos": [
+        {"ordem": 1, "acao": "Gerar código (ou solução)", "resultado_esperado": "Primeira versão da solução é criada"},
+        {"ordem": 2, "acao": "Revisar a solução gerada", "resultado_esperado": "Erros e melhorias são identificados"},
+        {"ordem": 3, "acao": "Corrigir a solução", "resultado_esperado": "Solução é ajustada com base na revisão"},
+        {"ordem": 4, "acao": "Testar até passar nos testes", "resultado_esperado": "Solução é validada contra os testes"},
+        {"ordem": 5, "acao": "Repetir o loop até atingir o objetivo", "resultado_esperado": "Solução final é alcançada com qualidade"}
+      ],
+      "observacoes": "Coloca o agente em processo de thinking, thinking harder, ou deep thinking. O agente entende a lista de tarefas, o que tem que fazer, a relação e a sequência de execução."
+    },
+    {
+      "nome_do_processo": "Planejamento em Sistemas Agênticos",
+      "passos": [
+        {"ordem": 1, "acao": "Receber o prompt", "resultado_esperado": "Prompt é analisado"},
+        {"ordem": 2, "acao": "Injetar informações para trazer mais qualidade à entrega", "resultado_esperado": "Contexto adicional é incorporado"},
+        {"ordem": 3, "acao": "Entender o objetivo", "resultado_esperado": "Objetivo é claramente definido"},
+        {"ordem": 4, "acao": "Criar a to-do list de tarefas", "resultado_esperado": "Lista de tarefas é gerada"},
+        {"ordem": 5, "acao": "Decompor em subtarefas executáveis paralela ou sequencialmente", "resultado_esperado": "Subtarefas são definidas e organizadas"},
+        {"ordem": 6, "acao": "Executar as tarefas", "resultado_esperado": "Tarefas são executadas conforme o plano"}
+      ],
+      "observacoes": "Exemplo: migrar um legado, mapear dependências, planejar e executar. O sistema entende o contexto e trabalha."
+    },
+    {
+      "nome_do_processo": "Multiagentes",
+      "passos": [
+        {"ordem": 1, "acao": "Definir a tarefa ou lista compartilhada de tarefas", "resultado_esperado": "Tarefas são distribuídas entre agentes"},
+        {"ordem": 2, "acao": "Cada agente executa uma tarefa específica ou trabalha na lista compartilhada", "resultado_esperado": "Agentes trabalham simultaneamente"},
+        {"ordem": 3, "acao": "Agentes colaboram ou executam em paralelo", "resultado_esperado": "Trabalho é realizado de forma distribuída"},
+        {"ordem": 4, "acao": "Resultados são integrados", "resultado_esperado": "Resultado final é obtido com autonomia crescente"}
+      ],
+      "observacoes": "Permite escalar a autonomia e a capacidade de resolução de problemas. O humano é tirado do loop cada vez mais."
+    },
+    {
+      "nome_do_processo": "Processo Mental AI Native: Diagnosticar, Comunicar, Decidir",
+      "passos": [
+        {"ordem": 1, "acao": "Diagnosticar: gastar tempo entendendo, identificando padrões e encontrando coisas reutilizáveis", "resultado_esperado": "Padrões são identificados e componentizados"},
+        {"ordem": 2, "acao": "Comunicar: falar continuamente usando o vocabulário preciso, adaptando a linguagem ao interlocutor", "resultado_esperado": "Comunicação eficaz com humanos e agentes"},
+        {"ordem": 3, "acao": "Decidir: escolher a arquitetura certa para o contexto", "resultado_esperado": "Arquitetura adequada é selecionada e implementada"}
+      ],
+      "observacoes": "São os três pilares da mentalidade AI native. O sucesso da entrega do resultado depende desses três passos."
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Quais são os quatro grandes pilares e interfaces que a gente vai usar para literalmente destravar o processo de interação com agentes? (O instrutor menciona que vai detalhar na próxima aula.)",
+    "Como exatamente cada workshop do Módulo 1 ancora em cada um dos padrões apresentados (prompt chaining, routing, paralelismo, reflexão, planejamento, multiagentes)?",
+    "Quais são os lados positivos e negativos de se ter um sistema agêntico que analisa, entende e toma as próprias decisões, em comparação com um workflow previsível?",
+    "Como funciona o protocolo NCP (provavelmente MCP - Model Context Protocol) na prática para conectar agentes a ferramentas?",
+    "Quais são os detalhes específicos dos padrões de sistemas distribuídos em escala (circuit breaker, CQRS, microserviços) e como aplicá-los em sistemas AI native?",
+    "Como exatamente se dá a combinação de múltiplos padrões (dois, três ou mais) em um mesmo sistema? Exemplos concretos de combinações.",
+    "Quais são os critérios específicos para decidir entre workflow e sistema agêntico em um projeto real?"
+  ],
+  "resumo_denso": "Esta aula aborda a importância fundamental do vocabulário e da linguagem precisos para obter melhores resultados com sistemas de IA, introduzindo o conceito de AI Native Mindset e a evolução para Software 3.0. O instrutor explica que padrões bem definidos, assim como os 22 padrões do Gang of Four (GoF) de 1994 e os padrões de sistemas distribuídos de 2010 (microserviços, CQRS, circuit breaker), agora existem para sistemas agênticos. São apresentadas duas grandes categorias: workflows (topologia linear, controle humano, previsível) e sistemas agênticos (topologia em grafo, autonomia, adaptação, feedback loops). Dentro dos workflows, detalha-se prompt chaining, routing, paralelização (split-merge) e orchestrator workflows. Nos sistemas agênticos, explora-se reflection (loop de auto-correção e deep thinking), ferramentas (API REST, SQL, pesquisa via NCP/MCP), planejamento (decomposição em subtarefas) e multiagentes (colaboração e paralelismo). O instrutor enfatiza o Princípio de Pareto: 80% dos workflows atuais são previsíveis e não precisam ser agênticos, mas os 20% agênticos trazem 80% do resultado. A qualidade do agente depende do que se 'embrulha' nele: ferramentas, reflexão, prompt, contexto e guardrails. Os três pilares da mentalidade AI native são diagnosticar, comunicar e decidir. A aula prepara o terreno para os workshops do Módulo 1, onde cada padrão será aplicado na prática."
+}

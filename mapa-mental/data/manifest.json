@@ -1,0 +1,7 @@
+{
+  "mapaRaiz": "principal",
+  "mapas": [
+    { "id": "principal", "arquivo": "data/principal.json", "nome": "Formação AI Data Engineer" },
+    { "id": "mindset", "arquivo": "data/mindset.json", "nome": "Layer 0 -- Mindset (AI Native Engineer)" }
+  ]
+}

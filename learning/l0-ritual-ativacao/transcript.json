@@ -1,0 +1,657 @@
+{
+  "metadados": {
+    "titulo_inferido": "Ativação: Seu Primeiro Passo Como AI-Native — Do Curioso ao Native Engineer",
+    "dominio_principal": "Engenharia de Software com IA / Sistemas Agênticos / AI-Native Development",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Compreensão do cenário de mercado de IA em 2026",
+      "Conhecimento dos quatro estágios de maturidade em IA (mencionados na Aula 1)",
+      "Familiaridade básica com ferramentas agênticas (Codex, Claude Code, Cursor)",
+      "Noções de Git e GitHub"
+    ],
+    "objetivo_da_aula": "Levar o aluno a sair do estágio de 'curioso em IA' e ativar um mindset AI-Native por meio de um ritual de passagem prático: pesquisar Spec Driven Development, criar um spec pequeno, entender envelops, orquestração de agentes, arquiteturas agênticas e design patterns; configurar memória, identidade e preferências em ferramentas como Claude Code; testar um processo com e sem Spec Driven Development; e preparar o ambiente (Claude Code instalado, CLAUDE.md com melhores práticas, memória habilitada, primeiro projeto SDD, GitHub pronto) para entrar no Layer 1 da formação."
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Prompt Copy-Paste (Uso de IA em 30-40% da capacidade)",
+      "definicao": "Forma de utilizar IA em que o usuário simplesmente abre um prompt, escreve algo e copia-cola a resposta, sem especificação (spec), sem envelops e sem qualquer estrutura de planejamento. É o estágio mais básico e ineficiente de uso de IA.",
+      "importancia": "Representa o ponto de partida que o aluno deve superar. Usar IA dessa forma desperdiça 60-70% do potencial da ferramenta, pois não há direcionamento, verificação ou orquestração.",
+      "relacoes": ["Spec Driven Development", "Envelops", "Sistemas Agênticos", "AI-Native Mindset"]
+    },
+    {
+      "conceito": "Spec Driven Development (SDD)",
+      "definicao": "Metodologia de desenvolvimento em que o usuário cria uma especificação (spec) detalhada antes de delegar qualquer tarefa à IA. O spec define o que deve ser feito, como deve ser feito e quais são os critérios de sucesso, permitindo que a IA execute com precisão e o humano verifique com critério. O conceito se relaciona com PRDs (Product Requirement Documents).",
+      "importancia": "Resolve o problema de prompts vagos e resultados imprecisos. Ao especificar antes de delegar, o usuário mantém controle sobre o output e garante que a IA trabalhe dentro de parâmetros definidos. É a diferença entre usar IA em 30-40% e usar IA em sua capacidade plena.",
+      "relacoes": ["Envelops", "Prompt Copy-Paste", "PRD (Product Requirement Document)", "Trust but Verify", "Pensar antes de promptar"]
+    },
+    {
+      "conceito": "Envelops",
+      "definicao": "Estruturas de contexto e restrições que envolvem a interação com a IA, definindo o que ela pode e deve fazer. Envolvem a orquestração de agentes, as regras de negócio, os guardrails e as validações que delimitam a atuação do sistema agêntico. O instrutor menciona que o aluno deve pesquisar e entender o que são envelops e qual a importância deles dentro do ecossistema.",
+      "importancia": "Sem envelops, a IA não tem direcionamento claro e pode produzir resultados fora do escopo desejado. Os envelops garantem que o sistema agêntico opere dentro de limites seguros e alinhados com os objetivos do projeto.",
+      "relacoes": ["Spec Driven Development", "Sistemas Agênticos", "Orquestração de Agentes", "Guardrails", "Design Patterns"]
+    },
+    {
+      "conceito": "Sistemas Agênticos",
+      "definicao": "Sistemas compostos por agentes de IA que se orquestram para executar tarefas complexas. Possuem características específicas, arquiteturas próprias e design patterns associados. Por padrão, são efêmeros — ou seja, não possuem memória persistente entre sessões, a menos que essa memória seja construída e configurada explicitamente.",
+      "importancia": "Entender sistemas agênticos é a base para se tornar um AI-Native Engineer. Sem esse entendimento, o aluno não consegue orquestrar agentes, criar envelops eficazes ou implementar guardrails e validações.",
+      "relacoes": ["Orquestração de Agentes", "Agentes", "Multiagentes", "Reg (mencionado como parte da 'sopa' de conceitos)", "Memória", "CLAUDE.md", "Design Patterns"]
+    },
+    {
+      "conceito": "Orquestração de Agentes",
+      "definicao": "Processo de coordenar múltiplos agentes de IA para que trabalhem em conjunto, cada um com seu papel, dentro de um sistema agêntico. Envolve definir como os agentes se comunicam, quais são suas responsabilidades e como o fluxo de trabalho é gerenciado.",
+      "importancia": "Permite escalar a complexidade das tarefas executadas por IA, dividindo responsabilidades e garantindo que cada agente atue dentro de seu domínio. É essencial para projetos que exigem mais do que um único agente pode entregar.",
+      "relacoes": ["Sistemas Agênticos", "Agentes", "Multiagentes", "Envelops"]
+    },
+    {
+      "conceito": "Agentes",
+      "definicao": "Entidades de IA que executam tarefas específicas dentro de um sistema agêntico. Podem ser configurados com identidade, preferências e memória. O instrutor menciona que o aluno deve pesquisar o conceito de agentes em sistemas agênticos e quais são as arquiteturas possíveis.",
+      "importancia": "São os blocos de construção dos sistemas agênticos. Compreender o que são agentes e como funcionam é pré-requisito para orquestrá-los e para criar envelops eficazes.",
+      "relacoes": ["Sistemas Agênticos", "Orquestração de Agentes", "Multiagentes", "Memória"]
+    },
+    {
+      "conceito": "Multiagentes",
+      "definicao": "Sistemas que utilizam múltiplos agentes de IA trabalhando de forma coordenada. O instrutor menciona 'agentes, multiagentes, reg' como parte da 'sopa' de conceitos que o aluno precisa dominar para pedir com perfeição.",
+      "importancia": "Representa um nível mais avançado de orquestração, onde a complexidade é distribuída entre vários agentes especializados. É parte do vocabulário essencial do AI-Native Engineer.",
+      "relacoes": ["Agentes", "Orquestração de Agentes", "Sistemas Agênticos"]
+    },
+    {
+      "conceito": "Design Patterns em Sistemas Agênticos",
+      "definicao": "Padrões de design aplicados ao contexto de sistemas agênticos. O instrutor enfatiza a importância de 'literalmente começar a pensar de forma em camadas em design patterns', sugerindo que o aluno estude como padrões de arquitetura de software se aplicam à orquestração de agentes e sistemas de IA.",
+      "importancia": "Permite que o AI-Native Engineer projete sistemas agênticos robustos, reutilizáveis e escaláveis, em vez de improvisar a cada projeto.",
+      "relacoes": ["Sistemas Agênticos", "Arquiteturas Agênticas", "Orquestração de Agentes"]
+    },
+    {
+      "conceito": "CLAUDE.md",
+      "definicao": "Documento dentro de um projeto que pode conter identidade, referências, regras e preferências do usuário. Funciona como um ponto inicial para entender como o contexto se interpola em todos os outros sistemas. O instrutor recomenda pesquisar o que é um CLAUDE.md, entender o conceito, o que é importante ter e quais são as melhores práticas de implementação.",
+      "importancia": "É o mecanismo que permite construir memória e identidade em sistemas agênticos que, por padrão, são efêmeros. Sem um CLAUDE.md bem configurado, o aluno não consegue reutilizar contexto entre sessões.",
+      "relacoes": ["Memória", "Identidade", "Preferências", "Sistemas Agênticos", "Claude Code"]
+    },
+    {
+      "conceito": "Memória em Sistemas Agênticos",
+      "definicao": "Capacidade de persistir informações entre sessões de um sistema agêntico. Por padrão, sistemas agênticos são efêmeros e não possuem memória. O instrutor instrui o aluno a construir memórias que possam ser reutilizadas em sessões futuras, configurando identidade, preferências e outros contextos.",
+      "importancia": "Resolve o problema da perda de contexto entre sessões. Sem memória configurada, o usuário precisa reconstruir todo o contexto a cada nova interação, desperdiçando tempo e perdendo consistência.",
+      "relacoes": ["CLAUDE.md", "Identidade", "Preferências", "Sistemas Agênticos", "Claude Code"]
+    },
+    {
+      "conceito": "Identidade em Sistemas Agênticos",
+      "definicao": "Configuração que define quem o agente é, qual seu papel, suas características e como deve se comportar. Pode ser documentada em um CLAUDE.md ou em documento similar, e é carregada a cada nova sessão para garantir consistência.",
+      "importancia": "Garante que o agente mantenha uma persona e um propósito consistentes ao longo do tempo, independentemente da sessão. É parte fundamental da configuração de memória.",
+      "relacoes": ["CLAUDE.md", "Memória", "Preferências", "Sistemas Agênticos"]
+    },
+    {
+      "conceito": "Preferências em Sistemas Agênticos",
+      "definicao": "Configurações que definem como o usuário prefere que o agente opere — estilos de resposta, formatos, níveis de detalhe, ferramentas preferidas, etc. Assim como identidade e memória, devem ser documentadas e carregadas a cada sessão.",
+      "importancia": "Permite personalizar a interação com o agente sem precisar repetir instruções a cada nova sessão, aumentando a eficiência e a qualidade do output.",
+      "relacoes": ["CLAUDE.md", "Memória", "Identidade", "Sistemas Agênticos"]
+    },
+    {
+      "conceito": "Trust but Verify (Confie, mas Verifique)",
+      "definicao": "Princípio fundamental que estabelece que o usuário deve confiar no output da IA, mas sempre verificar antes de aceitar. O instrutor enfatiza: 'Trust by Verify, but Verify' e 'Trust, but Verify. Confie, mas verifique.' O julgamento humano é inegociável.",
+      "importancia": "Resolve o problema da aceitação cega de outputs de IA. Garante que o humano mantenha responsabilidade sobre o resultado final e que erros sejam capturados antes de causarem dano.",
+      "relacoes": ["Spec Driven Development", "Verificação antes de aceitar", "Responsabilidade pelo output", "Julgamento humano"]
+    },
+    {
+      "conceito": "Verificação antes de aceitar",
+      "definicao": "Prática de sempre verificar o output da IA antes de aceitá-lo como correto ou final. O instrutor coloca isso como um checklist: 'Eu verifico antes de aceitar, muito importante isso aqui, Trust by Verify, but Verify.'",
+      "importancia": "É a aplicação prática do princípio Trust but Verify. Sem verificação, o usuário assume riscos desnecessários e pode propagar erros.",
+      "relacoes": ["Trust but Verify", "Responsabilidade pelo output", "Julgamento humano"]
+    },
+    {
+      "conceito": "Responsabilidade pelo Output",
+      "definicao": "Princípio que estabelece que o humano assume a responsabilidade final pelo output gerado pela IA. O instrutor afirma: 'Eu assumo a responsabilidade pelo output' e 'O julgamento humano é inegociável.'",
+      "importancia": "Resolve o problema da diluição de responsabilidade em sistemas agênticos. Mesmo que a IA execute a tarefa, o humano é responsável pelo que é entregue.",
+      "relacoes": ["Trust but Verify", "Julgamento humano", "Verificação antes de aceitar"]
+    },
+    {
+      "conceito": "Julgamento Humano Inegociável",
+      "definicao": "Crença fundamental de que o julgamento humano nunca será completamente removido do loop de desenvolvimento com IA. O instrutor afirma: 'O julgamento humano é inegociável. E eu acredito que isso sempre vai ser negociado. Eu realmente não acredito que vai existir um momento em que todo mundo vai se tirar de todos os lados do loop.'",
+      "importancia": "Justifica a necessidade de AI-Native Engineers que saibam orquestrar, orientar, guiar e implementar guardrails. Sem julgamento humano, não há como garantir qualidade, segurança e alinhamento com objetivos de negócio.",
+      "relacoes": ["Trust but Verify", "Responsabilidade pelo output", "Guardrails", "Validações", "AI-Native Engineer"]
+    },
+    {
+      "conceito": "Guardrails",
+      "definicao": "Mecanismos de proteção que delimitam a atuação da IA, garantindo que ela não saia do escopo desejado. O instrutor menciona que 'você vai precisar de pessoas que assistam, que orientam, que guiam, e que literalmente implementam os guardrails, validações e assim por diante.'",
+      "importancia": "São essenciais para garantir que sistemas agênticos operem de forma segura e alinhada com os objetivos do projeto. Sem guardrails, a IA pode produzir resultados indesejados ou perigosos.",
+      "relacoes": ["Envelops", "Validações", "Julgamento Humano", "Sistemas Agênticos"]
+    },
+    {
+      "conceito": "Validações",
+      "definicao": "Processos que verificam se o output da IA atende aos critérios definidos. Assim como os guardrails, são implementados por humanos que assistem, orientam e guiam o sistema agêntico.",
+      "importancia": "Garantem que o resultado final esteja correto e alinhado com as especificações. São parte da aplicação prática do Trust but Verify.",
+      "relacoes": ["Guardrails", "Trust but Verify", "Verificação antes de aceitar", "Julgamento Humano"]
+    },
+    {
+      "conceito": "AI-Native Engineer",
+      "definicao": "Profissional que não apenas usa IA, mas pensa com IA, orquestra agentes, cria envelops, define specs, implementa guardrails e validações, e assume responsabilidade pelo output. É o estágio final da jornada proposta pelo instrutor, para o qual o aluno está sendo preparado.",
+      "importancia": "É o objetivo da formação. O instrutor afirma: 'Eu realmente considero você uma pessoa apta a entrar nesse modelo native engineer.'",
+      "relacoes": ["Sistemas Agênticos", "Spec Driven Development", "Orquestração de Agentes", "Guardrails", "Trust but Verify", "Julgamento Humano"]
+    },
+    {
+      "conceito": "PRD (Product Requirement Document)",
+      "definicao": "Documento de requisitos de produto que o instrutor recomenda pesquisar como parte do Spec Driven Development. É mencionado como um conceito importante para especificar antes de delegar.",
+      "importancia": "Fornece uma estrutura formal para especificar o que deve ser construído, servindo como base para o Spec Driven Development.",
+      "relacoes": ["Spec Driven Development", "Especificar antes de delegar"]
+    },
+    {
+      "conceito": "Quatro Estágios de Maturidade em IA",
+      "definicao": "Modelo mencionado na Aula 1 que classifica os usuários de IA em quatro estágios. O instrutor enfatiza: 'Lembra que a gente falou dos quatro estágios? E aí é muito importante que você se identifique em qual você está, porque eu só consigo mudar e evoluir se eu sei aonde eu estou, pra onde eu vou.'",
+      "importancia": "Permite que o aluno se localize em sua jornada e entenda o que precisa fazer para evoluir. O autoconhecimento do estágio atual é pré-requisito para a mudança.",
+      "relacoes": ["AI-Native Engineer", "Mindset AI-Native", "Jornada de aprendizado"]
+    },
+    {
+      "conceito": "Cenário de 2026",
+      "definicao": "Paradigma real e mudança de cenário que está acontecendo no mercado de IA em 2026, conforme visto na Aula 1. O instrutor inclui no checklist: 'Eu entendo o cenário de 2026, a gente viu lá na aula 1. Qual o paradigma real e qual a mudança do cenário que tá acontecendo.'",
+      "importancia": "Fornece o contexto macro que justifica a necessidade de se tornar um AI-Native Engineer. Sem entender o cenário, o aluno não compreende a urgência da transformação.",
+      "relacoes": ["AI-Native Engineer", "Quatro Estágios de Maturidade em IA", "Mercado de IA"]
+    },
+    {
+      "conceito": "Identidade 80/20 (ou 2080, 8020)",
+      "definicao": "Nova identidade profissional mencionada pelo instrutor como parte do conteúdo já visto: 'A gente entender um pouco dessa nova identidade de 2080, 8020.' Refere-se a um novo modelo mental de como pensar, julgar e agir no contexto de IA.",
+      "importancia": "Representa a mudança de identidade necessária para se tornar um AI-Native Engineer, substituindo modelos mentais antigos por novos.",
+      "relacoes": ["AI-Native Engineer", "Modelos Mentais", "Trust but Verify"]
+    },
+    {
+      "conceito": "Modelos Mentais para IA",
+      "definicao": "Formas de pensar sobre IA que substituem modelos antigos. O instrutor menciona: 'A gente viu os modelos mentais de como pensar em um novo modelo. De como julgar, do que fazer. Trust but verify.'",
+      "importancia": "São a base cognitiva para operar como AI-Native. Sem modelos mentais adequados, o aluno continua preso ao paradigma antigo.",
+      "relacoes": ["Trust but Verify", "AI-Native Engineer", "Identidade 80/20"]
+    },
+    {
+      "conceito": "Meta Skills",
+      "definicao": "Habilidades fundamentais que o instrutor afirma que o aluno já possui e que agora serão aplicadas: 'Agora a gente vai literalmente começar a acessar as informações básicas. As bases, a estrutura grande.'",
+      "importancia": "São os pré-requisitos conceituais que permitem ao aluno absorver os módulos de base estrutural sobre sistemas agênticos.",
+      "relacoes": ["Sistemas Agênticos", "AI-Native Engineer", "Layer 1"]
+    },
+    {
+      "conceito": "Layer 1",
+      "definicao": "Primeiro módulo de base estrutural da formação, para o qual o aluno está sendo preparado. O instrutor afirma: 'Isso aqui tudo vai preparar a gente pra entrar no Layer 1. Pra gente entrar com tudo nesse cara.'",
+      "importancia": "É o próximo passo da jornada. O aluno precisa completar as tarefas de ativação para entrar no Layer 1 preparado.",
+      "relacoes": ["Sistemas Agênticos", "Configuração de ambiente", "Spec Driven Development"]
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Ritual de passagem — o instrutor descreve a ativação como 'um ritual aqui, um processo de passagem pra você sair de curioso pra literalmente começar a ver como que como você usa IA talvez não seja da melhor forma'.",
+      "conceito_explicado": "Transição do estágio de curioso em IA para o estágio de AI-Native Engineer",
+      "dominio_fonte": "Antropologia / Ritos de passagem",
+      "insight_central": "A mudança de mindset não é apenas intelectual, mas exige um processo estruturado de experimentação e configuração que marca a transição de um estado para outro. Não basta entender — é preciso vivenciar."
+    },
+    {
+      "analogia": "Sopa de conceitos — o instrutor se refere a 'toda essa sopa' de conceitos (agentes, multiagentes, reg, etc.) que o aluno precisa dominar para 'pedir com perfeição'.",
+      "conceito_explicado": "Conjunto de conhecimentos sobre sistemas agênticos que precisam ser absorvidos",
+      "dominio_fonte": "Culinária",
+      "insight_central": "Os conceitos não são isolados — eles se misturam e se interpenetram, formando um todo complexo que precisa ser digerido como um conjunto, não como partes separadas."
+    },
+    {
+      "analogia": "Unfolding do mercado — o instrutor diz: 'É como literalmente eu acredito que o mercado vai fazer o unfolding. Muitas, muitas, muitas, muitas roles e posições vão entrar uma dentro da outra e vão compartilhar.'",
+      "conceito_explicado": "Fusão de papéis profissionais no mercado de IA",
+      "dominio_fonte": "Origami / Dobradura (unfolding = desdobrar)",
+      "insight_central": "As profissões não vão desaparecer, mas vão se sobrepor e compartilhar responsabilidades. O profissional precisa ser capaz de transitar entre domínios."
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Pesquisar Spec Driven Development dentro do próprio sistema agêntico (Codex, Claude, etc.), criar um spec bem pequeno e entender a diferença entre usar spec e não usar.",
+      "conceito_ilustrado": "Spec Driven Development e a diferença entre prompt copy-paste e desenvolvimento especificado",
+      "contexto": "Exercício de ativação que o aluno deve fazer imediatamente após a aula",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Testar um processo SEM Spec Driven Development e um processo COM Spec Driven Development. No primeiro, simplesmente abrir um prompt, escrever e ver o resultado. No segundo, fazer um spec, planejar, quebrar a tarefa e implementar.",
+      "conceito_ilustrado": "Comparação prática entre os dois paradigmas de uso de IA",
+      "contexto": "Experimento que o aluno deve conduzir para sentir na prática o valor do SDD",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Configurar memória, identidade e preferências em ferramentas como Claude Code, entendendo o que é um CLAUDE.md e quais as melhores práticas de implementação.",
+      "conceito_ilustrado": "Memória, identidade e preferências em sistemas agênticos efêmeros",
+      "contexto": "Tarefa de configuração de ambiente para entrar no Layer 1",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Escolher uma ferramenta entre Codex, Claude Code ou Cursor e pesquisar o que é um CLAUDE.md, entender o conceito, o que é importante ter e quais são as melhores práticas de implementação.",
+      "conceito_ilustrado": "CLAUDE.md como documento de identidade, memória e preferências",
+      "contexto": "Primeira tarefa prática de ativação",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Pesquisar o conceito de Product Requirement Document (PRD) como parte do Spec Driven Development.",
+      "conceito_ilustrado": "PRD como ferramenta de especificação antes de delegar",
+      "contexto": "Pesquisa recomendada para aprofundar o entendimento de SDD",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Pesquisar o conceito de envelops e qual a importância deles dentro do ecossistema de sistemas agênticos.",
+      "conceito_ilustrado": "Envelops como estruturas de contexto e restrição",
+      "contexto": "Pesquisa recomendada como parte do ritual de ativação",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Pesquisar como os agentes se orquestram, qual o conceito de agentes em sistemas agênticos, quais são as arquiteturas e começar a pensar em design patterns em camadas.",
+      "conceito_ilustrado": "Orquestração de agentes, arquiteturas agênticas e design patterns",
+      "contexto": "Pesquisa recomendada como parte do ritual de ativação",
+      "codigo": ""
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Usuário de IA que apenas faz prompt copy-paste, sem spec, sem envelops, obtendo resultados limitados (30-40% da capacidade da IA).",
+      "solucao_apresentada": "Adotar Spec Driven Development: criar um spec antes de delegar, pesquisar PRDs, entender envelops e orquestração de agentes.",
+      "quando_aplicar": "Quando o usuário percebe que está obtendo resultados aquém do potencial da IA e quer evoluir para um uso mais sofisticado.",
+      "quando_nao_aplicar": "Não se aplica quando a tarefa é trivial e não requer especificação — mas o instrutor não menciona exceções, tratando o SDD como padrão para uso profissional."
+    },
+    {
+      "situacao": "Sistemas agênticos são efêmeros por padrão — perdem todo o contexto entre sessões.",
+      "solucao_apresentada": "Construir memórias que possam ser reutilizadas em sessões, configurando identidade, preferências e um CLAUDE.md bem estruturado.",
+      "quando_aplicar": "Sempre que o usuário trabalhar com sistemas agênticos que não possuem memória persistente nativa.",
+      "quando_nao_aplicar": "Quando a ferramenta já possui memória persistente configurada por padrão (o instrutor não menciona essa possibilidade, mas é uma exceção lógica)."
+    },
+    {
+      "situacao": "Profissionais de diferentes áreas (CEO, engenheiro de dados, front-end, back-end, full stack) têm dores de cabeça e visões diferentes, e não podem ser removidos do loop de desenvolvimento com IA.",
+      "solucao_apresentada": "Reconhecer que o julgamento humano é inegociável e que sempre serão necessárias pessoas para assistir, orientar, guiar e implementar guardrails e validações.",
+      "quando_aplicar": "Em qualquer projeto de IA que envolva múltiplos stakeholders e áreas de negócio.",
+      "quando_nao_aplicar": "Não se aplica a contextos puramente automatizados sem intervenção humana — mas o instrutor afirma que isso não existe no mercado real."
+    },
+    {
+      "situacao": "Aluno que não sabe em qual estágio de maturidade em IA se encontra.",
+      "solucao_apresentada": "Identificar-se nos quatro estágios apresentados na Aula 1, pois 'só consigo mudar e evoluir se eu sei aonde eu estou, pra onde eu vou'.",
+      "quando_aplicar": "No início da jornada de transformação para AI-Native.",
+      "quando_nao_aplicar": "Não se aplica se o aluno já tem clareza absoluta de seu estágio — mas o instrutor trata como exercício obrigatório."
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Usar IA com prompt copy-paste vs. usar IA com Spec Driven Development",
+      "opcao_a": "Prompt copy-paste: abrir um prompt, escrever algo, copiar e colar a resposta. Sem spec, sem envelops.",
+      "opcao_b": "Spec Driven Development: criar um spec detalhado antes de delegar, com envelops, orquestração e verificação.",
+      "criterio_de_escolha": "O nível de sofisticação e controle desejado sobre o output. Para tarefas simples e exploratórias, o prompt copy-paste pode ser suficiente. Para tarefas complexas e profissionais, o SDD é necessário.",
+      "recomendacao_do_instrutor": "O instrutor recomenda claramente o SDD como o padrão para o AI-Native Engineer, afirmando que o prompt copy-paste limita o uso da IA a 30-40% de sua capacidade."
+    },
+    {
+      "decisao": "Escolher entre Codex, Claude Code ou Cursor para praticar",
+      "opcao_a": "Codex",
+      "opcao_b": "Claude Code",
+      "criterio_de_escolha": "O instrutor não especifica critérios técnicos para a escolha, deixando a critério do aluno. A recomendação é que o aluno escolha uma das ferramentas e pratique.",
+      "recomendacao_do_instrutor": "O instrutor sugere preferencialmente Claude Code instalado, com CLAUDE.md configurado e memória habilitada, mas aceita Codex ou Cursor como alternativas."
+    },
+    {
+      "decisao": "Confiar no output da IA vs. verificar antes de aceitar",
+      "opcao_a": "Confiar cegamente no output da IA",
+      "opcao_b": "Verificar antes de aceitar (Trust but Verify)",
+      "criterio_de_escolha": "O instrutor não deixa dúvidas: a verificação é obrigatória. O julgamento humano é inegociável.",
+      "recomendacao_do_instrutor": "Trust but Verify. Confie, mas verifique. O humano assume a responsabilidade pelo output."
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Usar IA apenas com prompt copy-paste, sem spec, sem envelops",
+      "por_que_acontece": "É a forma mais intuitiva e de menor esforço de usar IA. O usuário não sabe que existe uma forma melhor ou não quer investir tempo em especificação.",
+      "como_evitar": "Adotar Spec Driven Development, pesquisar PRDs, criar specs antes de delegar, entender envelops e orquestração de agentes.",
+      "como_identificar": "Se você simplesmente abre um prompt, escreve e copia a resposta sem nenhum planejamento prévio, você está nessa armadilha. O resultado tende a ser genérico e limitado."
+    },
+    {
+      "erro": "Acreditar que a IA é uma bolha",
+      "por_que_acontece": "Desconhecimento do cenário real de 2026 e das mudanças paradigmáticas que estão acontecendo. O instrutor menciona 'literalmente pensar que IA é bolha' como uma mentalidade a ser superada.",
+      "como_evitar": "Entender o cenário de 2026, o paradigma real e a mudança de cenário que está acontecendo (conteúdo da Aula 1).",
+      "como_identificar": "Se você duvida do valor de longo prazo da IA ou a trata como moda passageira, você está nessa armadilha."
+    },
+    {
+      "erro": "Não configurar memória em sistemas agênticos",
+      "por_que_acontece": "Sistemas agênticos são efêmeros por padrão. O usuário pode não saber que precisa configurar memória explicitamente ou pode não saber como fazer isso.",
+      "como_evitar": "Construir memórias que possam ser reutilizadas em sessões, configurar identidade, preferências e um CLAUDE.md com melhores práticas.",
+      "como_identificar": "Se você precisa repetir todo o contexto a cada nova sessão, você não tem memória configurada."
+    },
+    {
+      "erro": "Não verificar o output da IA antes de aceitar",
+      "por_que_acontece": "Confiança excessiva na IA ou pressa para entregar. O instrutor enfatiza que o julgamento humano é inegociável.",
+      "como_evitar": "Aplicar o princípio Trust but Verify: confie, mas verifique. Assuma a responsabilidade pelo output.",
+      "como_identificar": "Se você aceita o output da IA sem revisar, você está nessa armadilha."
+    },
+    {
+      "erro": "Não saber em qual estágio de maturidade em IA você está",
+      "por_que_acontece": "Falta de autoconhecimento e de reflexão sobre a própria jornada. O instrutor afirma: 'só consigo mudar e evoluir se eu sei aonde eu estou, pra onde eu vou'.",
+      "como_evitar": "Revisitar os quatro estágios apresentados na Aula 1 e identificar-se em um deles.",
+      "como_identificar": "Se você não consegue dizer em qual dos quatro estágios está, você precisa fazer esse exercício."
+    },
+    {
+      "erro": "Acreditar que o julgamento humano pode ser completamente removido do loop",
+      "por_que_acontece": "Otimismo excessivo sobre a autonomia da IA. O instrutor afirma: 'Eu realmente não acredito que vai existir um momento em que todo mundo vai se tirar de todos os lados do loop.'",
+      "como_evitar": "Reconhecer que diferentes stakeholders (CEO, engenheiro de dados, front-end, back-end, full stack) têm dores e visões diferentes, e que sempre serão necessárias pessoas para assistir, orientar, guiar e implementar guardrails e validações.",
+      "como_identificar": "Se você acha que a IA vai substituir completamente o julgamento humano em todas as etapas, você está nessa armadilha."
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Trust but Verify — Confie, mas verifique.",
+      "justificativa": "O julgamento humano é inegociável. Mesmo que a IA execute a tarefa, o humano é responsável pelo output final. A verificação é o que garante qualidade e segurança.",
+      "exemplos_de_aplicacao": [
+        "Verificar o output da IA antes de aceitá-lo como correto",
+        "Assumir a responsabilidade pelo output gerado",
+        "Implementar guardrails e validações que garantam que a IA opere dentro do escopo"
+      ]
+    },
+    {
+      "principio": "Especifique antes de delegar.",
+      "justificativa": "Sem especificação, a IA não tem direcionamento claro e produz resultados genéricos ou fora do escopo. O Spec Driven Development garante que a IA trabalhe dentro de parâmetros definidos.",
+      "exemplos_de_aplicacao": [
+        "Criar um spec detalhado antes de pedir qualquer tarefa à IA",
+        "Pesquisar e aplicar PRDs (Product Requirement Documents)",
+        "Pensar antes de promptar"
+      ]
+    },
+    {
+      "principio": "O julgamento humano é inegociável.",
+      "justificativa": "Diferentes stakeholders têm dores e visões diferentes. Sempre serão necessárias pessoas para assistir, orientar, guiar e implementar guardrails e validações. O instrutor não acredita que a IA vai remover completamente o humano do loop.",
+      "exemplos_de_aplicacao": [
+        "CEO, engenheiro de dados, front-end, back-end, full stack têm dores de cabeça e visões diferentes",
+        "Pessoas são necessárias para assistir, orientar, guiar e implementar guardrails",
+        "O humano assume a responsabilidade pelo output"
+      ]
+    },
+    {
+      "principio": "Construa memória em sistemas agênticos efêmeros.",
+      "justificativa": "Por padrão, sistemas agênticos não têm memória entre sessões. Sem memória configurada, o contexto é perdido a cada nova sessão, exigindo reconstrução constante.",
+      "exemplos_de_aplicacao": [
+        "Configurar CLAUDE.md com identidade, referências e regras",
+        "Habilitar memória no Claude Code",
+        "Documentar preferências para serem carregadas automaticamente"
+      ]
+    },
+    {
+      "principio": "Pense em camadas e design patterns.",
+      "justificativa": "Sistemas agênticos complexos exigem arquiteturas robustas. Pensar em camadas e design patterns permite projetar sistemas reutilizáveis e escaláveis.",
+      "exemplos_de_aplicacao": [
+        "Pesquisar arquiteturas de sistemas agênticos",
+        "Estudar design patterns aplicados a agentes",
+        "Pensar em orquestração de agentes como um sistema em camadas"
+      ]
+    },
+    {
+      "principio": "Identifique seu estágio atual para poder evoluir.",
+      "justificativa": "Só é possível mudar e evoluir se você sabe onde está e para onde vai. O autoconhecimento do estágio de maturidade em IA é pré-requisito para a transformação.",
+      "exemplos_de_aplicacao": [
+        "Identificar-se nos quatro estágios apresentados na Aula 1",
+        "Reconhecer se você é um curioso em IA ou um AI-Native em formação",
+        "Usar o checklist fornecido pelo instrutor para se autoavaliar"
+      ]
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Trust by Verify, but Verify. Bota isso na cabeça. Trust, but Verify. Confie, mas verifique.",
+      "contexto": "O instrutor está explicando o checklist de ativação, no item sobre verificação antes de aceitar o output da IA.",
+      "insight": "Condensa o princípio fundamental de responsabilidade humana sobre o output da IA. É a regra de ouro para operar como AI-Native sem perder o controle de qualidade."
+    },
+    {
+      "frase": "O julgamento humano é inegociável. E eu acredito que isso sempre vai ser negociado.",
+      "contexto": "O instrutor está justificando por que o humano nunca será completamente removido do loop de desenvolvimento com IA.",
+      "insight": "Revela a crença central do instrutor sobre o futuro do trabalho com IA: a IA não substitui o julgamento humano, ela o amplifica. Isso justifica a necessidade de AI-Native Engineers."
+    },
+    {
+      "frase": "Eu realmente não acredito que vai existir um momento em que todo mundo vai se tirar de todos os lados do loop.",
+      "contexto": "O instrutor está explicando por que diferentes stakeholders (CEO, engenheiro de dados, front-end, back-end) sempre serão necessários no processo.",
+      "insight": "Contrapõe a narrativa de que a IA vai eliminar completamente a necessidade de intervenção humana. Reforça que o mercado vai fazer um 'unfolding' de roles, não uma eliminação."
+    },
+    {
+      "frase": "É como literalmente eu acredito que o mercado vai fazer o unfolding. Muitas, muitas, muitas, muitas roles e posições vão entrar uma dentro da outra e vão compartilhar, mas você precisa de pessoas pra fazer isso.",
+      "contexto": "O instrutor está descrevendo como acredita que o mercado de trabalho vai evoluir com a IA.",
+      "insight": "A metáfora do unfolding sugere que as profissões não vão desaparecer, mas vão se sobrepor e compartilhar responsabilidades. O profissional precisa ser capaz de transitar entre domínios."
+    },
+    {
+      "frase": "Eu realmente não te considero mais um cara curioso. Ou um cara que não entende. Eu realmente considero você uma pessoa apta a entrar nesse modelo native engineer.",
+      "contexto": "O instrutor está concluindo a aula e preparando o aluno para entrar no Layer 1.",
+      "insight": "Marca a transição simbólica do aluno de curioso para AI-Native Engineer. É um reconhecimento que serve como motivação e responsabilização."
+    },
+    {
+      "frase": "Só consigo mudar e evoluir se eu sei aonde eu estou, pra onde eu vou.",
+      "contexto": "O instrutor está explicando a importância de identificar o estágio de maturidade em IA.",
+      "insight": "Princípio universal de autoconhecimento aplicado à jornada de IA. Sem clareza do ponto de partida, não há direção clara para a evolução."
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Como ativar o mindset AI-Native e sair da mentalidade de curioso em IA?",
+      "resposta": "Através de um ritual de passagem que inclui: pesquisar Spec Driven Development dentro do próprio sistema agêntico, criar um spec pequeno, entender envelops, orquestração de agentes, arquiteturas agênticas e design patterns; configurar memória, identidade e preferências em ferramentas como Claude Code; testar um processo com e sem Spec Driven Development; e preparar o ambiente (Claude Code instalado, CLAUDE.md com melhores práticas, memória habilitada, primeiro projeto SDD, GitHub pronto) para entrar no Layer 1."
+    },
+    {
+      "pergunta": "O que é um CLAUDE.md e por que é importante?",
+      "resposta": "CLAUDE.md é um documento dentro de um projeto que pode conter identidade, referências e regras. É um ponto inicial para entender como o contexto se interpola em todos os outros sistemas. O aluno deve pesquisar o que é um CLAUDE.md, entender o conceito, o que é importante ter e quais são as melhores práticas de implementação."
+    },
+    {
+      "pergunta": "Por que sistemas agênticos precisam de memória configurada?",
+      "resposta": "Porque, por padrão, todos os sistemas agênticos são efêmeros — não têm memória entre sessões. O usuário precisa construir memórias que possam ser reutilizadas em sessões, configurando identidade, preferências e outros contextos."
+    },
+    {
+      "pergunta": "Qual a diferença entre usar IA com prompt copy-paste e usar IA com Spec Driven Development?",
+      "resposta": "Com prompt copy-paste, sem spec, sem envelops, o usuário ainda está utilizando IA em sua capacidade de 30-40%. Com Spec Driven Development, o usuário pensa antes de promptar, cria um spec, planeja, quebra a tarefa e implementa, obtendo resultados muito superiores."
+    },
+    {
+      "pergunta": "O julgamento humano vai ser completamente removido do loop de desenvolvimento com IA?",
+      "resposta": "Não. O instrutor afirma: 'O julgamento humano é inegociável. Eu realmente não acredito que vai existir um momento em que todo mundo vai se tirar de todos os lados do loop.' Diferentes stakeholders (CEO, engenheiro de dados, front-end, back-end, full stack) têm dores e visões diferentes, e sempre serão necessárias pessoas para assistir, orientar, guiar e implementar guardrails e validações."
+    },
+    {
+      "pergunta": "O que é o cenário de 2026 e qual a mudança de paradigma?",
+      "resposta": "É o paradigma real e a mudança de cenário que está acontecendo no mercado de IA em 2026, conforme visto na Aula 1. O instrutor inclui no checklist: 'Eu entendo o cenário de 2026, a gente viu lá na aula 1. Qual o paradigma real e qual a mudança do cenário que tá acontecendo.'"
+    },
+    {
+      "pergunta": "Quais são os quatro estágios de maturidade em IA?",
+      "resposta": "O instrutor menciona que os quatro estágios foram apresentados na Aula 1, mas não os detalha nesta transcrição. Ele enfatiza a importância de o aluno identificar-se em qual estágio está: 'Lembra que a gente falou dos quatro estágios? E aí é muito importante que você se identifique em qual você está, porque eu só consigo mudar e evoluir se eu sei aonde eu estou, pra onde eu vou.'"
+    },
+    {
+      "pergunta": "O que é PRD (Product Requirement Document) e por que pesquisar?",
+      "resposta": "PRD é mencionado como um conceito importante para o Spec Driven Development. O instrutor recomenda pesquisar pelo conceito de Product Requirement Document (PRDs) como parte do processo de especificar antes de delegar."
+    },
+    {
+      "pergunta": "O que são envelops e qual sua importância?",
+      "resposta": "Envelops são estruturas de contexto e restrições que envolvem a interação com a IA. O instrutor recomenda pesquisar o que são envelops e qual a importância deles dentro do ecossistema de sistemas agênticos."
+    },
+    {
+      "pergunta": "Como os agentes se orquestram em sistemas agênticos?",
+      "resposta": "O instrutor recomenda pesquisar como os agentes se orquestram, qual o conceito de agentes em sistemas agênticos, quais são as arquiteturas e começar a pensar de forma em camadas em design patterns."
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Codex",
+      "como_se_relaciona": "Ferramenta agêntica mencionada como opção para o aluno praticar. O instrutor sugere escolher Codex, Claude Code ou Cursor.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Claude Code (Cloud Code)",
+      "como_se_relaciona": "Ferramenta agêntica preferencial para instalação e configuração. O instrutor recomenda Claude Code instalado, com CLAUDE.md configurado e memória habilitada.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Cursor",
+      "como_se_relaciona": "Ferramenta agêntica mencionada como alternativa para o aluno escolher e praticar.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "CLAUDE.md",
+      "como_se_relaciona": "Documento de identidade, referências e regras dentro de um projeto. O instrutor recomenda pesquisar o que é um CLAUDE.md, entender o conceito, o que é importante ter e quais as melhores práticas de implementação.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Spec Driven Development",
+      "como_se_relaciona": "Metodologia central que o aluno deve pesquisar e praticar. O instrutor instrui a criar um spec bem pequeno e entender a diferença entre usar e não usar SDD.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Envelops",
+      "como_se_relaciona": "Conceito que o aluno deve pesquisar para entender a importância dentro do ecossistema de sistemas agênticos.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "PRD (Product Requirement Document)",
+      "como_se_relaciona": "Conceito recomendado para pesquisa como parte do Spec Driven Development.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "GitHub",
+      "como_se_relaciona": "O instrutor recomenda ter um GitHub pronto como parte da preparação para o Layer 1.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Agentes",
+      "como_se_relaciona": "Conceito que o aluno deve pesquisar: o que são agentes em sistemas agênticos, quais são as arquiteturas.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Multiagentes",
+      "como_se_relaciona": "Mencionado como parte da 'sopa' de conceitos que o aluno precisa dominar.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Reg",
+      "como_se_relaciona": "Mencionado como parte da 'sopa' de conceitos (agentes, multiagentes, reg) que o aluno precisa dominar para pedir com perfeição.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Design Patterns",
+      "como_se_relaciona": "O instrutor recomenda pensar de forma em camadas em design patterns aplicados a sistemas agênticos.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Quatro Estágios de Maturidade em IA",
+      "como_se_relaciona": "Modelo apresentado na Aula 1. O instrutor enfatiza a importância de o aluno identificar-se em qual estágio está.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Cenário de 2026",
+      "como_se_relaciona": "Paradigma real e mudança de cenário visto na Aula 1. O instrutor inclui no checklist de entendimento.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Identidade 80/20 (ou 2080, 8020)",
+      "como_se_relaciona": "Nova identidade profissional mencionada como parte do conteúdo já visto. Refere-se a um novo modelo mental de como pensar, julgar e agir.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Meta Skills",
+      "como_se_relaciona": "Habilidades fundamentais que o aluno já possui e que agora serão aplicadas nos módulos de base estrutural.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Layer 1",
+      "como_se_relaciona": "Próximo módulo da formação, para o qual o aluno está sendo preparado. Envolve sistemas agênticos, características, melhores práticas, configurações, agentes, multiagentes, reg.",
+      "profundidade_mencionada": "explicada"
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Ritual de Ativação para AI-Native Mindset",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Pesquisar Spec Driven Development dentro do próprio sistema agêntico (Codex, Claude, etc.)",
+          "resultado_esperado": "Entender o conceito e a diferença em relação ao prompt copy-paste"
+        },
+        {
+          "ordem": 2,
+          "acao": "Criar um spec bem pequeno",
+          "resultado_esperado": "Praticar a criação de especificações antes de delegar"
+        },
+        {
+          "ordem": 3,
+          "acao": "Entender o que são envelops e qual a importância dentro do ecossistema",
+          "resultado_esperado": "Compreender as estruturas de contexto e restrição"
+        },
+        {
+          "ordem": 4,
+          "acao": "Ver como os agentes se orquestram",
+          "resultado_esperado": "Entender orquestração de agentes em sistemas agênticos"
+        },
+        {
+          "ordem": 5,
+          "acao": "Pesquisar o conceito de agentes em sistemas agênticos, arquiteturas e design patterns",
+          "resultado_esperado": "Começar a pensar de forma em camadas em design patterns"
+        },
+        {
+          "ordem": 6,
+          "acao": "Verificar checklist: entendo o cenário de 2026? Sei em qual estágio estou? Penso antes de promptar? Verifico antes de aceitar? Assumo responsabilidade pelo output?",
+          "resultado_esperado": "Autoavaliação completa do alinhamento com o mindset AI-Native"
+        },
+        {
+          "ordem": 7,
+          "acao": "Escolher uma ferramenta (Codex, Claude Code ou Cursor)",
+          "resultado_esperado": "Ferramenta definida para praticar"
+        },
+        {
+          "ordem": 8,
+          "acao": "Pesquisar o que é um CLAUDE.md, entender o conceito, o que é importante ter e melhores práticas",
+          "resultado_esperado": "Compreensão do documento de identidade, memória e preferências"
+        },
+        {
+          "ordem": 9,
+          "acao": "Construir memórias que possam ser reutilizadas em sessões",
+          "resultado_esperado": "Memória configurada para persistir entre sessões"
+        },
+        {
+          "ordem": 10,
+          "acao": "Configurar identidade, preferências e memória",
+          "resultado_esperado": "Sistema agêntico personalizado e consistente"
+        },
+        {
+          "ordem": 11,
+          "acao": "Testar um processo SEM Spec Driven Development (abrir prompt, escrever, ver resultado)",
+          "resultado_esperado": "Experiência prática do uso básico de IA"
+        },
+        {
+          "ordem": 12,
+          "acao": "Testar um processo COM Spec Driven Development (fazer spec, planejar, quebrar tarefa, implementar)",
+          "resultado_esperado": "Experiência prática do uso avançado de IA e percepção do valor do SDD"
+        }
+      ],
+      "observacoes": "O instrutor enfatiza que essas experimentações e testes são o momento de começar a pensar em AI-Native. A preparação completa (Claude Code instalado, CLAUDE.md com melhores práticas, memória habilitada, primeiro projeto SDD, GitHub pronto) é necessária para entrar no Layer 1."
+    },
+    {
+      "nome_do_processo": "Preparação para o Layer 1",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Instalar Claude Code (de preferência)",
+          "resultado_esperado": "Ferramenta agêntica instalada e funcional"
+        },
+        {
+          "ordem": 2,
+          "acao": "Configurar CLAUDE.md com as melhores práticas",
+          "resultado_esperado": "Documento de identidade, referências e regras configurado"
+        },
+        {
+          "ordem": 3,
+          "acao": "Configurar e habilitar memória",
+          "resultado_esperado": "Memória persistente entre sessões"
+        },
+        {
+          "ordem": 4,
+          "acao": "Explorar configurações interessantes do Claude Code",
+          "resultado_esperado": "Configurações otimizadas para o fluxo de trabalho"
+        },
+        {
+          "ordem": 5,
+          "acao": "Brincar com o primeiro projeto de Spec Driven Development (simples, mas que faça)",
+          "resultado_esperado": "Experiência prática de SDD"
+        },
+        {
+          "ordem": 6,
+          "acao": "Ter um GitHub pronto",
+          "resultado_esperado": "Repositório configurado e pronto para uso"
+        }
+      ],
+      "observacoes": "O instrutor afirma que isso tudo vai preparar o aluno para entrar no Layer 1 'com tudo'. O Layer 1 envolve sistemas agênticos, características, melhores práticas, configurações, agentes, multiagentes, reg — 'toda essa sopa' que o aluno precisa para pedir com perfeição."
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Quais são exatamente os quatro estágios de maturidade em IA? (Mencionados como vistos na Aula 1, mas não detalhados nesta transcrição.)",
+    "O que é exatamente o conceito de 'reg' mencionado como parte da 'sopa' de conceitos? (Agentes, multiagentes, reg.)",
+    "Quais são as arquiteturas específicas de sistemas agênticos que o aluno deve pesquisar?",
+    "Quais são os design patterns específicos aplicados a sistemas agênticos?",
+    "Quais são as melhores práticas específicas de implementação de um CLAUDE.md?",
+    "Quais são as configurações interessantes do Claude Code mencionadas recentemente?",
+    "O que é exatamente a 'Identidade 80/20 (ou 2080, 8020)'? (Mencionada, mas não detalhada.)",
+    "Quais são os detalhes do 'cenário de 2026' e qual é o paradigma real e a mudança de cenário? (Visto na Aula 1, mas não detalhado aqui.)",
+    "Quais são os conceitos de 'envelops' e qual sua importância exata dentro do ecossistema? (Recomendado pesquisar, mas não explicado em detalhe.)",
+    "O que é exatamente o conceito de 'Product Requirement Document (PRD)'? (Recomendado pesquisar, mas não explicado em detalhe.)"
+  ],
+  "resumo_denso": "A aula 'Ativação: Seu Primeiro Passo Como AI-Native' é um ritual de passagem que tira o aluno do estágio de 'curioso em IA' e o prepara para se tornar um AI-Native Engineer. O instrutor parte do princípio de que usar IA apenas com prompt copy-paste, sem spec e sem envelops, limita o aproveitamento a 30-40% da capacidade. A solução é adotar Spec Driven Development (SDD), pesquisar PRDs, entender envelops, orquestração de agentes, arquiteturas agênticas e design patterns. O aluno deve praticar: escolher uma ferramenta (Codex, Claude Code ou Cursor), pesquisar o que é um CLAUDE.md, configurar memória, identidade e preferências (já que sistemas agênticos são efêmeros por padrão), e testar um processo com e sem SDD. O checklist de ativação inclui: entender o cenário de 2026, saber em qual dos quatro estágios de maturidade está, pensar antes de promptar, verificar antes de aceitar (Trust but Verify) e assumir responsabilidade pelo output. O instrutor enfatiza que o julgamento humano é inegociável e que o mercado vai fazer um 'unfolding' de roles, não uma eliminação. A preparação para o Layer 1 inclui Claude Code instalado, CLAUDE.md com melhores práticas, memória habilitada, primeiro projeto SDD e GitHub pronto. O tom é de reconhecimento: o aluno já não é mais um curioso, mas uma pessoa apta a entrar no modelo native engineer."
+}

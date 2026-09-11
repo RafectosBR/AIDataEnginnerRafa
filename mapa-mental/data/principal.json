@@ -1,0 +1,10 @@
+{
+  "nome": "Mapa Principal",
+  "nodes": [
+    { "id": "1", "label": "Formação AI Data Engineer", "parentId": null },
+    { "id": "2", "label": "Layer 0 -- Mindset: manifesto e identidade AI Native Engineer (clique pra abrir)", "parentId": "1", "linkTo": "mindset" },
+    { "id": "3", "label": "Layer 1 -- Fundamentos: tokens, agentes, multiagentes, ferramentas (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." },
+    { "id": "4", "label": "Layer 2 -- Workshops: prática guiada nas tecnologias principais (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." },
+    { "id": "5", "label": "Layer 3 -- Bootcamps: construção autônoma até produção (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." }
+  ]
+}

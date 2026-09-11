@@ -1,0 +1,317 @@
+:root {
+  /* base dark azul-petróleo (ref: evidencia4.png) */
+  --color-bg: #16242c;
+  --color-bg-glow: radial-gradient(ellipse 900px 500px at 50% 0%, #1e333c 0%, #16242c 60%);
+  --color-panel: #132029;
+  --color-panel-border: #26383f;
+  --color-card: #1b2c34;
+  --color-card-border: #33454e;
+  --color-text: #e7edf0;
+  --color-text-muted: #8ba1a9;
+  --color-link-line: #4a616a;
+
+  /* cards de conteúdo (nós-folha) -- brancos, texto escuro (ref: evidencia4.png) */
+  --color-leaf-bg: #f5f7fa;
+  --color-leaf-text: #16233a;
+  --color-leaf-border: #e2e6ea;
+
+  /* identidade -- gradiente roxo/azul (ref: logo Edraw.AI) */
+  --color-root-a: #7c3aed;
+  --color-root-b: #3b82f6;
+
+  /* cores semânticas fixas (não usar no ciclo de nível, pra não perder o significado) */
+  --color-linktag: #f59e0b;
+  --color-linktag-bg: #2a2013;
+  --color-revisar: #dc2626;
+  --color-revisar-border: #f87171;
+
+  /* ciclo de cores por nível de profundidade (ref: evidencia2.png -- paleta que contrasta em tema escuro) */
+  --lvl-1: #4c6ef5; /* indigo/azul */
+  --lvl-2: #12b886; /* verde-azulado */
+  --lvl-3: #9775fa; /* violeta */
+  --lvl-4: #22b8cf; /* ciano */
+  --lvl-5: #f06595; /* rosa/magenta (nunca vermelho puro -- fica pro REVISAR) */
+
+  --highlight: #facc15;
+  --shadow-node: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --font-main: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-main);
+  color: var(--color-text);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-panel-border);
+  background: var(--color-panel);
+  position: relative;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+}
+
+#map-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text);
+}
+
+#breadcrumb {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+#breadcrumb button {
+  border: none;
+  background: none;
+  color: #8ea2ff;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  font-family: inherit;
+}
+
+#breadcrumb button:hover { text-decoration: underline; }
+#breadcrumb .sep { color: var(--color-text-muted); }
+#breadcrumb .current { color: var(--color-text-muted); font-weight: 600; }
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#search-input {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-panel-border);
+  border-radius: 6px;
+  min-width: 180px;
+  background: #0e0f16;
+  color: var(--color-text);
+}
+
+#search-input::placeholder { color: var(--color-text-muted); }
+
+#search-input:focus {
+  outline: none;
+  border-color: #6d7bff;
+  box-shadow: 0 0 0 3px rgba(109, 123, 255, 0.25);
+  background: #101119;
+}
+
+.toolbar-right button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--color-panel-border);
+  background: #1a1c27;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.toolbar-right button:hover {
+  background: #232636;
+  border-color: #4c5aa8;
+}
+
+#btn-home {
+  background: linear-gradient(135deg, var(--color-root-a), var(--color-root-b));
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+#btn-home:hover { filter: brightness(1.1); }
+
+#map-container {
+  position: absolute;
+  top: 58px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  cursor: grab;
+  background: var(--color-bg-glow);
+}
+
+#map-container.grabbing { cursor: grabbing; }
+
+#map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.link {
+  fill: none;
+  stroke: var(--color-link-line);
+  stroke-width: 1.8px;
+  stroke-dasharray: 5 4; /* conectores tracejados, ref: evidencia4.png */
+  transition: stroke 0.2s ease;
+}
+
+.link.lvl-1 { stroke: color-mix(in srgb, var(--lvl-1) 55%, var(--color-link-line)); }
+.link.lvl-2 { stroke: color-mix(in srgb, var(--lvl-2) 55%, var(--color-link-line)); }
+.link.lvl-3 { stroke: color-mix(in srgb, var(--lvl-3) 55%, var(--color-link-line)); }
+.link.lvl-4 { stroke: color-mix(in srgb, var(--lvl-4) 55%, var(--color-link-line)); }
+.link.lvl-5 { stroke: color-mix(in srgb, var(--lvl-5) 55%, var(--color-link-line)); }
+
+.node-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+.node-wrapper .node-card {
+  flex: none;
+}
+
+.node-aula-tag {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 8px;
+  line-height: 1.25;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+
+/* fundo sólido da barra de "aula de origem", na cor do nível (ref: evidencia.png) */
+.node.lvl-1 .node-aula-tag { background: var(--lvl-1); }
+.node.lvl-2 .node-aula-tag { background: var(--lvl-2); }
+.node.lvl-3 .node-aula-tag { background: var(--lvl-3); }
+.node.lvl-4 .node-aula-tag { background: var(--lvl-4); }
+.node.lvl-5 .node-aula-tag { background: var(--lvl-5); }
+
+.node-card {
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--color-text);
+  background: var(--color-card);
+  border: 1.5px solid var(--color-card-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-node);
+  padding: 6px 10px;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.node-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.node.root .node-card {
+  background: linear-gradient(135deg, var(--color-root-a), var(--color-root-b));
+  border: none;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.4), 0 4px 20px rgba(59, 130, 246, 0.35);
+}
+
+/* cor por nível de profundidade -- borda + leve glow, corpo do card continua escuro e uniforme
+   pra manter o texto sempre legível (não pinta o fundo inteiro, só acentua) */
+.node.lvl-1 .node-card { border-color: var(--lvl-1); box-shadow: var(--shadow-node), 0 0 0 1px rgba(76, 110, 245, 0.25); }
+.node.lvl-2 .node-card { border-color: var(--lvl-2); box-shadow: var(--shadow-node), 0 0 0 1px rgba(18, 184, 134, 0.25); }
+.node.lvl-3 .node-card { border-color: var(--lvl-3); box-shadow: var(--shadow-node), 0 0 0 1px rgba(151, 117, 250, 0.25); }
+.node.lvl-4 .node-card { border-color: var(--lvl-4); box-shadow: var(--shadow-node), 0 0 0 1px rgba(34, 184, 207, 0.25); }
+.node.lvl-5 .node-card { border-color: var(--lvl-5); box-shadow: var(--shadow-node), 0 0 0 1px rgba(240, 101, 149, 0.25); }
+
+.node.has-children .node-card { font-weight: 600; border-width: 2px; }
+
+/* nós-folha (conteúdo, sem filhos) -- cards brancos, texto escuro (ref: evidencia4.png) */
+.node:not(.has-children):not(.root):not(.node-link):not(.node-custom) .node-card {
+  background: var(--color-leaf-bg);
+  color: var(--color-leaf-text);
+  border-color: var(--color-leaf-border);
+  font-weight: 500;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+}
+
+.node.node-link .node-card {
+  background: var(--color-linktag-bg);
+  border-color: var(--color-linktag);
+  color: #ffd9a0;
+  font-weight: 600;
+}
+
+.node.node-custom .node-card {
+  color: #fff;
+  font-weight: 600;
+  border-color: var(--color-revisar-border);
+}
+
+.node .toggle-indicator {
+  fill: var(--lvl-1);
+}
+
+.node.highlight .node-card {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.18), var(--shadow-node);
+}
+
+.link-icon {
+  font-size: 11px;
+}
+
+.hidden { display: none !important; }
+
+#empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

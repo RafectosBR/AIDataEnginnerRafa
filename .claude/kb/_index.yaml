@@ -3,8 +3,8 @@
 # Project: ShopAgent (Semana AI Data Engineer)
 
 version: "2.0"
-last_updated: "2026-04-12"
-last_domain_added: deepeval
+last_updated: "2026-09-11"
+last_domain_added: celonis
 
 # File Size Limits (SINGLE SOURCE OF TRUTH)
 limits:
@@ -646,3 +646,483 @@ domains:
     specs:
       - name: deepeval-config
         path: specs/deepeval-config.yaml
+
+  # =========================================================================
+  # NEW DOMAIN — Added 2026-08-25 from Layer 0 (Mindset AI-Native Engineer)
+  # =========================================================================
+
+  mindset:
+    name: Mindset (AI Native Engineer)
+    description: "Manifesto/mindset da Formação AI Data Engineer (Layer 0) -- identidade AI Native Engineer, paradigma Software 3.0, os 4 pilares primitivos (especificar/delegar/orquestrar/verificar), os 4 modelos mentais do Ato 3, meta-skills e o ritual de ativação do Ato 4. LAYER 0 COMPLETO (A0-A11). Conteúdo portátil, não amarrado ao ShopAgent."
+    path: mindset/
+    scope: portable
+    mcp_validated: null  # N/A -- conteúdo do manifesto do curso, sem documentação externa a validar via Context7/RefTools/Exa. Ver nota no changelog abaixo.
+    status: complete
+    agents:
+      - genai-architect
+      - the-planner
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+      quick_reference_modelos_mentais: quick-reference-modelos-mentais.md  # split por Ato (2026-09-09) -- ferramentas de raciocínio A5-A7
+    concepts:
+      - name: ai-native-engineer
+        path: concepts/ai-native-engineer.md
+        confidence: 0.90
+      - name: software-3-0
+        path: concepts/software-3-0.md
+        confidence: 0.90
+      - name: pilares-primitivos
+        path: concepts/pilares-primitivos.md
+        confidence: 0.90
+      - name: mindset-meta-skills
+        path: concepts/mindset-meta-skills.md
+        confidence: 0.90
+      - name: niveis-de-ia
+        path: concepts/niveis-de-ia.md
+        confidence: 0.90  # resolvido pela aula A3 -- antes 0.75/REVISAR, ver changelog 2026-08-29
+      - name: mudanca-paradigma-2026
+        path: concepts/mudanca-paradigma-2026.md
+        confidence: 0.90
+      - name: dados-nao-modelos
+        path: concepts/dados-nao-modelos.md
+        confidence: 0.90
+      - name: governanca-e-pilares-producao
+        path: concepts/governanca-e-pilares-producao.md
+        confidence: 0.90
+      - name: especificacao-de-alta-qualidade
+        path: concepts/especificacao-de-alta-qualidade.md
+        confidence: 0.90  # aula A4 -- técnicas do pilar Especificar (Ground Truth, Don'ts>Dos); aula A5 -- Lei do Input=Output
+      - name: vibe-coding-ao-spec-driven
+        path: concepts/vibe-coding-ao-spec-driven.md
+        confidence: 0.90  # aula A5 -- 3 níveis de intencionalidade na abordagem de uma tarefa
+      - name: context-engineering
+        path: concepts/context-engineering.md
+        confidence: 0.70  # aula A5 introduz; detalhamento adiado para o Layer 1 (gap registrado no index.md)
+      - name: pensamento-sistemico
+        path: concepts/pensamento-sistemico.md
+        confidence: 0.88  # aula A6 -- 1º modelo mental do Ato 3 (tarefa -> sistema)
+      - name: linguagem-dos-padroes
+        path: concepts/linguagem-dos-padroes.md
+        confidence: 0.88  # aula A7 -- 2º modelo mental do Ato 3 (vocabulário arquitetural / narrowing)
+      - name: julgamento-e-responsabilidade
+        path: concepts/julgamento-e-responsabilidade.md
+        confidence: 0.90  # aula A9 -- 4º e último modelo mental do Ato 3 (Ato 3 completo)
+      - name: meta-skills-carreira
+        path: concepts/meta-skills-carreira.md
+        confidence: 0.90  # aula A10 -- 1ª do Ato 4 (A Ativação); resolve gap da A0 sobre meta-skills específicas
+    patterns:
+      - name: framework-4-pilares
+        path: patterns/framework-4-pilares.md
+      - name: estrutura-formacao
+        path: patterns/estrutura-formacao.md
+      - name: transicao-poc-producao
+        path: patterns/transicao-poc-producao.md
+      - name: priorizacao-dados-primeiro
+        path: patterns/priorizacao-dados-primeiro.md
+      - name: automacao-overnight
+        path: patterns/automacao-overnight.md
+      - name: quality-gates-e-score-confianca
+        path: patterns/quality-gates-e-score-confianca.md
+      - name: analise-sistemica-3-perguntas
+        path: patterns/analise-sistemica-3-perguntas.md
+      - name: ai-agent-patterns
+        path: patterns/ai-agent-patterns.md  # catálogo/glossário (aula A7); pode virar domínio agent-patterns próprio no Layer 1
+      - name: paradigmas-de-interface-ai
+        path: patterns/paradigmas-de-interface-ai.md  # aula A8 -- aprofunda o "Ecossistema de Execução" da A4, resolve gap da A2
+      - name: ritual-de-ativacao
+        path: patterns/ritual-de-ativacao.md  # aula A11 -- checklist que fecha o Layer 0 inteiro
+    sources:
+      - learning_record: ../../learning/l0-manifesto/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A0  Overview do Módulo.json"
+      - learning_record: ../../learning/l0-mudanca-paradigma/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A1  2026 é Ano de Mudança de Paradigma.json"
+      - learning_record: ../../learning/l0-code-orchestrator/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A2  O Shift De Code-Writer a Code-Orchestrator.json"
+      - learning_record: ../../learning/l0-4-estagios/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A3  Os 4 Estágios Onde Você Está na Jornada AI.json"
+      - learning_record: ../../learning/l0-nova-identidade/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A4  A Nova Identidade Quem É o AI Native Engineer.json"
+      - learning_record: ../../learning/l0-processo-mental/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A5 O Processo Mental Pensar Antes de Construir.json"
+      - learning_record: ../../learning/l0-pensamento-sistemico/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A6  Pensamento Sistêmico Como Analisar Qualquer Projeto.json"
+      - learning_record: ../../learning/l0-linguagem-dos-padroes/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A7  A Linguagem dos Padrões Vocabulário Arquitetural.json"
+      - learning_record: ../../learning/l0-paradigmas-interface/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A8  Os 4 Paradigmas Escolhendo Sua Interface com AI.json"
+      - learning_record: ../../learning/l0-julgamento-responsabilidade/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A9  Julgamento e Responsabilidade O Que Só Humanos Fazem.json"
+      - learning_record: ../../learning/l0-meta-skills/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A10  As Meta-Skills O Que Dura Uma Carreira Inteira.json"
+      - learning_record: ../../learning/l0-ritual-ativacao/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 0  MINDSET AI-NATIVE ENGINEER\\A11  Ativação Seu Primeiro Passo Como AI-Native.json"
+
+  # =========================================================================
+  # NEW DOMAIN — Added 2026-09-01 from a real project retrospective (Celonis OCPM / RPA cockpit)
+  # =========================================================================
+
+  celonis:
+    name: Celonis OCPM
+    description: "Referência técnica da plataforma Celonis para process mining object-centric (OCPM) -- modelagem de objetos e eventos, transformations (Vertica SQL), perspectivas, PQL, Knowledge Model e Views (YAML). Agnóstico ao domínio de negócio; exemplos de código vêm de um projeto de cockpit RPA. Metodologia (as 8 fases) vive na skill celonis-ocpm-rpa."
+    path: celonis/
+    scope: portable
+    mcp_validated: null  # N/A -- conteúdo extraído da retrospectiva de um projeto real, não de documentação externa validável via Context7/RefTools/Exa. Ver changelog.
+    status: complete
+    agents:
+      - celonis
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: ocpm-naming-conventions
+        path: concepts/ocpm-naming-conventions.md
+        confidence: 0.90
+      - name: object-event-ids
+        path: concepts/object-event-ids.md
+        confidence: 0.95
+      - name: transformations
+        path: concepts/transformations.md
+        confidence: 0.95
+      - name: perspectives-ocdm
+        path: concepts/perspectives-ocdm.md
+        confidence: 0.85
+      - name: event-logs
+        path: concepts/event-logs.md
+        confidence: 0.90
+      - name: pql
+        path: concepts/pql.md
+        confidence: 0.90
+      - name: knowledge-model-yaml
+        path: concepts/knowledge-model-yaml.md
+        confidence: 0.90
+      - name: views-yaml
+        path: concepts/views-yaml.md
+        confidence: 0.85
+      - name: vertica-sql
+        path: concepts/vertica-sql.md
+        confidence: 0.90
+    patterns:
+      - name: source-to-ocpm-pipeline
+        path: patterns/source-to-ocpm-pipeline.md
+      - name: auditable-derived-metric
+        path: patterns/auditable-derived-metric.md
+      - name: cockpit-assembly
+        path: patterns/cockpit-assembly.md
+    specs:
+      - name: celonis-config
+        path: specs/celonis-config.yaml
+    sources:
+      - learning_record: ../../learning/celonis-ocpm-rpa-skill/
+        original_file: "C:\\Users\\rafae\\Downloads\\PROJETO_COCKPIT_RPA.json"
+    related_skill: ../skills/celonis-ocpm-rpa/SKILL.md  # relativo a .claude/kb/ (mesma base de `sources`)
+
+# =========================================================================
+# CHANGELOG
+# =========================================================================
+changelog:
+  - date: "2026-09-11"
+    domain: mindset
+    change: "Correction: gap 'reg' (aula A11, sopa agentes/multiagentes/reg) resolvido como RAG (Retrieval-Augmented Generation) por interpretação do usuário -- provável erro de transcrição de áudio."
+    notes: >
+      Usuário instruiu explicitamente: "Entenda reg por Rag Retrieval-Augmented Generation".
+      Atualizado index.md (gap marcado [RESOLVIDO -- interpretação do usuário], cross-referenciado
+      com o gap já existente em concepts/context-engineering.md sobre RAG) e mapa mental (nó 198
+      dividido: RAG resolvido em nó novo 199; "Identidade 80/20" continua em aberto, sem relação
+      com este termo). Não criei concept de RAG -- é fundamento técnico do Layer 1, fora de
+      escopo do Layer 0/mindset; aqui só a menção da "sopa" foi esclarecida.
+      transcript.json de learning/l0-ritual-ativacao/ NÃO foi alterado (é cópia verbatim da fonte,
+      que registra literalmente "reg" -- a interpretação vive na camada de KB, não na proveniência).
+  - date: "2026-09-11"
+    domain: mindset
+    change: "🎯 Domain extended with Layer 0 lesson A11 (Ativação: Seu Primeiro Passo Como AI-Native) -- Ato 4 / AL-11, ÚLTIMA aula do Layer 0. LAYER 0 (MINDSET) COMPLETO -- A0 a A11, os 4 Atos inteiros documentados."
+    notes: >
+      1 pattern novo: patterns/ritual-de-ativacao.md -- o checklist prático de 5 passos que fecha
+      o Layer 0 inteiro: (1) testar SDD com/sem na mesma tarefa; (2) configurar CLAUDE.md
+      (identidade+memória+preferências, porque sistemas agênticos são efêmeros por padrão); (3)
+      pesquisar por conta própria (Envelops, PRD, orquestração, design patterns -- gap explícito,
+      a aula manda pesquisar sem detalhar); (4) checklist de autoavaliação (cenário 2026, estágio,
+      pensar antes de promptar, verificar antes de aceitar, responsabilidade); (5) preparar
+      ambiente técnico pro Layer 1 (agente instalado, CLAUDE.md, memória, 1o projeto SDD, GitHub).
+      Este pattern é a síntese operacional de TODO o Layer 0 -- cada passo do checklist aponta
+      para um concept já documentado (niveis-de-ia, mudanca-paradigma-2026, vibe-coding-ao-spec-driven,
+      julgamento-e-responsabilidade).
+      Estendidos (reforços pontuais, sem inflar): concepts/vibe-coding-ao-spec-driven.md ("Prompt
+      Copy-Paste" = Nível 1 quantificado em 30-40% da capacidade); concepts/governanca-e-pilares-producao.md
+      (CLAUDE.md como mecanismo concreto do pilar Memória); concepts/julgamento-e-responsabilidade.md
+      ("unfolding do mercado" -- roles se sobrepõem, não desaparecem).
+      concepts/mindset-meta-skills.md marca ATO 4 COMPLETO e **LAYER 0 (MINDSET) COMPLETO** --
+      milestone maior desde que o domínio foi criado (2026-08-25). Nota de que o Layer 1
+      provavelmente nasce como domínio de KB PRÓPRIO quando processado (não extensão de mindset),
+      já que o próprio manifesto trata as camadas como distintas.
+      index.md ganhou um bloco "Status" no header confirmando o Layer 0 completo.
+      quick-reference-modelos-mentais.md atualizado (título mantido A5-A10, conteúdo cobre até A11).
+      Gaps NÃO resolvidos por esta aula, registrados como estão: Envelops (a própria aula manda
+      pesquisar), "reg" (possível erro de transcrição, não decifrado), "Identidade 80/20/2080"
+      (terminologia não encontrada nas aulas A0-A10 já processadas -- pode vir de aula ainda não
+      processada ou ser referência solta à Pirâmide 80/15/5 da A4; não afirmei a ligação).
+      mcp_validated continua null. Sem slides na pasta desta aula.
+  - date: "2026-09-10"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A10 (As Meta-Skills: O Que Dura Uma Carreira Inteira) -- Ato 4 / AL-10, primeira aula do Ato 4 (A Ativação)."
+    notes: >
+      1 arquivo novo: concepts/meta-skills-carreira.md (confidence 0.90) -- as 7 meta-skills
+      (escrita diária, conhecimento negativo/YAGNI, taste, aprendizado contínuo, ensinar para
+      aprender/teaching loop, comunicação por jargões, gestão de energia), a distinção contra
+      hard skills visíveis (business understanding, experiência, leitura, fundamentos), o
+      princípio "ferramentas mudam, skills permanecem", e o framework ADC (Aprender-Dominar-Construir).
+      RESOLVE POR COMPLETO o gap aberto desde a A0 ("quais são as meta-skills específicas") --
+      concepts/mindset-meta-skills.md tinha só o esboço genérico da A0; a seção "Meta-skills" foi
+      reescrita para apontar pro arquivo novo, seguindo o mesmo padrão de A3->niveis-de-ia.md.
+      DESCOBERTA: o "framework ADC" da A10 é O MESMO "Processo de 3 Fases" já documentado em
+      patterns/estrutura-formacao.md desde a A0 -- só ganhou nome oficial agora. Adicionada nota
+      de confirmação lá (sem duplicar), incluindo o mapeamento de numeração de layers (A10 conta
+      a partir dos Fundamentos = Layer 1; este KB chama o Mindset de Layer Zero / Camada 1, que
+      precede o ADC).
+      concepts/mindset-meta-skills.md também registra o INÍCIO do Ato 4 (A Ativação): AL-10 feita,
+      AL-11 (setup/primeiro passo) em aberto.
+      index.md e quick-reference-modelos-mentais.md atualizados (arquivo de quick-ref renomeado
+      no conteúdo para cobrir A5-A10, mesmo escopo de arquivo, já que carreira/meta-skills é
+      "ferramenta de raciocínio" no sentido amplo -- decisão de manter no mesmo arquivo em vez de
+      criar um quick-reference-ato4.md só para 1-2 aulas).
+      Nenhum pattern novo -- conteúdo puramente conceitual/mindset.
+      mcp_validated continua null. Sem slides na pasta desta aula.
+  - date: "2026-09-10"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A9 (Julgamento e Responsabilidade: O Que Só Humanos Fazem) -- Ato 3 / AL-9, o QUARTO e ÚLTIMO modelo mental. ATO 3 COMPLETO."
+    notes: >
+      1 arquivo novo: concepts/julgamento-e-responsabilidade.md (confidence 0.90) -- Paradoxo da
+      Autonomia (mais delegação = mais responsabilidade + mais inteligência; revisar > escrever
+      em dificuldade), os 4 Pilares do JULGAMENTO (Porquê/Quando/O quê/Como -- disambiguado
+      explicitamente dos 4 Pilares PRIMITIVOS/Especificar-Delegar-Orquestrar-Verificar, risco de
+      colisão de nome), Guard Rails como fronteira (não limitação), responsabilidade por falhas
+      sempre humana ("não foi o Claudinho"), Evals como mentalidade ("deployando no escuro" sem
+      eles), analogia autopilot vs. piloto, Nível Arquiteto.
+      Forte overlap com conteúdo já existente -- por isso peso principal foi em ESTENDER:
+      concepts/pilares-primitivos.md ("Trust but Verify" ganhou o fechamento completo do
+      raciocínio -- A4 tinha nomeado o princípio, A9 dá a conclusão); concepts/governanca-e-pilares-producao.md
+      (guardrails Day One ganhou o reframe "fronteira, não desconfiança"); patterns/quality-gates-e-score-confianca.md
+      (reforço "Evals = mentalidade"). concepts/mindset-meta-skills.md marca ATO 3 COMPLETO (4/4
+      modelos mentais) e aponta pro Ato 4 (A Ativação, AL-10/11, ainda não processado).
+      index.md e quick-reference-modelos-mentais.md atualizados (header agora diz "Ato 3
+      COMPLETO"). Nenhum pattern novo -- os "frameworks aplicados" (Evals, guardrails) já tinham
+      casa; esta aula é puramente conceitual/mindset.
+      mcp_validated continua null. Sem slides na pasta desta aula.
+  - date: "2026-09-10"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A8 (Os 4 Paradigmas: Escolhendo Sua Interface com AI) -- Ato 3 / AL-8, o TERCEIRO dos modelos mentais."
+    notes: >
+      Diferente de A6/A7 (concept+pattern novos), A8 sobrepunha fortemente conteúdo JÁ EXISTENTE:
+      a seção "O Ecossistema de Execução" de patterns/framework-4-pilares.md (aula A4) já
+      esboçava Terminal-First=Claude Code / IDE-First=Cursor / Cloud-First=Codex. A8 aprofunda
+      isso com um 4o paradigma (Messaging First/OpenClaw), força/limitação de cada um, critério
+      de escolha completo ("não é qual é o melhor, é qual o caso de uso"), o dado de campo de
+      Boris Cherny (70-80% Cloud First) e a nota de evolução das LLMs (Amodei).
+      DECISÃO: estender, não duplicar. Extraí a seção "Ecossistema de Execução" de
+      framework-4-pilares.md para um pattern NOVO e dedicado -- patterns/paradigmas-de-interface-ai.md
+      -- já com a profundidade da A8, e deixei em framework-4-pilares.md só um parágrafo-ponteiro.
+      Isso ALIVIA a dívida de linha do arquivo (estava 196/200 há duas aulas): caiu para 188/200
+      -- ainda perto do teto porque o arquivo genuinamente acumula 3 versões do fluxo (A2/A4/A5),
+      mas com folga de novo pra próxima extensão. Nenhum concept novo desta vez -- só 1 pattern.
+      Resolve POR COMPLETO (não mais parcial) o gap aberto desde a A2 ("quais agentes usar e como
+      escolher") e o gap da própria A7 (as "4 pilares/interfaces", anunciadas como tema da AL-8).
+      Preservei sem perder: as linhas de CI/CD/Quality Gates da A4 (não são paradigmas de
+      interface, são etapas de pipeline) ficaram como nota de escopo no pattern novo, com
+      ponteiro para quality-gates-e-score-confianca.md e governanca-e-pilares-producao.md.
+      Estendido: concepts/mindset-meta-skills.md (3o modelo mental do Ato 3 registrado; só falta
+      AL-9). index.md, quick-reference-modelos-mentais.md atualizados; node 67 do mapa mental
+      (gap parcial da A2) marcado RESOLVIDO.
+      mcp_validated continua null. Sem slides na pasta desta aula.
+  - date: "2026-09-09"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A7 (A Linguagem dos Padrões: Vocabulário Arquitetural) -- Ato 3 / AL-7, o SEGUNDO dos modelos mentais."
+    notes: >
+      Aula de taxonomia/vocabulário. 2 arquivos novos (mesmo molde concept+pattern da A6):
+      concepts/linguagem-dos-padroes.md (o modelo mental -- vocabulário preciso faz o "narrowing"
+      no mecanismo de atenção; genérico<->específico; "cada conversa começa do zero" sem padrões;
+      precedente GoF 1994 / sistemas distribuídos ~2010; os 3 pilares Diagnosticar/Comunicar/Decidir;
+      adaptar a linguagem ao interlocutor; "patterns e como perguntar > sintaxe de linguagem";
+      confidence 0.88) e patterns/ai-agent-patterns.md (CATÁLOGO/glossário -- taxonomia workflow vs
+      agêntico; 4 padrões de workflow: prompt chaining, routing, paralelização/split-merge,
+      orchestrator; 4 blocos agênticos: reflection, tools/MCP, planning, multiagentes; Pareto
+      80/20; "o agente é bom? depende do que você embrulha ele"; padrões se combinam).
+      NOTA DE ESCOPO no header do catálogo: quando os workshops do Layer 1 detalharem cada padrão,
+      este arquivo provavelmente vira o domínio .claude/kb/agent-patterns/ -- por ora é glossário
+      de mindset para "diagnosticar/comunicar/decidir".
+      Estendidos (sem duplicar): concepts/software-3-0.md ("vocabulário > sintaxe de linguagem"),
+      concepts/mindset-meta-skills.md (lista dos modelos mentais do Ato 3: AL-6 e AL-7 feitos;
+      AL-8 = "4 pilares/interfaces para interagir com agentes", anunciado ao final da A7),
+      concepts/especificacao-de-alta-qualidade.md (vocabulário preciso é parte do "detalhe >
+      genérico"). index.md e quick-reference.md atualizados.
+      Resolve PARCIALMENTE o gap da A1 ("padrões de design para sistemas agênticos") -- catálogo
+      dado, profundidade de produção fica para o Layer 1. Novos gaps A7: os 4 pilares/interfaces
+      (AL-8), como cada workshop ancora num padrão, critérios workflow vs agêntico, combinação de
+      padrões, MCP na prática.
+      NÃO editei patterns/framework-4-pilares.md (196/200) nem patterns/analise-sistemica-3-perguntas.md
+      -- ligações feitas por cross-reference. framework-4-pilares split ainda pendente.
+      quick-reference.md DIVIDIDO POR ATO (decisão do usuário): quick-reference.md fica só com os
+      fundamentos do manifesto (identidade, paradigma, 4 pilares, 80/15/5, Day One, decision
+      matrix, pitfalls e frases evergreen) ~95 linhas; quick-reference-modelos-mentais.md novo
+      absorve as ferramentas de raciocínio A5-A7 (3 níveis, escada da revisão, análise sistêmica
+      3 perguntas, agent patterns, diagnosticar/comunicar/decidir, pitfalls e frases dos modelos
+      mentais) ~62 linhas. AL-8/AL-9 vão para o arquivo novo. entry_points do _index.yaml
+      atualizado.
+      mcp_validated continua null. Mapa mental atualizado com o ramo da aula A7.
+  - date: "2026-09-09"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A6 (Pensamento Sistêmico: Como Analisar Qualquer Projeto) -- Ato 3 / AL-6, o PRIMEIRO dos modelos mentais."
+    notes: >
+      Abre o Ato 3 (Os Modelos Mentais, AL-6 a AL-9). 2 arquivos novos:
+      concepts/pensamento-sistemico.md (o modelo mental -- trocar a unidade de análise de
+      "tarefa" para "sistema"; zoom out; a tecnologia é consequência das restrições, não ponto
+      de partida; as 6 camadas do pipeline de dados; confidence 0.88) e
+      patterns/analise-sistemica-3-perguntas.md (o framework aplicado -- Restrições
+      [budget/escala/compliance] -> Interfaces [cada seta = 1 contrato: API versionada, schema
+      Avro/Protobuf] -> Falhas [edge cases, schema drift, degradação -> fallback, smoke tests,
+      observabilidade]; analisa qualquer projeto em ~5 min; recomenda automatizar com um agente).
+      Estendidos (sem duplicar): concepts/software-3-0.md ganhou "Tarefa -> Sistema" (a virada
+      2.0->3.0 no eixo da unidade de análise, complementando o eixo da atividade da A2).
+      concepts/mindset-meta-skills.md registra que o 1o modelo mental do Ato 3 foi entregue.
+      concepts/context-engineering.md e concepts/especificacao-de-alta-qualidade.md ganharam
+      ponteiros (a análise sistêmica produz o contexto estruturado; os don'ts da spec saem do
+      levantamento de restrições). index.md e quick-reference.md atualizados.
+      NÃO editei patterns/framework-4-pilares.md (já em 196/200 linhas desde a A5) -- a ligação
+      "a etapa Pensar tem como método as 3 perguntas" é feita via cross-reference no pattern novo
+      e no index.md, sem tocar o arquivo. O split de framework-4-pilares continua pendente.
+      Resolve PARCIALMENTE o gap aberto desde a A0 ("técnicas/hackings dos modelos mentais") --
+      1o dos 4 documentado; AL-7 a AL-9 seguem abertas. Novos gaps A6: fluxo p/ criar o agente
+      que analisa projetos, gestão de contratos na prática, ferramentas de smoke test/observ.
+      mcp_validated continua null. Mapa mental atualizado com o ramo da aula A6.
+      Slide A6 (único .png além dos numerados) referenciado em learning/, não arquivado.
+  - date: "2026-09-03"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A5 (O Processo Mental: Pensar Antes de Construir) -- Ato 2 / AL-5 do manifesto."
+    notes: >
+      Aula sobre o processo mental que precede qualquer ferramenta. Seguindo o padrão A2/A3/A4
+      (estender > duplicar), 3 arquivos novos por trazerem conteúdo genuinamente distinto:
+      concepts/vibe-coding-ao-spec-driven.md (os 3 níveis de intencionalidade -- Vibe Coding
+      reativo / Structured Vibe intencional / Spec-Driven arquitetural -- com o exemplo do mesmo
+      bug UserService.getById NPE resolvido em cada nível, a analogia cirurgião/arquiteto no
+      ângulo "planejamento", e a Lei do Input=Output; confidence 0.90); concepts/context-engineering.md
+      (introdução ao "multiplicador acima do prompt" -- informação/formato/momento certos;
+      confidence 0.70 porque a própria aula adia o detalhamento para o Layer 1, onde deve nascer
+      um domínio próprio); patterns/quality-gates-e-score-confianca.md (a escada de 5 degraus da
+      revisão: humano -> 1 agente -> dual review -> quality gates -> score de confiança decide,
+      P0 com score >90% passa sozinho).
+      Estendidos (sem duplicar): patterns/framework-4-pilares.md ganhou "O Processo Mental
+      (Pensar -> Especificar -> Delegar -> Revisar)" -- torna o grounding um passo explícito
+      (era "Passo 0" na A2) e aponta a etapa Revisar para o novo pattern (arquivo agora ~196
+      linhas, perto do limite 200 -- revisar/dividir numa aula futura). concepts/especificacao-de-alta-qualidade.md
+      ganhou "A Lei do Input = Output" ("input 100% = output", "LLM imprevisível porque VOCÊ é
+      imprevisível"). concepts/niveis-de-ia.md ganhou nota de desambiguação (4 estágios da
+      pessoa != 3 níveis da tarefa). concepts/pilares-primitivos.md ganhou "Pensar precede
+      Especificar". index.md e quick-reference.md atualizados.
+      Resolve PARCIALMENTE 2 perguntas em aberto da A4 (quality gate/pre-flash = Degrau 4;
+      evals = split checks + quality gates + dual review). Novos gaps A5: cálculo do score de
+      confiança, e Context Engineering na prática (adiado para Layer 1).
+      mcp_validated continua null (manifesto/filosofia do curso). Mapa mental
+      (mapa-mental/data/mindset.json) atualizado com o ramo da aula A5. Slides A5 1-3
+      (os 3 níveis) referenciados em learning/l0-processo-mental/output.md, não arquivados
+      (mesma prática das aulas anteriores).
+  - date: "2026-09-01"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A4 (A Nova Identidade: Quem É o AI Native Engineer) -- Ato 2 / AL-4 do manifesto."
+    notes: >
+      Aula de "identidade" -- sobreposição forte com A0 (quem é o AI Native) e A2 (spec,
+      code-orchestrator). Seguindo o padrão A2/A3 (estender > duplicar), a maior parte foi mesclada
+      em arquivos existentes. UM concept novo, por trazer técnica concreta ainda não documentada:
+      concepts/especificacao-de-alta-qualidade.md -- Ground Truth (dar o resultado final para a IA
+      fazer engenharia reversa), Don'ts > Dos ("LLMs se comportam melhor com don'ts"), o modelo
+      Inputers/Transformers/Outputers, e o exemplo do pipeline Spark vago vs. detalhado. Confidence
+      0.90 (extração fiel da aula-fonte).
+      Estendidos (sem duplicar): patterns/framework-4-pilares.md ganhou "Pirâmide Invertida 80/15/5"
+      (refina o 80/20 numa divisão de 3 faixas: 80% análise+spec / 15% orquestração / 5%
+      execução+verificação), "O Ecossistema de Execução" (Terminal-First=Claude Code, IDE-First=
+      Cursor, Cloud-First=Codex, CI/CD=Pipeline, Quality Gates=Eval -- do slide), e "Let Them Cook".
+      concepts/pilares-primitivos.md ganhou a seção "Trust but Verify" nomeando o pilar Verificar
+      (com a frase "quanto mais poder você delega, mais responsável você se torna", atribuída no
+      slide a Addy Osmani/Google) + ponteiro para o concept novo + "Let Them Cook" no pilar Delegar.
+      concepts/ai-native-engineer.md ganhou as analogias bisturi/cirurgião e pedreiro/arquiteto e a
+      frase "não é quem usa, é quem pensa". quick-reference.md e index.md atualizados.
+      O ecossistema de execução resolve PARCIALMENTE a pergunta aberta da aula A2 ("quais agentes
+      usar") -- nomeia as ferramentas e o eixo, mas não os critérios finos de escolha.
+      3 novas perguntas em aberto da A4 (quality gate/pre-flash, evals específicos, pipeline de
+      decisão) anexadas ao index.md. mcp_validated continua null (manifesto/filosofia do curso).
+      Mapa mental (mapa-mental/data/mindset.json) atualizado com o ramo da aula A4.
+  - date: "2026-09-01"
+    domain: celonis
+    change: "Domain created from a real project retrospective (PROJETO_COCKPIT_RPA.json -- cockpit de process mining OCPM sobre logs de RPA)."
+    notes: >
+      A retrospectiva já classificava o conteúdo em "candidatos_a_skill_portatil" (metodologia)
+      vs "candidatos_a_kb_celonis" (comportamento de plataforma). A metodologia -- as 8 fases,
+      regras de colaboração, princípios de engenharia -- já vive na skill portátil
+      .claude/skills/celonis-ocpm-rpa/SKILL.md. Este domínio KB cobre só a parte de plataforma:
+      9 concepts (naming OCPM, IDs, transformations, perspectivas/OCDM, event logs, PQL, KM YAML,
+      Views YAML, Vertica), 3 patterns (pipeline T00-T08, cálculo derivado auditável, montagem do
+      cockpit) e 1 spec machine-readable. Por decisão do usuário, o domínio e o agente `celonis`
+      são AGNÓSTICOS ao tipo de projeto -- os logs de RPA aparecem só como exemplo/caso de
+      referência nos snippets. mcp_validated = null pelo mesmo critério do domínio mindset:
+      conteúdo extraído de projeto real, sem documentação externa oficial a validar via MCP
+      (a doc pública da Celonis existe, mas os gotchas aqui -- falha silenciosa de relação,
+      slug de KPI, NULLIF, erro 3587 -- foram descobertos em produção e não estão documentados).
+      Agente novo: .claude/agents/domain/celonis.md (7 capabilities).
+      Perguntas em aberto registradas em specs/celonis-config.yaml.
+  - date: "2026-08-29"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A3 (Os 4 Estágios: Onde Você Está na Jornada AI) -- resolves the niveis-de-ia REVISAR gap open since A0."
+    notes: >
+      A aula A3 detalha por completo o framework "Níveis de IA (4 estágios)" que estava com
+      confidence 0.75 e um gap [REVISAR] desde a aula A0 (níveis 2-3 não caracterizados).
+      concepts/niveis-de-ia.md foi totalmente reescrito: Estágio 1=Exploração (antes "AI
+      Curious"), Estágio 2=Otimização ("control freak", influência zero nas decisões), Estágio
+      3=Automação ("True Peer", 70-80% delegado), Estágio 4=Transcender (antes "Nível 4" -- AI
+      Native Engineer, automação do processo mental). Confidence subiu para 0.90. Também
+      estendidos (sem duplicar): ai-native-engineer.md (dado de mercado PwC 71%, "universos
+      completamente diferentes"), mindset-meta-skills.md (alias "Layer Zero"),
+      pilares-primitivos.md ("Control Freak" = mesmo erro que "microgerenciar"). Um pattern novo
+      -- patterns/automacao-overnight.md -- documenta o exemplo concreto de 7 passos do Estágio 4
+      (reunião → transcrição → MCP → priorização P0-P3 → agentes overnight → PRs prontos), por
+      ser um processo genuinamente novo, não uma variante do framework-4-pilares já existente.
+      5 novas perguntas em aberto da A3 anexadas ao index.md. mcp_validated continua null (mesmo
+      motivo -- manifesto/filosofia do curso).
+  - date: "2026-08-28"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A2 (O Shift De Code-Writer a Code-Orchestrator) -- no new concept/pattern files this time."
+    notes: >
+      Diferente das aulas A0/A1, esta aula não gerou nenhum concept/pattern novo -- seu conteúdo
+      (Code-Writer vs Code-Orchestrator, adoção de mercado, fluxo PRD/SDD->delegar->revisar->
+      deploy) é a MESMA virada 80/20 do Software 3.0 já documentada, só com nomes de papel e
+      evidências novas. Por decisão confirmada com o usuário (extender > duplicar quando é a
+      mesma tema), tudo foi mesclado em arquivos existentes: software-3-0.md (seção
+      "Code-Writer vs Code-Orchestrator" + adoção de mercado + frases), pilares-primitivos.md
+      (seção "Especificar na Prática: PRD/SDD" + 2 erros comuns novos), framework-4-pilares.md
+      (seção "Versão Estendida: Fluxo do Code-Orchestrator", 5 passos). Nenhum arquivo novo em
+      concepts/ ou patterns/. mcp_validated continua null (mesmo motivo -- manifesto/filosofia do
+      curso). 7 novas perguntas em aberto anexadas ao index.md (ferramentas de agentes
+      específicas, como escrever PRD/SDD, deploy automatizado, dogfooding, métrica de "100x").
+  - date: "2026-08-27"
+    domain: mindset
+    change: "Domain extended with Layer 0 lesson A1 (2026 é Ano de Mudança de Paradigma)."
+    notes: >
+      Adicionados 3 novos concepts (mudanca-paradigma-2026, dados-nao-modelos,
+      governanca-e-pilares-producao) e 2 novos patterns (transicao-poc-producao,
+      priorizacao-dados-primeiro), todos confidence 0.90 (conteúdo fielmente extraído da
+      aula-fonte). O concept ai-native-engineer.md existente foi estendido (não duplicado) com a
+      definição ampliada desta aula (governança/observabilidade desde o Day One), já que o JSON
+      original repete "AI Native Engineer" como um dos 7 conceitos-núcleo. mcp_validated
+      permanece null pelo mesmo motivo do changelog anterior -- conteúdo de manifesto/filosofia
+      do curso, sem tecnologia externa a validar. `source` (singular) virou `sources` (lista)
+      para registrar proveniência de múltiplas aulas no mesmo domínio.
+  - date: "2026-08-25"
+    domain: mindset
+    change: "Domain created from Layer 0 lesson (A0 - Overview do Módulo)."
+    notes: >
+      mcp_validated foi deixado como null / N/A propositalmente. Este domínio documenta o
+      manifesto/mindset do próprio curso (filosofia, identidade profissional, framework de
+      pensamento) -- não há biblioteca, API ou tecnologia externa com documentação oficial
+      para consultar via Context7/RefTools/Exa. Forçar uma "validação MCP" artificial aqui
+      inflaria a confiança sem base real. Os 5 conceitos-núcleo consolidados a partir dos
+      8 do JSON original (AI Native Engineer, Software 3.0, Pilares Primitivos, Mindset,
+      Meta-skills, Modelos Mentais, Orquestrador, Quatro Estágios de Níveis de IA) mantêm
+      confidence 0.90 (conteúdo fielmente extraído do manifesto) exceto niveis-de-ia (0.75,
+      pois os 4 estágios não são detalhados na aula-fonte -- gap documentado em index.md).

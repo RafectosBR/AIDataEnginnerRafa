@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mapa Mental -- AI Data Engineer</title>
+<meta name="theme-color" content="#0b0c12" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="toolbar">
+    <div class="toolbar-left">
+      <h1 id="map-title">Mapa Mental</h1>
+      <nav id="breadcrumb" aria-label="Navegação entre mapas"></nav>
+    </div>
+    <div class="toolbar-right">
+      <input id="search-input" type="search" placeholder="Buscar tópico..." autocomplete="off" />
+      <button id="btn-expand-all" title="Expandir tudo">Expandir tudo</button>
+      <button id="btn-collapse-all" title="Colapsar tudo">Colapsar tudo</button>
+      <button id="btn-home" title="Voltar ao mapa principal">Mapa principal</button>
+    </div>
+  </header>
+
+  <main id="map-container">
+    <svg id="map-svg"></svg>
+  </main>
+
+  <div id="empty-state" class="hidden">
+    <p>Nenhum tópico encontrado.</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
