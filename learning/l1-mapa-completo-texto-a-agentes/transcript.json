@@ -1,0 +1,1052 @@
+{
+  "metadados": {
+    "titulo_inferido": "Mapa Completo: De Texto a Agentes — Fundamentos de LLMs e a Transição para AI Native Engineer",
+    "dominio_principal": "Engenharia de IA / LLMs / Arquitetura de Sistemas Agênticos",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de LLMs (GPT, Claude, Gemini)",
+      "Familiaridade com conceitos de tokens e embeddings",
+      "Noções de arquitetura Transformer",
+      "Entendimento básico de RAG (Retrieval Augmented Generation)",
+      "Conhecimento de Python e APIs de LLM"
+    ],
+    "objetivo_da_aula": "Consolidar todos os fundamentos da cadeia de processamento de LLMs (texto → token → embedding → atenção → geração), entender as três limitações fundamentais de LLMs puros (knowledge cutoff, cegueira, amnésia), compreender os quatro tipos de memória em sistemas LLM, e visualizar a estrada de aprendizado futura (context engineering, RAG, agentes, specs, evals) para se tornar um AI Native Engineer.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha e o sistema não sabe qual conteúdo está disponível ou como rotear queries."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Transformer",
+      "definicao": "Arquitetura de rede neural introduzida pelo paper 'Attention is All You Need' que revolucionou o processamento de linguagem natural. É a base de todos os LLMs modernos. O Transformer substitui recorrência e convolução por mecanismos de atenção, permitindo processamento paralelo e captura de dependências de longo alcance no texto.",
+      "importancia": "Sem o Transformer, não existiriam os LLMs como os conhecemos hoje. É a fundação arquitetural que permite que modelos processem sequências longas e capturem relações complexas entre tokens.",
+      "relacoes": ["Attention is All You Need", "Self-Attention", "Multi-Head Attention", "Key-Value Pair", "Embedding Semântico"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo sobre a arquitetura base de todos os LLMs."
+      }
+    },
+    {
+      "conceito": "Token",
+      "definicao": "Unidade fundamental de texto que um LLM processa. Um token pode ser uma palavra, parte de uma palavra, um caractere ou pontuação. O processo de tokenização quebra o texto em pedaços que são convertidos em IDs numéricos para processamento pelo modelo. A escolha de idioma (português vs inglês) afeta o custo computacional: português pode consumir 1.5x a 3x mais tokens que inglês para o mesmo conteúdo semântico.",
+      "importancia": "Tokens são a unidade atômica de processamento e custo em LLMs. Entender tokenização é fundamental para otimizar prompts, prever custos e entender por que certos idiomas são mais caros que outros.",
+      "relacoes": ["Embedding", "Tokenização", "IDs Numéricos", "Context Window", "Custo Computacional"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito nuclear que fundamenta todo o entendimento de custos e processamento. Deve estar no início do contexto."
+      }
+    },
+    {
+      "conceito": "Embedding Semântico",
+      "definicao": "Representação vetorial de texto em um espaço multidimensional onde palavras ou frases com significados similares ficam próximas geometricamente. O embedding captura relações semânticas, permitindo que o modelo entenda que 'rei' está para 'rainha' assim como 'homem' está para 'mulher'. Esses vetores são visualizados em espaços 3D para entender peso e relação entre termos.",
+      "importancia": "Embeddings são a base para busca semântica, RAG e recuperação de informação. Permitem que o sistema encontre informações por significado, não apenas por correspondência exata de palavras.",
+      "relacoes": ["Similaridade de Cosseno", "Vector Database", "RAG", "Busca Semântica", "Espaço Vetorial"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender como LLMs representam significado e como funciona a recuperação semântica. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Algoritmo de Atenção (Attention Mechanism)",
+      "definicao": "Mecanismo central do Transformer que permite ao modelo ponderar a importância de diferentes tokens ao processar cada token. Funciona através de pares Key-Value: para cada token, o modelo gera uma Query, e compara com Keys de outros tokens para calcular pesos de atenção, então recupera os Values correspondentes. O Multi-Head Attention executa múltiplas atenções em paralelo, cada uma focada em diferentes aspectos (sintaxe, semântica, posição, etc.).",
+      "importancia": "É o coração do LLM. Sem atenção, o modelo não conseguiria entender relações contextuais entre palavras distantes ou desambiguar significados. É o que permite o 'retrieval' interno de informações relevantes dentro do próprio modelo.",
+      "relacoes": ["Key-Value Pair", "Multi-Head Attention", "Self-Attention", "Transformer", "Query"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Mecanismo nuclear que explica como LLMs processam contexto. Sem entender atenção, não se entende como o modelo 'pensa'. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Key-Value Pair (Par Chave-Valor)",
+      "definicao": "Estrutura de dados interna do mecanismo de atenção onde cada token gera uma representação de Chave (Key) e uma representação de Valor (Value). A Query de um token é comparada com as Keys de todos os outros tokens para determinar quais Values devem ser recuperados e com qual peso. É o 'motor de busca' interno do LLM.",
+      "importancia": "Explica como o LLM encontra e recupera informações relevantes dentro de sua própria representação. É o análogo interno do que o RAG faz externamente.",
+      "relacoes": ["Atenção", "Query", "Retrieval", "Multi-Head Attention", "Transformer"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito fundamental para entender o funcionamento interno da atenção. Deve estar no início do contexto para fundamentar explicações sobre como LLMs processam informação."
+      }
+    },
+    {
+      "conceito": "Context Window (Janela de Contexto)",
+      "definicao": "Quantidade máxima de tokens que um LLM pode processar em uma única interação (input + output). O conceito principal hoje não é apenas o tamanho da janela, mas como você coloca dados no contexto de forma eficiente. Envolve estratégias de armazenamento, recuperação, grounding e captura de 'filthiness' para trazer exatidão do dado. Não é só RAG, mas o preenchimento correto da informação dentro da memória.",
+      "importancia": "Define os limites do que o modelo pode 'saber' em uma interação. Gerenciar contexto eficientemente é crucial para custo, performance e qualidade das respostas.",
+      "relacoes": ["RAG", "Grounding", "Memória", "Tokens", "Context Engineering"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito central para a próxima fase de aprendizado (Context Engineering). Deve ir no início para preparar o terreno para tópicos avançados."
+      }
+    },
+    {
+      "conceito": "Geração (Generation) e Parâmetros de Configuração",
+      "definicao": "Processo final do LLM onde ele produz o output token a token. É controlado por parâmetros como: Temperatura (controla aleatoriedade/criatividade), Top-K (limita escolha aos K tokens mais prováveis), Top-P (limita escolha aos tokens que somam P de probabilidade), e exportação de JSON (formato estruturado de saída). Esses parâmetros tornam a geração mais ou menos determinística.",
+      "importancia": "Controlar a geração é essencial para aplicações práticas. Um sistema de atendimento ao cliente precisa de baixa temperatura (determinístico), enquanto um sistema criativo pode usar alta temperatura. A capacidade de forçar saída JSON é crucial para integração com sistemas.",
+      "relacoes": ["Temperatura", "Top-K", "Top-P", "JSON Mode", "Determinismo", "Reasoning"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito prático essencial para construir aplicações com LLMs. Deve ir no início para orientar configurações corretas."
+      }
+    },
+    {
+      "conceito": "Reasoning (Raciocínio)",
+      "definicao": "Capacidade do LLM de processar informações em etapas, configurando Chain of Thought (cadeia de pensamento) de forma correta. Envolve entender camadas de processamento e a importância do raciocínio dependendo do caso de uso. Permite que o modelo 'pense passo a passo' antes de responder.",
+      "importancia": "Reasoning é fundamental para tarefas complexas que exigem lógica, matemática ou planejamento. A configuração correta do Chain of Thought pode ser a diferença entre uma resposta correta e uma alucinação.",
+      "relacoes": ["Chain of Thought", "Geração", "Alucinação", "Temperatura", "Casos de Uso"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito nuclear para tarefas complexas. Deve ir no início para fundamentar decisões sobre quando e como usar reasoning."
+      }
+    },
+    {
+      "conceito": "Knowledge Cutoff (Data de Corte de Conhecimento)",
+      "definicao": "Data limite até a qual um LLM foi treinado. Após essa data, o modelo não tem conhecimento de eventos, informações ou desenvolvimentos novos. Por exemplo, se um modelo foi treinado até abril de 2024, ele não sabe sobre eventos de maio de 2024 em diante. É uma 'muralha temporal' que congela o conhecimento do modelo.",
+      "importancia": "É a primeira limitação fundamental de LLMs puros. Explica por que modelos não sabem sobre sua empresa, seus dados privados ou eventos recentes. É resolvido com RAG e Tools.",
+      "relacoes": ["RAG", "Tools", "Pre-training", "Limitações de LLM", "Dados Privados"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'por que o modelo não sabe X?'. É um fato verificável e acionável que fundamenta a necessidade de RAG e Tools."
+      }
+    },
+    {
+      "conceito": "LLM Cego (Sem Acesso a Ferramentas)",
+      "definicao": "LLM puro não tem acesso a internet, APIs, discos ou qualquer recurso externo. Ele só pode trabalhar com o conhecimento congelado do treinamento e o contexto fornecido. Sem Tools, ele não consegue executar ações externas, buscar informações atualizadas ou interagir com sistemas.",
+      "importancia": "É a segunda limitação fundamental. Explica por que precisamos de Tools para habilitar o LLM a fazer coisas externas além do cutoff date. Tools transformam o LLM de um 'oráculo congelado' em um 'agente ativo'.",
+      "relacoes": ["Tools", "RAG", "Knowledge Cutoff", "Agentes", "APIs"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'por que o modelo não faz X?'. Fato verificável que fundamenta a arquitetura de agentes com Tools."
+      }
+    },
+    {
+      "conceito": "LLM Amnésico (Sem Estado / Stateless)",
+      "definicao": "LLM puro não tem memória persistente entre sessões. Cada interação é independente. Se você perde a sessão, perde o estado e o que aconteceu anteriormente. Não consegue relembrar, fazer correlações ou ter contexto de interações passadas. É um processo stateless: input → output, sem retenção.",
+      "importancia": "É a terceira limitação fundamental. Explica por que sistemas enterprise precisam de camadas de memória. Diferencia o uso de ChatGPT (que tem memória embutida) de construir uma solução do zero.",
+      "relacoes": ["Memória", "Estado", "Sessão", "Agentes", "Episodic Memory", "Working Memory"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'por que o modelo não lembra?'. Fato verificável que fundamenta a necessidade de sistemas de memória."
+      }
+    },
+    {
+      "conceito": "Sistema Agêntico (Organismo Vivo)",
+      "definicao": "Sistema que combina LLM + Memória + Ferramentas + Estado + Loop + Observabilidade do ambiente. Diferente de uma função estática (LLM puro), o sistema agêntico é como um organismo vivo: tem estado, memória persistente, capacidade de usar ferramentas, loop de feedback e percepção do ambiente. É o que a formação se propõe a ensinar a construir.",
+      "importancia": "É o objetivo final da formação. Representa a transição de 'usar LLM' para 'construir sistemas inteligentes'. Sem sistema agêntico, você tem apenas um chatbot sem memória, sem ferramentas e sem capacidade de ação.",
+      "relacoes": ["Agentes", "Memória", "Tools", "Estado", "Loop", "Observabilidade", "AI Native Engineer"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial do objetivo final da formação. Deve ir no início para orientar todo o entendimento sobre arquitetura de agentes."
+      }
+    },
+    {
+      "conceito": "Memória em Demanda (On-Demand Memory)",
+      "definicao": "Tipo de memória externa onde o sistema busca requisições externas para trazer informações. RAG (Retrieval Augmented Generation) é exatamente isso: Retrieval para recuperar, Augmented para pegar essa informação e aumentar o prompt, Generation para gerar o resultado. É a memória que você busca ativamente quando precisa.",
+      "importancia": "É o primeiro dos quatro tipos de memória. Permite que o LLM acesse informações que não estão em seu treinamento, como dados da empresa, documentos atualizados ou bases de conhecimento específicas.",
+      "relacoes": ["RAG", "Retrieval", "Augmented", "Generation", "Vector Database", "Embedding"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de um dos quatro tipos de memória. Essencial para entender a arquitetura completa de memória em sistemas LLM."
+      }
+    },
+    {
+      "conceito": "Working Memory (Memória de Trabalho)",
+      "definicao": "Tipo de memória onde você tem o contexto, o In-Context Learning. É o turno atual que está acontecendo, a informação imediatamente disponível na janela de contexto. Análoga à memória de trabalho humana, que mantém informações temporariamente para uso imediato.",
+      "importancia": "É o segundo dos quatro tipos de memória. Permite que o LLM processe a interação atual com contexto. Sem Working Memory, o modelo não conseguiria manter coerência dentro de uma única conversa.",
+      "relacoes": ["Context Window", "In-Context Learning", "Context Engineering", "Memória"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de um dos quatro tipos de memória. Essencial para entender a arquitetura completa de memória."
+      }
+    },
+    {
+      "conceito": "Episodic Memory (Memória Episódica)",
+      "definicao": "Tipo de memória persistente do agente/LLM/processo. Contém histórico, interações passadas, escopo de usuário. Permite que o sistema relembre o que aconteceu em sessões anteriores, faça correlações e mantenha contexto ao longo do tempo. É construída em workshops específicos da formação.",
+      "importancia": "É o terceiro dos quatro tipos de memória. É o que diferencia um chatbot simples de um assistente verdadeiramente personalizado que lembra do usuário e de interações passadas.",
+      "relacoes": ["Memória Persistente", "Histórico", "Escopo de Usuário", "Agentes", "Estado"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de um dos quatro tipos de memória. Essencial para entender a arquitetura completa de memória em sistemas enterprise."
+      }
+    },
+    {
+      "conceito": "Semantic Memory (Memória Semântica)",
+      "definicao": "Tipo de memória que contém conhecimento estável, Knowledge Graph, Long Term. É o conhecimento factual e conceitual que o sistema mantém de forma duradoura, independente de episódios específicos. Análoga ao conhecimento geral que uma pessoa acumula sobre o mundo.",
+      "importancia": "É o quarto dos quatro tipos de memória. Permite que o sistema tenha conhecimento estável e confiável sobre domínios específicos, independente de interações passadas.",
+      "relacoes": ["Knowledge Graph", "Long Term Memory", "Conhecimento Estável", "Memória"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de um dos quatro tipos de memória. Essencial para entender a arquitetura completa de memória."
+      }
+    },
+    {
+      "conceito": "AI Native Engineer",
+      "definicao": "Profissional que não apenas usa LLMs, mas entende profundamente como elas funcionam e é capaz de construir sistemas agênticos completos. Envolve entender tokenização, embeddings, atenção, geração, memória, RAG, ferramentas, agentes, specs e evals. 60-70% do trabalho é escutar, entender problemas, falar sobre isso e explicar sobre isso.",
+      "importancia": "É o objetivo final da formação. Representa a transição de 'curioso que usa ChatGPT' para 'engenheiro que constrói sistemas de IA de nível enterprise'.",
+      "relacoes": ["Agentes", "RAG", "Context Engineering", "Specs", "Evals", "Memória", "Tools"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição do objetivo final da formação. Deve ir no início para orientar todo o aprendizado."
+      }
+    },
+    {
+      "conceito": "Context Engineering",
+      "definicao": "Disciplina que será abordada no Módulo 2 da formação. Envolve olhar o contexto com outros olhos, de forma mais inteligente e específica. Agora que o aluno tem a estrutura e entendimento dos fundamentos, vai aprender a gerenciar contexto de forma eficiente, incluindo armazenamento, recuperação, grounding e captura de 'filthiness' para trazer exatidão do dado.",
+      "importancia": "É o próximo passo após os fundamentos. Context Engineering é o que permite que o contexto seja inteligente o bastante e adaptativo para gerar respostas magníficas. É a evolução de 'colocar dados no prompt' para 'arquitetar contexto'.",
+      "relacoes": ["Context Window", "RAG", "Grounding", "Memória", "Prompt Engineering"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define o próximo módulo e a evolução do aprendizado. Deve ir no início para preparar o aluno para tópicos avançados."
+      }
+    },
+    {
+      "conceito": "RAG (Retrieval Augmented Generation)",
+      "definicao": "Técnica que combina recuperação de informação (Retrieval) com geração de texto (Generation). O sistema busca informações relevantes em uma base de conhecimento externa (Vector DB), aumenta (Augmented) o prompt com essas informações, e então gera (Generation) uma resposta fundamentada. Será abordado em módulo exclusivo (Módulo 4) cobrindo Vector DB, recuperação, chunking e embedding.",
+      "importancia": "É a solução para o Knowledge Cutoff e para dados privados. Permite que LLMs acessem informações atualizadas e específicas da empresa sem precisar de retreinamento.",
+      "relacoes": ["Vector Database", "Embedding", "Chunking", "Memória em Demanda", "Knowledge Cutoff"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito central que será aprofundado em módulo futuro. Deve ir no início para fundamentar a importância da recuperação de informação."
+      }
+    },
+    {
+      "conceito": "Agentes (Agents)",
+      "definicao": "Sistemas que combinam LLM + Tool + Memória + Loop. Serão abordados no Módulo 6 da formação. Envolvem dar acesso a ferramentas, construir memória, implementar loops de feedback e fazer o agente ser literalmente 'agêntico' — capaz de agir no mundo, não apenas responder.",
+      "importancia": "É o coração da transição de LLM passivo para sistema ativo. Agentes são o que permitem que a IA execute tarefas complexas, use ferramentas e interaja com o ambiente.",
+      "relacoes": ["Tools", "Memória", "Loop", "Estado", "Observabilidade", "Sistema Agêntico"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define o módulo mais importante da formação (Módulo 6). Deve ir no início para orientar o entendimento sobre sistemas agênticos."
+      }
+    },
+    {
+      "conceito": "Specs (Especificações)",
+      "definicao": "No Módulo 9, em vez de escrever código, o aluno aprenderá a escrever especificações que vão drivar a solução. Specs são descrições estruturadas do que o sistema deve fazer, permitindo que a IA gere a implementação a partir da especificação.",
+      "importancia": "Representa uma mudança de paradigma: de 'escrever código' para 'escrever specs que geram código'. É uma habilidade fundamental para o AI Native Engineer.",
+      "relacoes": ["AI Native Engineer", "Evals", "Agentes", "Geração de Código"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define uma habilidade central do AI Native Engineer. Deve ir no início para preparar o aluno para a mudança de paradigma."
+      }
+    },
+    {
+      "conceito": "Evals (Avaliações)",
+      "definicao": "Módulo 11 da formação. Envolve medir a qualidade da resposta, considerar guardrails, rules e validação de dado. É o que fecha a esfera e permite entregar um sistema de nível enterprise. Evals são essenciais para garantir que o sistema funciona corretamente e de forma confiável.",
+      "importancia": "Sem evals, não há como saber se o sistema está funcionando. Evals são o controle de qualidade que permite iterar e melhorar o sistema de forma sistemática.",
+      "relacoes": ["Guardrails", "Rules", "Validação de Dado", "Qualidade", "Enterprise"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define o módulo final que fecha o ciclo de aprendizado. Deve ir no início para orientar o entendimento sobre qualidade e validação."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "LLM Puro vs. Organismo Vivo: O LLM puro é como uma função estática — você tem um input e um output, mas é um processo stateless que não tem estado. Ele é cego (não tem RAG, não tem Tools), não tem memória. É como alguém que recebe e responde naquela sessão, mas se você perde a sessão, não tem mais o estado. Diferente de um organismo vivo, que é um sistema agêntico: tem LLM, memória, ferramenta, estado, loop em cima dele e observabilidade do ambiente.",
+      "conceito_explicado": "Diferença entre LLM puro (função estática, stateless) e sistema agêntico (organismo vivo, com memória, ferramentas, estado e loop)",
+      "dominio_fonte": "Biologia / Sistemas Vivos",
+      "insight_central": "A analogia revela que a diferença entre um LLM e um agente não é apenas 'ter mais features', mas sim uma mudança de natureza: de um processo passivo e sem estado para um sistema ativo, adaptativo e com continuidade. O organismo vivo 'vive' no ambiente, enquanto a função estática apenas 'executa'.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta. Ajuda a fixar o conceito de sistema agêntico."
+      }
+    },
+    {
+      "analogia": "Knowledge Cutoff como Muralha Temporal: O modelo treinado tem uma data de corte. Se o ChatGPT 5.5 foi lançado no dia 24 de abril, ele não tem conhecimento do que é novo depois disso. É uma 'muralha temporal' — o modelo está congelado em relação a eventos após essa data.",
+      "conceito_explicado": "Knowledge Cutoff — a data limite até a qual o LLM foi treinado",
+      "dominio_fonte": "Construção / Barreiras Físicas",
+      "insight_central": "A metáfora da 'muralha' transmite a ideia de que o conhecimento do modelo não é apenas desatualizado, mas sim bloqueado por uma barreira intransponível sem intervenção externa (RAG/Tools). Não é uma questão de 'esquecer', mas de nunca ter tido acesso.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia ilustrativa que ajuda a entender o conceito de cutoff. Não é essencial para a resposta, mas enriquece a explicação."
+      }
+    },
+    {
+      "analogia": "Memórias Humanas Embutidas: Nós, seres humanos, temos os quatro tipos de memória (em demanda, working, episodic, semantic) embutidos dentro de nós. A parte linda disso é que sistemas frontier como Gemini, OpenAI, Anthropic já possuem esses quatro tipos de memória. O Manus tem as quatro. O LLM puro tem zero.",
+      "conceito_explicado": "Os quatro tipos de memória em sistemas LLM (On-Demand, Working, Episodic, Semantic) e como eles se comparam à memória humana",
+      "dominio_fonte": "Neurociência / Psicologia Cognitiva",
+      "insight_central": "A analogia com a memória humana torna tangível algo abstrato: nós já experimentamos esses quatro tipos de memória, então podemos entender intuitivamente o que cada uma faz em um sistema de IA. Também revela que sistemas frontier já replicam a cognição humana nesse aspecto, enquanto LLMs puros são 'amnésicos'.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia poderosa para fixar os quatro tipos de memória. Enriquecedora, mas não essencial para a resposta direta."
+      }
+    },
+    {
+      "analogia": "Contexto é Rei (Context is King): O instrutor enfatiza que 'contexto é rei' e que para ter um rei, você precisa se cercar de várias informações. A memória é uma dessas informações essenciais.",
+      "conceito_explicado": "A importância central do contexto em sistemas LLM e como a memória alimenta um contexto inteligente",
+      "dominio_fonte": "Xadrez / Metáfora de Poder",
+      "insight_central": "A metáfora do rei transmite que o contexto não é apenas importante, mas soberano — ele governa a qualidade da resposta. E como todo rei, precisa de uma corte (memória, ferramentas, dados) para exercer seu poder. Sem a corte, o rei está nu.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase de efeito que resume um princípio, mas não é um fato acionável. Enriquece a narrativa."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Custo de idioma: Utilizar português ou inglês em um LLM pode causar um custo de 1.5x, às vezes 2x, até 3x dentro do modelo. Isso acontece porque a tokenização em português gera mais tokens que o inglês para o mesmo conteúdo semântico.",
+      "conceito_ilustrado": "Tokenização e custo computacional por idioma",
+      "contexto": "Ao construir aplicações LLM, a escolha do idioma afeta diretamente o custo de tokens e, consequentemente, o custo financeiro da operação.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado numérico verificável e acionável. Útil para decisões de custo, mas não responde à pergunta principal sobre como LLMs funcionam."
+      }
+    },
+    {
+      "exemplo": "Visualização de embeddings em espaço 3D: Os embeddings semânticos são colocados dentro de uma interface 3D tridimensional para entender peso, relação entre termos. Isso permite visualizar como 'rei' está para 'rainha' assim como 'homem' está para 'mulher'.",
+      "conceito_ilustrado": "Embedding semântico e relações vetoriais",
+      "contexto": "Aula 3 da formação, onde se explora como dados são representados em espaços vetoriais e como similaridade semântica funciona.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo que ajuda a visualizar um conceito abstrato. Enriquecedor, mas não essencial para a resposta."
+      }
+    },
+    {
+      "exemplo": "Multi-Head Attention: O instrutor menciona que existem vários 'heads' diferentes, cada um com características diferentes para poder eleger o token, saber a sequência deles, quebrar de forma correta. Cada head foca em um aspecto diferente (sintaxe, semântica, posição, etc.).",
+      "conceito_ilustrado": "Multi-Head Attention — múltiplas atenções em paralelo focadas em diferentes aspectos",
+      "contexto": "Aula 4, ao explicar o coração do Transformer e como diferentes heads trabalham em conjunto para processar a informação.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo explicativo do funcionamento interno da atenção. Enriquecedor para entender multi-head attention."
+      }
+    },
+    {
+      "exemplo": "Configuração de geração: O instrutor menciona parâmetros como temperatura, topK, topP, exportação de JSON. Explica como isso é extremamente determinístico e interessante em relação a como você 'cospe' o dado do jeito que vai.",
+      "conceito_ilustrado": "Parâmetros de geração e determinismo em LLMs",
+      "contexto": "Aula sobre geração, onde se explora como controlar a saída do modelo através de configurações.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo prático de configuração. Útil para entender aplicação, mas não é o núcleo conceitual."
+      }
+    },
+    {
+      "exemplo": "Reasoning e Chain of Thought: O instrutor fala sobre a capacidade de processar, de ter o chain of thought configurado de forma correta, como você pode entender esses processos e essas camadas e principalmente a importância do reasoning dependendo do caso de uso que você quer usar.",
+      "conceito_ilustrado": "Reasoning e Chain of Thought configurável",
+      "contexto": "Discussão sobre quando e como usar reasoning, dependendo da complexidade da tarefa.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo de aplicação de reasoning. Enriquecedor para entender o conceito na prática."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "LLM não sabe sobre eventos recentes após o treinamento (Knowledge Cutoff)",
+      "solucao_apresentada": "Resolver com Tools e RAG. O RAG dá ao LLM uma base adicional para pesquisar informações sobre coisas novas ou específicas da empresa. Tools dão acesso a internet, APIs e discos para buscar informações atualizadas.",
+      "quando_aplicar": "Quando o modelo precisa responder sobre eventos recentes, dados atualizados ou informações específicas da empresa que não estavam no treinamento.",
+      "quando_nao_aplicar": "Quando a pergunta é sobre conhecimento geral e estável que já estava no treinamento do modelo (ex: 'O que é fotossíntese?').",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando o modelo não sabe X?'. Núcleo do conhecimento acionável sobre RAG e Tools."
+      }
+    },
+    {
+      "situacao": "LLM não sabe sobre dados privados da empresa (terminologias, processos internos)",
+      "solucao_apresentada": "Resolver com RAG. O RAG permite dar ao LLM uma base adicional com informações específicas da empresa, terminologias e dados privados que ele não conhece.",
+      "quando_aplicar": "Quando você precisa que o LLM responda usando conhecimento proprietário da empresa que não está em bases públicas.",
+      "quando_nao_aplicar": "Quando a informação é pública e já estava no treinamento do modelo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como faço o modelo saber sobre minha empresa?'. Núcleo do conhecimento acionável sobre RAG para dados privados."
+      }
+    },
+    {
+      "situacao": "LLM não consegue executar ações externas (buscar na internet, chamar APIs, ler discos)",
+      "solucao_apresentada": "Dar acesso a ferramentas (Tools). Tools habilitam o LLM a ser extremamente inteligente e capaz de fazer coisas externas além do congelamento do cutoff date.",
+      "quando_aplicar": "Quando o LLM precisa interagir com sistemas externos, executar ações no mundo real ou acessar recursos que não estão em seu treinamento.",
+      "quando_nao_aplicar": "Quando a tarefa é puramente de geração de texto baseada em conhecimento interno do modelo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como faço o modelo executar ações?'. Núcleo do conhecimento acionável sobre Tools."
+      }
+    },
+    {
+      "situacao": "LLM não tem memória entre sessões (amnésia)",
+      "solucao_apresentada": "Construir um sistema com camadas de memória: Working Memory (contexto atual), Episodic Memory (histórico persistente), Semantic Memory (conhecimento estável). Isso é diferente de usar ChatGPT/Claude/Gemini que já têm memória embutida.",
+      "quando_aplicar": "Quando você está construindo uma solução enterprise do zero, onde precisa de controle sobre o que o sistema lembra e como lembra.",
+      "quando_nao_aplicar": "Quando você está usando um assistente pronto (ChatGPT, Claude) que já tem memória embutida e você não precisa de controle granular.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como faço o modelo lembrar?'. Núcleo do conhecimento acionável sobre memória em sistemas enterprise."
+      }
+    },
+    {
+      "situacao": "Construir uma solução LLM em nível enterprise vs. usar assistente pronto",
+      "solucao_apresentada": "Em enterprise, você precisa olhar para três pontos com muito carinho: Knowledge Cutoff (resolver com RAG/Tools), Cegueira (resolver com Tools), Amnésia (resolver com Memória). Diferente de usar ChatGPT que já tem tudo embutido 'por debaixo dos panos'.",
+      "quando_aplicar": "Quando você precisa de controle total sobre o sistema, dados privados, conformidade e integração com sistemas internos.",
+      "quando_nao_aplicar": "Quando você é um usuário final que só precisa de um assistente genérico para tarefas do dia a dia.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'qual a diferença entre construir e usar?'. Núcleo do conhecimento sobre arquitetura enterprise."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Usar LLM puro (função estática) vs. construir sistema agêntico (organismo vivo)",
+      "opcao_a": "LLM puro: input → output, stateless, sem memória, sem ferramentas, sem estado. Simples, mas limitado.",
+      "opcao_b": "Sistema agêntico: LLM + memória + ferramentas + estado + loop + observabilidade. Complexo, mas capaz de ações reais.",
+      "criterio_de_escolha": "Depende do caso de uso. Para tarefas simples de geração de texto, LLM puro é suficiente. Para tarefas que exigem memória, ação no mundo, ou interação com sistemas externos, sistema agêntico é necessário.",
+      "recomendacao_do_instrutor": "Para se tornar um AI Native Engineer e construir soluções enterprise, você precisa dominar o sistema agêntico. A formação vai te capacitar a entender todos os pormenores disso.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão fundamental sobre arquitetura. Sempre nas extremidades para orientar a escolha do aluno."
+      }
+    },
+    {
+      "decisao": "Usar português vs. inglês em prompts e fine-tuning",
+      "opcao_a": "Português: mais natural para usuários brasileiros, mas custo de 1.5x a 3x mais tokens que inglês.",
+      "opcao_b": "Inglês: mais eficiente em tokens, mas pode perder nuances culturais e exigir tradução.",
+      "criterio_de_escolha": "Considerar o público-alvo, o custo operacional e a qualidade da resposta. Para aplicações onde custo é crítico, inglês pode ser preferível. Para aplicações onde a experiência do usuário brasileiro é prioritária, português pode valer o custo extra.",
+      "recomendacao_do_instrutor": "O instrutor menciona o custo de 1.5x a 3x e como você faz, mas não dá uma recomendação definitiva — é um tradeoff a ser considerado caso a caso.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão com impacto direto em custo e qualidade. Posicionar no fim para reforço na tomada de decisão."
+      }
+    },
+    {
+      "decisao": "Escolher entre diferentes modelos (ecossistema, maturidade)",
+      "opcao_a": "Modelos mais maduros e caros (GPT-4, Claude 3) — maior qualidade, maior custo.",
+      "opcao_b": "Modelos mais novos e baratos (modelos open-source, versões menores) — menor custo, qualidade variável.",
+      "criterio_de_escolha": "Depende do caso de uso, orçamento e requisitos de qualidade. O instrutor menciona 'ecossistema como um todo, maturidade, os diferentes modelos e assim por diante' mas não entra em detalhes específicos nesta aula.",
+      "recomendacao_do_instrutor": "Não há recomendação específica nesta aula — o tópico é mencionado como parte do ecossistema que foi percorrido.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Tradeoff mencionado superficialmente, sem recomendação específica. Contexto enriquecedor."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Achar que LLM puro tem memória, ferramentas ou conhecimento atualizado",
+      "por_que_acontece": "Porque quando usamos ChatGPT, Claude ou Gemini, essas funcionalidades estão embutidas 'por debaixo dos panos'. O usuário não vê a complexidade da engenharia por trás. Ao construir do zero, é fácil esquecer que o LLM puro é cego, amnésico e congelado no tempo.",
+      "como_evitar": "Sempre lembrar das três limitações fundamentais: Knowledge Cutoff, Cegueira (sem Tools) e Amnésia (sem Memória). Ao construir uma solução, perguntar: 'Como vou resolver cada uma dessas três limitações?'",
+      "como_identificar": "Se você está frustrado porque o modelo 'não sabe', 'não lembra' ou 'não faz' algo que o ChatGPT faz, provavelmente você está esquecendo de implementar as camadas de RAG, Tools ou Memória.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro comum e altamente acionável. Posicionar no fim para reforço e evitar que o aluno cometa esse erro."
+      }
+    },
+    {
+      "erro": "Usar português sem considerar o custo de tokens",
+      "por_que_acontece": "Porque o desenvolvedor brasileiro naturalmente pensa e escreve em português, sem perceber que a tokenização em português é menos eficiente que em inglês.",
+      "como_evitar": "Calcular o custo de tokens para o volume esperado. Se o custo for proibitivo, considerar usar inglês para prompts internos ou fine-tuning, reservando português para a interface do usuário.",
+      "como_identificar": "Se sua fatura de API está mais alta que o esperado, verifique a proporção de tokens português vs. inglês. Se estiver usando muito português, o custo pode ser 1.5x a 3x maior.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro com impacto financeiro direto. Altamente acionável. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Não configurar corretamente o Chain of Thought para o caso de uso",
+      "por_que_acontece": "Porque muitos desenvolvedores tratam todos os casos de uso da mesma forma, sem considerar que a importância do reasoning varia dependendo da tarefa.",
+      "como_evitar": "Entender a complexidade da tarefa e configurar o Chain of Thought de forma adequada. Para tarefas simples, reasoning pode ser desnecessário. Para tarefas complexas (matemática, lógica, planejamento), reasoning é essencial.",
+      "como_identificar": "Se o modelo está dando respostas erradas em tarefas que exigem lógica ou múltiplos passos, provavelmente o Chain of Thought não está configurado corretamente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro que afeta diretamente a qualidade da resposta. Acionável. Posicionar no fim para reforço."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Contexto é Rei (Context is King)",
+      "justificativa": "O contexto é o fator mais importante para a qualidade da resposta de um LLM. Para ter um 'rei' forte, você precisa se cercar de várias informações: memória, ferramentas, dados, grounding. Sem contexto rico e bem gerenciado, o LLM não consegue entregar respostas magníficas.",
+      "exemplos_de_aplicacao": [
+        "Ao construir um sistema RAG, garantir que o contexto recuperado seja relevante e preciso",
+        "Implementar os quatro tipos de memória para enriquecer o contexto disponível",
+        "Usar Tools para trazer informações externas para o contexto"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio fundamental que orienta toda a arquitetura de sistemas LLM. Deve ir no início para orientar a resposta."
+      }
+    },
+    {
+      "principio": "É obrigatório falar em voz alta sobre o que você aprendeu",
+      "justificativa": "60-70% do processo de ser um AI Native Engineer é escutar, entender problemas, falar sobre isso e explicar sobre isso. Independentemente de você gostar ou não, você precisa desenvolver a capacidade de transmutar o que entendeu para o que consegue explicar.",
+      "exemplos_de_aplicacao": [
+        "Gravar em voz alta explicando o pipeline completo (texto → token → embedding → atenção → geração)",
+        "Explicar para uma pessoa real o que você aprendeu",
+        "Explicar para alguém próximo a você"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra de aprendizado acionável e obrigatória. Deve ir no início para orientar o comportamento do aluno."
+      }
+    },
+    {
+      "principio": "Digerir passo a passo, não pular etapas",
+      "justificativa": "O conteúdo é denso e complexo. Se você começou agora e está lidando com tudo isso, fica calmo, digere cada pedacinho, volta nas aulas, assiste, prompta, faz perguntas, entende os termos. É uma informação que vai te trazer ao ponto de top tier software engineer, mas você precisa digerir passo a passo.",
+      "exemplos_de_aplicacao": [
+        "Rever aulas anteriores antes de avançar",
+        "Praticar com prompts para fixar conceitos",
+        "Fazer perguntas para LLMs para esclarecer dúvidas",
+        "Entender os termos antes de seguir em frente"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio de aprendizado que orienta como o aluno deve estudar. Deve ir no início."
+      }
+    },
+    {
+      "principio": "LLM puro é stateless, cego e amnésico — você precisa resolver isso em enterprise",
+      "justificativa": "Quando você constrói uma solução enterprise, você precisa olhar para três pontos com muito carinho: Knowledge Cutoff, Cegueira (sem Tools) e Amnésia (sem Memória). Diferente de usar ChatGPT/Claude/Gemini que já têm tudo embutido, você precisa implementar essas camadas do zero.",
+      "exemplos_de_aplicacao": [
+        "Implementar RAG para resolver Knowledge Cutoff e dados privados",
+        "Implementar Tools para resolver a cegueira do modelo",
+        "Implementar os quatro tipos de memória para resolver a amnésia"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio arquitetural fundamental para sistemas enterprise. Deve ir no início para orientar decisões de arquitetura."
+      }
+    },
+    {
+      "principio": "Os quatro tipos de memória são essenciais para um contexto inteligente e adaptativo",
+      "justificativa": "Contexto é algo que o instrutor gosta de falar bastante. Memória é algo que ele gosta de falar bastante. Porque esses caras são que vão fazer com que o seu contexto seja inteligente o bastante e adaptativo, para que você possa ter respostas magníficas.",
+      "exemplos_de_aplicacao": [
+        "On-Demand Memory: implementar RAG para buscar informações externas",
+        "Working Memory: gerenciar o contexto da sessão atual",
+        "Episodic Memory: construir histórico persistente e escopo de usuário",
+        "Semantic Memory: manter Knowledge Graph e conhecimento estável de longo prazo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio central sobre memória. Deve ir no início para fundamentar toda a arquitetura de memória."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Context is king. Contexto é rei.",
+      "contexto": "O instrutor está resumindo os fundamentos, enfatizando que o contexto é o fator mais importante para respostas de qualidade.",
+      "insight": "A frase resume de forma memorável o princípio central de todo o módulo: sem contexto rico e bem gerenciado, o LLM não entrega seu potencial máximo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta, mas ajuda a fixar o princípio."
+      }
+    },
+    {
+      "frase": "Se você passou por tudo isso, você entendeu, você parou, pesquisou, fez de fato o processo de entender cada pedacinho, digerir cada pedacinho, falar em voz alta, praticar, perguntar para LLM, praticar com isso, você não é mais o mesmo absolutamente no final desse módulo, já mudou.",
+      "contexto": "O instrutor está encorajando o aluno a refletir sobre o progresso e a mudança de mentalidade que ocorreu ao longo do módulo.",
+      "insight": "A frase captura a transformação do aluno: de um 'curioso' para alguém que entende profundamente como LLMs funcionam. É um marco de mudança de identidade.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação motivacional. Enriquece o contexto, mas não é essencial para a resposta técnica."
+      }
+    },
+    {
+      "frase": "Contexto é algo que eu gosto de falar bastante. Memória é algo que eu gosto de falar bastante. Porque esses caras são que vão fazer com que o seu contexto seja inteligente o bastante e adaptativo, para que você possa ter respostas magníficas.",
+      "contexto": "O instrutor explicando por que memória e contexto são os temas mais importantes da formação.",
+      "insight": "A frase revela a paixão do instrutor pelo tema e a centralidade de contexto e memória em todo o aprendizado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação pessoal do instrutor. Enriquecedora, mas não essencial para a resposta técnica."
+      }
+    },
+    {
+      "frase": "A parte linda disso é que nós, seres humanos, temos as quatro embutidas dentro de nós.",
+      "contexto": "O instrutor está explicando os quatro tipos de memória em sistemas LLM e faz a analogia com a memória humana.",
+      "insight": "A frase conecta a tecnologia à experiência humana, tornando o conceito abstrato mais tangível e memorável.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça a analogia com memória humana. Enriquecedora, mas não essencial."
+      }
+    },
+    {
+      "frase": "Você vai rir, eu garanto, porque você passou pela parte mais complexa dos fundamentos.",
+      "contexto": "O instrutor está falando sobre o Módulo 4 (RAG), dizendo que agora que o aluno entende os fundamentos, o resto será mais fácil.",
+      "insight": "A frase transmite confiança de que a base sólida torna o aprendizado avançado mais fácil e prazeroso.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação motivacional. Enriquece o contexto, mas não é essencial para a resposta técnica."
+      }
+    },
+    {
+      "frase": "É obrigatório que você entenda isso, tá? Pra que no próximo a gente possa entender com o texto, entregar o melhor de tudo, em como a gente faz com que a gente, o processo, seja extremamente inteligente.",
+      "contexto": "O instrutor está enfatizando a obrigatoriedade do exercício de explicar o pipeline completo em voz alta.",
+      "insight": "A frase reforça que a prática de explicar é obrigatória e fundamental para o aprendizado, não opcional.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça uma regra, mas não é o fato em si. Enriquecedora."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Explique o pipeline completo: do que é um texto, do que é um token, do que é um embedding, do que é um algoritmo de atenção e do que é de geração.",
+      "resposta": "O pipeline completo de um LLM é: 1) Texto: A entrada do usuário em linguagem natural. 2) Token: O texto é quebrado em pedaços (tokens) que podem ser palavras, partes de palavras ou caracteres. Cada token é convertido em um ID numérico. 3) Embedding: Cada token é convertido em um vetor denso (embedding) que captura seu significado semântico em um espaço multidimensional. 4) Algoritmo de Atenção: O Transformer usa mecanismos de atenção (Key-Value, Multi-Head) para ponderar a importância de cada token em relação aos outros, capturando dependências contextuais. 5) Geração: O modelo produz o output token a token, controlado por parâmetros como temperatura, top-K, top-P, e pode ser configurado para exportar JSON. O pipeline completo é: Texto → Token → Embedding → Atenção → Geração. Este pipeline está no coração de todos os LLMs modernos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta são o formato ideal para RAG. Match direto com queries sobre o pipeline de LLM."
+      }
+    },
+    {
+      "pergunta": "Quais são as três limitações fundamentais de um LLM puro?",
+      "resposta": "As três limitações são: 1) Knowledge Cutoff: O modelo foi treinado até uma data específica e não sabe nada após isso. Resolvido com RAG e Tools. 2) Cegueira: O modelo não tem acesso a internet, APIs, discos ou recursos externos. Resolvido com Tools. 3) Amnésia: O modelo não tem memória persistente entre sessões. É stateless. Resolvido com camadas de memória (Working, Episodic, Semantic).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta direta sobre as limitações de LLM. Ideal para RAG."
+      }
+    },
+    {
+      "pergunta": "Quais são os quatro tipos de memória em sistemas LLM?",
+      "resposta": "Os quatro tipos são: 1) Memória em Demanda (On-Demand): memória externa, busca requisições externas. RAG é um exemplo. 2) Working Memory: o contexto atual, In-Context Learning, o turno que está acontecendo. 3) Episodic Memory: memória persistente do agente, histórico, interações passadas, escopo de usuário. 4) Semantic Memory: conhecimento estável, Knowledge Graph, Long Term. Nós, humanos, temos as quatro embutidas. Sistemas frontier como Gemini, OpenAI, Anthropic também têm. O LLM puro tem zero.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta direta sobre os quatro tipos de memória. Ideal para RAG."
+      }
+    },
+    {
+      "pergunta": "Qual a diferença entre LLM puro e sistema agêntico?",
+      "resposta": "LLM puro é uma função estática: input → output, stateless, sem memória, sem ferramentas, sem estado, cego, amnésico. Sistema agêntico é um organismo vivo: tem LLM + memória + ferramentas + estado + loop + observabilidade do ambiente. Diferente de usar ChatGPT/Claude/Gemini que já têm tudo embutido, quando você constrói uma solução enterprise, precisa implementar essas camadas do zero.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta fundamental sobre arquitetura de sistemas. Ideal para RAG."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Paper 'Attention is All You Need'",
+      "como_se_relaciona": "É o paper que introduziu a arquitetura Transformer, que é a base de todos os LLMs modernos. O instrutor menciona como 'o paper que mudou tudo'.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa fundamental para entender a origem da arquitetura. Útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "ChatGPT 5.5",
+      "como_se_relaciona": "Usado como exemplo de modelo com data de lançamento (24 de abril) para explicar o conceito de Knowledge Cutoff. O modelo não sabe o que aconteceu depois dessa data.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Exemplo específico para ilustrar Knowledge Cutoff. Útil como dado de suporte."
+      }
+    },
+    {
+      "referencia": "Gemini, OpenAI, Anthropic, Manus",
+      "como_se_relaciona": "Mencionados como sistemas frontier que já possuem os quatro tipos de memória embutidos. O Manus tem as quatro. O LLM puro tem zero.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referências a ferramentas e sistemas existentes. Útil para contextualizar, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Vector DB",
+      "como_se_relaciona": "Mencionado como parte do Módulo 4 (RAG), onde será explicado como funciona a recuperação de informação, chunking, embedding e armazenamento em banco de dados vetorial.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência a tecnologia que será aprofundada em módulo futuro. Útil para preparação."
+      }
+    },
+    {
+      "referencia": "Knowledge Graph",
+      "como_se_relaciona": "Mencionado como parte da Semantic Memory (memória semântica), que contém conhecimento estável e de longo prazo.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência a tecnologia de representação de conhecimento. Útil para expansão."
+      }
+    },
+    {
+      "referencia": "Chain of Thought",
+      "como_se_relaciona": "Mencionado como parte do Reasoning, a capacidade de processar informações em etapas e configurar o chain of thought de forma correta.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Técnica importante para reasoning. Útil para expansão, mas não é o núcleo da resposta."
+      }
+    },
+    {
+      "referencia": "Top-K, Top-P, Temperatura",
+      "como_se_relaciona": "Parâmetros de configuração de geração mencionados para controlar determinismo e criatividade do modelo.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Parâmetros práticos importantes. Úteis como dado de suporte para configuração."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Pipeline Completo de LLM: De Texto a Geração",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Texto de entrada é recebido pelo sistema",
+          "resultado_esperado": "Texto bruto em linguagem natural pronto para processamento"
+        },
+        {
+          "ordem": 2,
+          "acao": "Tokenização: o texto é quebrado em tokens (palavras, partes de palavras, caracteres)",
+          "resultado_esperado": "Sequência de tokens que representam o texto original"
+        },
+        {
+          "ordem": 3,
+          "acao": "Conversão de tokens em IDs numéricos",
+          "resultado_esperado": "Sequência de números inteiros que o modelo pode processar"
+        },
+        {
+          "ordem": 4,
+          "acao": "Embedding: cada token é convertido em um vetor denso que captura significado semântico",
+          "resultado_esperado": "Representação vetorial em espaço multidimensional"
+        },
+        {
+          "ordem": 5,
+          "acao": "Algoritmo de Atenção: o Transformer usa Key-Value pairs e Multi-Head Attention para ponderar a importância de cada token em relação aos outros",
+          "resultado_esperado": "Representação contextualizada de cada token, capturando dependências de longo alcance"
+        },
+        {
+          "ordem": 6,
+          "acao": "Geração: o modelo produz o output token a token, controlado por parâmetros (temperatura, top-K, top-P, JSON mode)",
+          "resultado_esperado": "Resposta final em texto, formatada conforme configuração"
+        }
+      ],
+      "observacoes": "Este pipeline é a base de todos os LLMs modernos. Entender cada etapa é fundamental para se tornar um AI Native Engineer. O instrutor enfatiza que este é o 'coração' do funcionamento de LLMs.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo completo e acionável que responde diretamente 'como funciona um LLM?'. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Resolução das Três Limitações de LLM Puro",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Identificar Knowledge Cutoff: o modelo não sabe sobre eventos após a data de treinamento",
+          "resultado_esperado": "Consciência da limitação temporal do modelo"
+        },
+        {
+          "ordem": 2,
+          "acao": "Implementar RAG: dar ao LLM uma base adicional para pesquisar informações novas ou específicas da empresa",
+          "resultado_esperado": "Modelo capaz de responder sobre eventos recentes e dados privados"
+        },
+        {
+          "ordem": 3,
+          "acao": "Identificar Cegueira: o modelo não tem acesso a internet, APIs, discos",
+          "resultado_esperado": "Consciência da limitação de acesso externo"
+        },
+        {
+          "ordem": 4,
+          "acao": "Implementar Tools: dar acesso a ferramentas externas (internet, APIs, discos)",
+          "resultado_esperado": "Modelo capaz de executar ações externas e buscar informações atualizadas"
+        },
+        {
+          "ordem": 5,
+          "acao": "Identificar Amnésia: o modelo não tem memória entre sessões",
+          "resultado_esperado": "Consciência da limitação de estado"
+        },
+        {
+          "ordem": 6,
+          "acao": "Implementar os quatro tipos de memória: On-Demand (RAG), Working (contexto), Episodic (histórico), Semantic (Knowledge Graph)",
+          "resultado_esperado": "Sistema com memória persistente, capaz de relembrar e fazer correlações"
+        }
+      ],
+      "observacoes": "Este fluxo é essencial para construir soluções enterprise. Diferente de usar ChatGPT/Claude/Gemini que já têm tudo embutido, você precisa implementar cada camada do zero.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável para resolver as três limitações fundamentais. Núcleo do conhecimento enterprise."
+      }
+    },
+    {
+      "nome_do_processo": "Estrada de Aprendizado: Do Módulo 1 ao Módulo 11",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Módulo 1: Fundamentos (contexto, Transformer, token, embedding, atenção, geração, reasoning, ecossistema)",
+          "resultado_esperado": "Entendimento sólido dos fundamentos de LLMs"
+        },
+        {
+          "ordem": 2,
+          "acao": "Módulo 2: Context Engineering",
+          "resultado_esperado": "Capacidade de gerenciar contexto de forma inteligente e adaptativa"
+        },
+        {
+          "ordem": 3,
+          "acao": "Módulo 4: RAG (Retrieval Augmented Generation)",
+          "resultado_esperado": "Domínio de Vector DB, recuperação, chunking, embedding"
+        },
+        {
+          "ordem": 4,
+          "acao": "Módulo 6: Agentes",
+          "resultado_esperado": "Capacidade de construir agentes com Tools, memória, loop, estado"
+        },
+        {
+          "ordem": 5,
+          "acao": "Módulo 9: Specs",
+          "resultado_esperado": "Capacidade de escrever especificações que drivam a solução"
+        },
+        {
+          "ordem": 6,
+          "acao": "Módulo 11: Evals",
+          "resultado_esperado": "Capacidade de medir qualidade, implementar guardrails, rules e validação"
+        }
+      ],
+      "observacoes": "Este é o roadmap da formação. O instrutor enfatiza que é uma estrada longa, mas que cada passo é fundamental. A base sólida do Módulo 1 torna os módulos seguintes muito mais fáceis.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo de aprendizado que orienta o aluno sobre o que vem a seguir. Deve ir no início para planejamento."
+      }
+    },
+    {
+      "nome_do_processo": "Exercício Obrigatório: Explicar o Pipeline em Voz Alta",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Escolher uma das três formas: gravar em voz alta, usar uma pessoa real, ou explicar para alguém próximo",
+          "resultado_esperado": "Compromisso com a prática de explicar"
+        },
+        {
+          "ordem": 2,
+          "acao": "Explicar a transmutação completa: texto → token → embedding → atenção → geração",
+          "resultado_esperado": "Verbalização do entendimento, identificação de lacunas"
+        },
+        {
+          "ordem": 3,
+          "acao": "Repetir até conseguir explicar sem consultar material",
+          "resultado_esperado": "Domínio completo do pipeline, pronto para avançar"
+        }
+      ],
+      "observacoes": "O instrutor enfatiza que este exercício é OBRIGATÓRIO. 60-70% do trabalho de um AI Native Engineer é escutar, entender problemas, falar sobre isso e explicar sobre isso.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Processo obrigatório e acionável. Deve ser recuperado e posicionado no início para garantir que o aluno execute."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como exatamente o Manus implementa os quatro tipos de memória? (mencionado superficialmente)",
+    "Quais são os detalhes específicos de cada tipo de memória e como construí-los? (será aprofundado em módulos futuros)",
+    "Como funciona o processo de pre-training em detalhes? (mencionado que foi visto nas aulas 2 ou 3, mas não aprofundado nesta aula)",
+    "Quais são os diferentes modelos e como avaliar maturidade do ecossistema? (mencionado superficialmente)",
+    "Como implementar guardrails, rules e validação de dados em evals? (será aprofundado no Módulo 11)",
+    "Como escrever specs que drivam a solução? (será aprofundado no Módulo 9)",
+    "Como fazer chunking e embedding na prática para RAG? (será aprofundado no Módulo 4)",
+    "Quais são os detalhes técnicos de Multi-Head Attention e como cada head contribui? (mencionado, mas não aprofundado)",
+    "Como exatamente funciona o processo de pre-training e quais são os steps? (mencionado, mas não detalhado)",
+    "Quais são as melhores práticas para Context Engineering? (será aprofundado no Módulo 2)"
+  ],
+  "resumo_denso": "Esta aula final do Módulo 1 consolida todos os fundamentos da cadeia de processamento de LLMs, desde a entrada de texto até a geração de resposta. O pipeline completo é: Texto → Token → Embedding → Atenção (Key-Value, Multi-Head) → Geração. O instrutor enfatiza que o contexto é rei e que os quatro tipos de memória (On-Demand/RAG, Working, Episodic, Semantic) são essenciais para um contexto inteligente e adaptativo. São apresentadas as três limitações fundamentais de LLMs puros: Knowledge Cutoff (resolvido com RAG/Tools), Cegueira (resolvido com Tools) e Amnésia (resolvido com Memória). O instrutor diferencia LLM puro (função estática, stateless) de sistema agêntico (organismo vivo com memória, ferramentas, estado, loop e observabilidade). A estrada de aprendizado futura é mapeada: Módulo 2 (Context Engineering), Módulo 4 (RAG), Módulo 6 (Agentes), Módulo 9 (Specs), Módulo 11 (Evals). O exercício obrigatório é explicar o pipeline completo em voz alta, pois 60-70% do trabalho de um AI Native Engineer é escutar, entender e explicar. A aula termina com encorajamento para digerir cada pedacinho e se preparar para o próximo módulo.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG para orientar o modelo."
+  }
+}

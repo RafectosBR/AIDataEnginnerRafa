@@ -3,8 +3,8 @@
 # Project: ShopAgent (Semana AI Data Engineer)
 
 version: "2.0"
-last_updated: "2026-09-11"
-last_domain_added: celonis
+last_updated: "2026-11-09"
+last_domain_added: context-engineering
 
 # File Size Limits (SINGLE SOURCE OF TRUTH)
 limits:
@@ -817,10 +817,692 @@ domains:
         original_file: "C:\\Users\\rafae\\Downloads\\PROJETO_COCKPIT_RPA.json"
     related_skill: ../skills/celonis-ocpm-rpa/SKILL.md  # relativo a .claude/kb/ (mesma base de `sources`)
 
+  # =========================================================================
+  # NEW DOMAIN — Added 2026-09-12 from Layer 1 (Fundamentos de GenAI / GNI Fundamentals)
+  # =========================================================================
+
+  llm-internals:
+    name: LLM Internals
+    description: "Mecânica interna de um LLM -- pipeline de 8 estágios (Engrenagem Invisível) do texto humano a agentes autônomos: tokenização, embeddings, atenção, context window, geração, produtização. Módulo GNI Fundamentals, Layer 1. Distinto de genai/ (padrões de arquitetura de aplicação) e prompt-engineering/ (técnicas de prompt) -- este é o 'o que acontece por dentro'. Conteúdo portátil, não amarrado ao ShopAgent."
+    path: llm-internals/
+    scope: portable
+    mcp_validated: null  # N/A -- conteúdo do curso (mental model sobre arquitetura de LLM já publicada), sem documentação externa validada nesta passada. Mesmo critério do domínio mindset.
+    status: in_progress  # A0 e A2-A11 processados -- módulo GNI Fundamentals encerrado pela própria A11 ("O Mapa Completo"). L2-L9 resolvidos por completo; L1 e L10 resolvidos parcialmente (menção ao paper fundador + definição conceitual de sistema agêntico); mecânica de ambos fica para módulos futuros do curso fora do Layer 1
+    agents:
+      - llm-specialist
+      - ai-prompt-specialist
+      - genai-architect
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+      quick_reference_parametros: quick-reference-parametros.md  # split em 2026-10-09 -- domínio cresceu demais (7 aulas) para 1 arquivo só
+    concepts:
+      - name: engrenagem-invisivel-8-estagios
+        path: concepts/engrenagem-invisivel-8-estagios.md
+        confidence: 0.85  # aula A0 nomeia os 8 estágios; detalhe técnico de cada um vem em L1-L10
+      - name: tokenizacao-e-economia-de-tokens
+        path: concepts/tokenizacao-e-economia-de-tokens.md
+        confidence: 0.95  # A0 (fato/recomendação) + A2 (algoritmo BPE, matemática de custo) + A3 (formatos densos, evolução de tokenizers) combinadas
+      - name: janela-de-contexto-e-rag-tokens
+        path: concepts/janela-de-contexto-e-rag-tokens.md
+        confidence: 0.85  # aula A2 -- context window, context rotten, long dock, custo de RAG por etapa; retrieval/temperatura fino fica para L7-L8
+      - name: embeddings-fundamentos
+        path: concepts/embeddings-fundamentos.md
+        confidence: 0.90  # A4 (o que é embedding, hash vs embedding, aritmética vetorial, vetor posicional, evolução histórica) + A5 (confirmação empírica via visualização)
+      - name: embeddings-similaridade-e-rag
+        path: concepts/embeddings-similaridade-e-rag.md
+        confidence: 0.90  # aula A4 -- RAG vs Context Stuffing, fluxo via cosseno, trade-off de dimensionalidade
+      - name: self-attention-e-multi-head
+        path: concepts/self-attention-e-multi-head.md
+        confidence: 0.90  # aula A6 -- self-attention, Query/Key/Value, multi-head attention, paralelismo; detalhe matemático completo fora de escopo (o próprio instrutor simplifica)
+      - name: nao-determinismo-e-amostragem
+        path: concepts/nao-determinismo-e-amostragem.md
+        confidence: 0.90  # aula A7 -- os 3 fatores de não-determinismo, temperatura, Top-K/Top-P, "determinismo é aspiração"
+      - name: reasoning-models-e-chain-of-thought
+        path: concepts/reasoning-models-e-chain-of-thought.md
+        confidence: 0.90  # aula A9 -- Reasoning Models, Chain of Thought embedado, Extended Thinking, trade-off latência vs. qualidade
+      - name: alucinacao-grounding-e-faithfulness
+        path: concepts/alucinacao-grounding-e-faithfulness.md
+        confidence: 0.90  # A9 (preditor de token/cauda, grounding vs faithfulness) + A10 (arquitetura multi-store Ledger/Grafos/Vector DB); implementação de guardrails/evals/rules fica para aulas futuras
+      - name: prompt-adversarial-e-ranking-de-modelos
+        path: concepts/prompt-adversarial-e-ranking-de-modelos.md
+        confidence: 0.90  # aula A10 -- forçar alucinação via premissa falsa, ranking de robustez por geração de modelo; resolve o gap aberto desde a A0
+      - name: limitacoes-fundamentais-e-memoria
+        path: concepts/limitacoes-fundamentais-e-memoria.md
+        confidence: 0.90  # aula A11 -- as 3 limitações (Knowledge Cutoff/Cegueira/Amnésia), os 4 tipos de memória, LLM puro vs sistema agêntico; mecânica de Tools/loop de agente fica para módulo futuro do curso
+    patterns:
+      - name: estrutura-modulo-gni-fundamentals
+        path: patterns/estrutura-modulo-gni-fundamentals.md
+      - name: tokenomics-calculo-de-custo
+        path: patterns/tokenomics-calculo-de-custo.md
+      - name: debug-embeddings-tensorflow-projector
+        path: patterns/debug-embeddings-tensorflow-projector.md
+      - name: gestao-de-contexto-5-regras
+        path: patterns/gestao-de-contexto-5-regras.md
+      - name: parametros-de-geracao-cheat-sheet
+        path: patterns/parametros-de-geracao-cheat-sheet.md
+      - name: maturidade-de-projetos-llm
+        path: patterns/maturidade-de-projetos-llm.md
+    sources:
+      - learning_record: ../../learning/l1-engrenagem-invisivel/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A0  A Engrenagem Invisível.json"
+      - learning_record: ../../learning/l1-moeda-secreta-tokens/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A2  A Moeda Secreta dos LLMs Tokens.json"
+      - learning_record: ../../learning/l1-quanto-custa-seu-texto/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A3  Quanto Custa o Seu Texto.json"
+      - learning_record: ../../learning/l1-universo-invisivel-embeddings/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A4  O Universo Invisível Embeddings.json"
+      - learning_record: ../../learning/l1-visualizacao-embeddings-projector/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A5  Navegando a Mente do Modelo em 3D.json"
+        nota: "Aula A5. O arquivo havia sido recebido inicialmente sob o nome incorreto 'A6  O Coração do Transformer Atenção e Memória.json' -- corrigido pelo usuário em 2026-10-07 para o nome real do arquivo-fonte. Ver changelog."
+      - learning_record: ../../learning/l1-coracao-transformer-atencao/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A6  O Coração do Transformer Atenção e Memória.json"
+      - learning_record: ../../learning/l1-painel-de-controle-geracao/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A7  O Painel de Controle Dominando a Geração.json"
+        nota: "Primeiro JSON de aula com o campo classificacao_rag (criticidade, tipo, posicao_recomendada, peso_reranking) em cada bloco -- ajuste do usuário no prompt 'Estruturador de Transcrições' pensando em uso futuro de RAG sobre os próprios transcripts. Metadados não usados na extração de KB desta sessão (são para o pipeline de RAG do usuário, não para classificação de domínio aqui)."
+      - learning_record: ../../learning/l1-caos-vs-ordem-cheat-sheet/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A8  Caos vs Ordem Sua Cheat Sheet de Parâmetros.json"
+        nota: "Aula prática (demo no console do GROK) que complementa a A7. ATENÇÃO: dá valores de temperatura/Top-P DIFERENTES dos da A7 para os mesmos casos de uso -- as duas versões estão registradas lado a lado em patterns/parametros-de-geracao-cheat-sheet.md, sem escolher uma como verdade."
+      - learning_record: ../../learning/l1-mapa-dos-llms-reasoning/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A9  Pensam, Erram e Competem O Mapa dos LLMs.json"
+        nota: "Resolve o item L9 do roteiro PARCIALMENTE -- 'forçar/ranquear alucinação deliberadamente' é explicitamente adiado pelo próprio instrutor para a aula seguinte (perguntas_que_ficam_abertas do JSON-fonte). Resolvido pela A10 a seguir."
+      - learning_record: ../../learning/l1-quebrando-llm-alucinacao-ranking/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A10  Quebrando o LLM Alucinação e Seu Ranking.json"
+        nota: "É a aula que a A9 havia adiado. Fecha o item L9 do roteiro por completo. Ressalva: o exemplo específico de 'alucinação de futebol' citado na A0 não foi retomado literalmente -- a A10 demonstra com banco de dados (Postgres/Mongo) e métricas financeiras (Snowflake), não futebol."
+      - learning_record: ../../learning/l1-mapa-completo-texto-a-agentes/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\Fundamentos de GenAI\\A11  O Mapa Completo De Texto a Agentes.json"
+        nota: "Aula de ENCERRAMENTO do módulo GNI Fundamentals (consolida o pipeline já coberto; sem conteúdo técnico novo ali). Conteúdo novo: 3 limitações fundamentais, 4 tipos de memória, LLM puro vs sistema agêntico (resolve L10 parcialmente), e o roteiro de módulos futuros do curso (Context Engineering M2, RAG M4, Agentes M6, Specs M9, Evals M11) -- provavelmente domínios de KB próprios quando processados, não extensões deste domínio."
+
+  # =========================================================================
+  # NEW DOMAIN — Added 2026-10-20 from Layer 1 (Módulo "De Prompt Engineering a Context Engineering")
+  # =========================================================================
+
+  context-engineering:
+    name: Context Engineering
+    description: "A disciplina que sucede Prompt Engineering -- os 5 componentes vitais (instruções, retrieval, memória, ferramentas, schema de saída) que formam o 'bubble wrap' em volta de um LLM cru, os fenômenos de degradação (Context Rot) que a engenharia de contexto precisa mitigar, os anti-patterns de instrução (XML canônico, all caps, CoT em reasoning models, output forçado) que a A1 resolveu e a A2 demonstrou no playground (Effort, Thinking, A/B 328 -> ~101 tokens), e a metáfora LLM-como-OS + 6 blocos + Progressive Disclosure + arquitetura híbrida run/RAG da A3, e o padrão Agents.md (fonte única de contexto entre ferramentas agênticas) da A4, com camadas por escopo da A5. Módulo 'De Prompt Engineering a Context Engineering', Layer 1 (Módulo 2 do curso, pós-GNI Fundamentals). Confirma a previsão feita em mindset/concepts/context-engineering.md. Conteúdo portátil, não amarrado ao ShopAgent."
+    path: context-engineering/
+    scope: portable
+    mcp_validated: null  # N/A -- conteúdo do curso (mental model sobre arquitetura de LLM já publicada), sem documentação externa validada nesta passada. Mesmo critério dos domínios mindset e llm-internals.
+    status: in_progress  # aulas A0-A5 processadas (A2 depois da A3, fora de ordem); LLMS OS e Progressive Disclosure resolvidos na A3; Agents.md e padronizações resolvidos na A4; compressão de turno, telemetria (como), prompt injection e padronizações ainda faltam
+    agents:
+      - genai-architect
+      - ai-prompt-specialist
+      - llm-specialist
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: ilusao-da-instrucao-perfeita
+        path: concepts/ilusao-da-instrucao-perfeita.md
+        confidence: 0.90  # aula A0 -- por que Prompt Engineering virou skill (2026), não profissão (2023)
+      - name: cinco-componentes-da-engenharia-de-contexto
+        path: concepts/cinco-componentes-da-engenharia-de-contexto.md
+        confidence: 0.90  # aula A0 -- o framework de 5 componentes (instruções/retrieval/memória/ferramentas/schema); cada componente aprofundado em aulas futuras
+      - name: context-rot
+        path: concepts/context-rot.md
+        confidence: 0.90  # aula A0 -- degradação por stuffing (~39%), distinta de Lost in the Middle (já em llm-internals); aula A1 adicionou a regra de decisão de tamanho de contexto (needle in a haystack)
+      - name: estrutura-xml-e-anti-patterns-de-instrucao
+        path: concepts/estrutura-xml-e-anti-patterns-de-instrucao.md
+        confidence: 0.90  # aula A1 -- 3 tags canônicas (contexto/instrucao/output) + anti-patterns (all caps, CoT em reasoning models). Resolve o gap "estruturas e tags" deixado pela A0
+      - name: output-forcado-como-contrato
+        path: concepts/output-forcado-como-contrato.md
+        confidence: 0.90  # aula A1 -- "force JSON, não peça JSON"; schema como contrato obrigatório em pipelines encadeados/subagentes
+      - name: llm-como-sistema-operacional
+        path: concepts/llm-como-sistema-operacional.md
+        confidence: 0.90  # aula A3 -- LLM=CPU, context window=RAM, dados=disco, tools/MCP=IO, outbound=rede; resolve gap "LLMS OS"
+      - name: progressive-disclosure-de-contexto
+        path: concepts/progressive-disclosure-de-contexto.md
+        confidence: 0.90  # aula A3 -- "traga só o necessário no momento necessário"; resolve gap da mecânica deixado por A0/A1
+      - name: run-vs-rag-arquitetura-hibrida
+        path: concepts/run-vs-rag-arquitetura-hibrida.md
+        confidence: 0.90  # aula A3 -- RAM vs disco, triângulo de decisão, arquitetura híbrida, gravar != armazenar != recuperar
+      - name: playground-e-controles-de-raciocinio
+        path: concepts/playground-e-controles-de-raciocinio.md
+        confidence: 0.85  # aula A2 -- modelo, max tokens, Thinking (Budget/Adaptive), Effort High > Max (~10-15%, estimativa sem fonte), System vs User, Thinking como log, meta prompting
+      - name: agents-md-fonte-unica-de-contexto
+        path: concepts/agents-md-fonte-unica-de-contexto.md
+        confidence: 0.85  # aula A4 -- fragmentação, padrão Linux Foundation, fonte única, symlink/sync/@import; números de adoção e suporte por ferramenta são retrato da data da aula. A5 estendeu: camadas por escopo (ferramenta/pessoal/time/universal), ordem contexto fixo -> Progressive Disclosure, Cursor Directory
+    patterns:
+      - name: anatomia-agents-md
+        path: patterns/anatomia-agents-md.md  # aula A4 -- 5 blocos, 100-200 linhas, lint/format fora, sub-agente mantenedor; auditoria do .claude/CLAUDE.md deste repo
+      - name: extracao-estruturada-com-teste-ab
+        path: patterns/extracao-estruturada-com-teste-ab.md  # aula A2 -- template contexto/instrução/output + regra null + protocolo A/B
+      - name: seis-blocos-de-context-engineering
+        path: patterns/seis-blocos-de-context-engineering.md  # aula A3 -- input/estruturação/compressão/sequenciamento/ferramentas/memória
+      - name: estrutura-modulo-prompt-a-context
+        path: patterns/estrutura-modulo-prompt-a-context.md
+    sources:
+      - learning_record: ../../learning/l1-ilusao-da-instrucao-perfeita/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A0  A Ilusão da Instrução Perfeita.json"
+      - learning_record: ../../learning/l1-o-que-sobrou-do-prompt/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A1  O Que Sobrou do Prompt Estrutura e Tags.json"
+      - learning_record: ../../learning/l1-playground-instrucao-estruturada/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A2  O Playground da Instrução Estruturada.json"
+      - learning_record: ../../learning/l1-metafora-llm-como-os/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A3  A Metáfora Definitiva O LLM como OS.json"
+      - learning_record: ../../learning/l1-agents-md-fim-do-caos/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A4  AGENTS.md e o Fim do Caos.json"
+      - learning_record: ../../learning/l1-hackeando-cerebro-do-agente/
+        original_file: "D:\\Formacao AI DataEnginner\\LAYER 1 FOUNDATIONS\\De Prompt Enginnering a Context Enginnering\\A5  Hackeando o Cérebro do Agente.json"
+    related_kb: ../../mindset/concepts/context-engineering.md  # introdução do conceito no manifesto (Layer 0), que previu este domínio
+    related_skill: ../skills/agents-md-audit/SKILL.md  # relativo a .claude/kb/ -- extraída de patterns/anatomia-agents-md.md (A4+A5); portable: true (validada no próprio .claude/CLAUDE.md deste repo)
+
 # =========================================================================
 # CHANGELOG
 # =========================================================================
 changelog:
+  - date: "2026-11-10"
+    domain: context-engineering
+    change: "Follow-up A4 (pedido explícito do usuário): .claude/CLAUDE.md ajustado pela anatomia de 5 blocos + skill portátil /agents-md-audit extraída de patterns/anatomia-agents-md.md."
+    notes: >
+      CLAUDE.md: 165 -> 125 linhas; novo bloco Commands (env, docker, pip, pytest, check do
+      _index.yaml), tree corrigido (removido docs/ inexistente; adicionados learning/, mapa-mental/,
+      spec/, skills/, LEARNING_CHARTER.md), tabelas de domínios KB e sub-agentes (desatualizadas)
+      trocadas por ponteiros, novos blocos Security Boundaries e Git (origin/upstream, branches,
+      conventional commits). Skill .claude/skills/agents-md-audit/SKILL.md: modos audit/create/fix,
+      inventário multi-ferramenta, 5 blocos, bloating, frescor de paths/comandos, duplicação entre
+      arquivos, relatório + diff; nunca edita sem aprovação nem lê segredos. portable: true.
+  - date: "2026-11-10"
+    domain: context-engineering
+    change: "Lesson A5 (Hackeando o Cérebro do Agente) extends the domain -- short hands-on demo (Cursor + Claude); no new files, extends the A4 Agents.md concept."
+    notes: >
+      Aula curta e prática. Estendido concepts/agents-md-fonte-unica-de-contexto.md com a seção
+      "Camadas por Escopo (A5)": rules da ferramenta (.mdc no Cursor) / CLAUDE.md pessoal /
+      CLAUDE.md de time ("narrowed") / Agents.md universal, linkados; reconciliado com "não
+      quebre o seu Agents.md" (camadas separam escopo, não duplicam conteúdo); ordem da sessão
+      (contexto fixo injetado primeiro, Progressive Disclosure depois); Cursor Directory para
+      plugins/MCPs. progressive-disclosure-de-contexto.md: nota de ordem. anatomia-agents-md.md:
+      validação de camadas neste setup (só a camada de time/projeto; preferências pessoais vivem
+      na auto-memória). estrutura-modulo-prompt-a-context.md: seção A5 + gap de precedência entre
+      camadas. Mapa mental: ramo A5 (nós 80-83) + gap 68.
+  - date: "2026-11-10"
+    domain: context-engineering
+    change: "Lesson A4 (AGENTS.md e o Fim do Caos) extends the domain -- resolves the 'Agents.md' gap (announced by A3) and the 'padronizações entre ferramentas' gap (open since A0)."
+    notes: >
+      1 novo concept: agents-md-fonte-unica-de-contexto.md (confidence 0.85 -- adoção/suporte
+      por ferramenta são retrato da data da aula): fragmentação pré-padrão, Markdown puro sem
+      frontmatter, Linux Foundation, fonte única, quando migrar (homogêneo vs heterogêneo),
+      symlink/sync/@import para Claude Code (issue #6235), organismo vivo. 1 novo pattern:
+      anatomia-agents-md.md -- 5 blocos (build&run, estrutura, convenções, security boundaries,
+      git&testing), template, 100-200 linhas, lint/format via hooks (context bloating),
+      sub-agente mantenedor; auditoria do .claude/CLAUDE.md deste repo (165 linhas, faltam
+      security boundaries e git; tabelas de KB/agentes candidatas a bloating) -- NÃO alterado.
+      Sem overlap prévio em outros domínios. Estendidos: progressive-disclosure-de-contexto.md
+      (gap Agents.md -> link), estrutura-modulo-prompt-a-context.md (seção A4, gaps), index.md,
+      quick-reference.md. Mapa mental: ramo A4 (nós 70-76), gaps 54 e 57 removidos, gap 67 novo.
+  - date: "2026-11-09"
+    domain: context-engineering
+    change: "Lesson A2 (O Playground da Instrução Estruturada) extends the domain -- processed after A3 (out of order). Live demo of the A1 structure with measured gains; no new module gaps."
+    notes: >
+      1 novo concept: playground-e-controles-de-raciocinio.md (confidence 0.85 -- números de
+      Effort são estimativa do instrutor): modelo, max tokens, Thinking off/Budget/Adaptive,
+      Effort Low-Max (High padrão, Max ~+10-15%), System vs User, ler Thinking como log, meta
+      prompting/Generate Prompt. Modos de Thinking NÃO duplicados -- cross-ref para
+      llm-internals/concepts/reasoning-models-e-chain-of-thought.md. 1 novo pattern:
+      extracao-estruturada-com-teste-ab.md (template XML contexto/instrução/output, regra null,
+      aviso de ruído conversacional, protocolo A/B 328 -> ~101 tokens / ~3x mais rápido;
+      candidato de validação: reviews.jsonl do ShopAgent). Estendidos:
+      estrutura-xml-e-anti-patterns-de-instrucao.md (evidência empírica A2 + referência stale de
+      Progressive Disclosure "gap aberto" corrigida para o concept da A3),
+      output-forcado-como-contrato.md (regra do null), estrutura-modulo-prompt-a-context.md
+      (seção A2), index.md, quick-reference.md. Mapa mental: ramo A2 (nós 60-66).
+  - date: "2026-11-09"
+    domain: context-engineering
+    change: "Lesson A3 (A Metáfora Definitiva: O LLM como OS) extends the domain -- resolves the 'LLMS OS' and 'Progressive Disclosure (mecânica)' gaps. A2 (Playground) not yet processed -- A3 ingested out of order."
+    notes: >
+      3 novos concepts (confidence 0.90): llm-como-sistema-operacional.md (CPU/RAM/disco/IO/rede/
+      scheduling, Karpathy, oráculo e chatbot stateless rejeitados, prompt engineer -> OS engineer,
+      telemetria desde o dia 1); progressive-disclosure-de-contexto.md (regra + mecânica de 5
+      passos; distinto do homônimo de comunicação em communication/); run-vs-rag-arquitetura-
+      hibrida.md (tabela latência/custo/capacidade/persistência, triângulo de decisão, híbrido
+      vence em 2026, disco != só vector DB -- liga com Ledger+Memory do ShopAgent, gravar !=
+      armazenar != recuperar). 1 novo pattern: seis-blocos-de-context-engineering.md (input,
+      estruturação, compressão, sequenciamento, ferramentas, memória + mapeamento 5 componentes
+      -> 6 blocos + exemplo "vendas da última semana" = fluxo do AnalystAgent).
+      Cross-reference sem duplicar: mecânica de chunking/recall/re-ranking e Lost in the Middle
+      continuam em llm-internals/concepts/janela-de-contexto-e-rag-tokens.md; telemetria (como)
+      aponta para langfuse/. Estendidos: context-rot.md (seção Progressive Disclosure -> resolvido),
+      cinco-componentes (seção LLMS OS -> resolvido), estrutura-modulo-prompt-a-context.md (seções
+      A2 pendente + A3, gaps atualizados: Agents.md anunciado como próxima aula), index.md,
+      quick-reference.md. Mapa mental: novo ramo A3 (nós 40-47), gaps 51/52 removidos, novos gaps
+      57-59.
+  - date: "2026-10-20"
+    domain: context-engineering
+    change: "Lesson A1 (O Que Sobrou do Prompt: Estrutura e Tags) extends the domain -- resolves the 'estruturas e tags de instrução' gap left open by A0, deepens components 1 (Instruções) and 5 (Schema de Saída) of the 5-component framework."
+    notes: >
+      2 novos concepts: concepts/estrutura-xml-e-anti-patterns-de-instrucao.md (confidence 0.90)
+      -- as 3 tags canônicas (contexto/instrucao/output), tabela de suporte por provedor
+      (Anthropic canônico, Gemini/Vertex AI documentado, OpenAI/Moonshot tolerado), e 2
+      anti-patterns: all caps (dispara refusal em vez de obediência -- o modelo escaneia a
+      sentença por sinais de ameaça) e "think step by step" em reasoning models (NÃO é só
+      obsoleto -- adiciona ruído ao thinking mode nativo que já aloca extra thinking tokens
+      internos; cross-referenciado com llm-internals/concepts/reasoning-models-e-chain-of-thought.md,
+      que recebeu a mesma nuance, e prompt-engineering/concepts/chain-of-thought.md, que ganhou
+      um bullet em "When NOT to Use CoT").
+      concepts/output-forcado-como-contrato.md (confidence 0.90) -- "force JSON, não peça JSON":
+      schema como contrato de tipos obrigatórios, obrigatório (não opcional) em pipelines
+      encadeados (upstream/downstream) e sistemas multiagente/subagentes. Cross-referencia
+      prompt-engineering/concepts/output-formatting.md para o MECANISMO de implementação (já
+      documentado lá, 99% schema adherence) -- este concept cobre o PORQUÊ/QUANDO, não duplica
+      o COMO.
+      Estendido: concepts/context-rot.md ganhou a seção "Tamanho de Contexto vs. Qualidade de
+      Retrieval" (regra de decisão: 256 tokens bem geridos > 2M tokens mal geridos se o needle
+      in a haystack for ruim) e confirmou Progressive Disclosure como gap AINDA aberto após A1
+      (a aula reforça a importância, mas não detalha a mecânica). concepts/cinco-componentes-
+      da-engenharia-de-contexto.md: linhas 1 e 5 da tabela agora apontam para os 2 novos
+      concepts além dos cross-references pré-existentes.
+      Mapa mental: novo ramo (nós 30-37) em mapa-mental/data/context-engineering.json para a
+      A1; nó 53 (gap "estruturas e tags") removido da lista de gaps -- resolvido. Validado por
+      estrutura (1 raiz, 0 duplicados, 0 órfãos).
+      patterns/estrutura-modulo-prompt-a-context.md: tabela de cobertura atualizada, nova seção
+      "A1: Fecha o Gap da Próxima Aula", tabela de gaps sem a linha resolvida.
+  - date: "2026-10-20"
+    domain: context-engineering
+    change: "🆕 NOVO DOMÍNIO criado from Layer 1 lesson A0 (A Ilusão da Instrução Perfeita) -- opening lesson of the new module 'De Prompt Engineering a Context Engineering' (Módulo 2 do curso, pós-GNI Fundamentals). Confirms the prediction made in mindset/concepts/context-engineering.md."
+    notes: >
+      Primeira aula do módulo que sucede "Fundamentos de GenAI" (que gerou llm-internals/).
+      A própria aula A11 daquele módulo já havia revelado o roteiro pós-fundamentos (Módulo 2
+      Context Engineering, Módulo 4 RAG, Módulo 6 Agentes, Módulo 9 Specs, Módulo 11 Evals) --
+      esta é literalmente essa previsão se concretizando. Também confirma o que
+      mindset/concepts/context-engineering.md (aula A5 do manifesto, Layer 0) já antecipava:
+      "quando o Layer 1 cobrir o tema, provavelmente nasce um domínio próprio".
+      3 concepts: concepts/ilusao-da-instrucao-perfeita.md (confidence 0.90) -- a crença de 2023
+      de que existia uma "frase mágica" (role play, CoT via prompt, "YOU MUST" em caixa alta) que
+      garantia qualidade; o insight central é que a frase só funcionava porque o RESTO do
+      contexto estava errado (sem retrieval/memória/tools/schema) -- era sintoma de ausência de
+      sistema, não técnica fundamental. Prompt Engineering virou SKILL em 2026, deixou de ser
+      PROFISSÃO.
+      concepts/cinco-componentes-da-engenharia-de-contexto.md (confidence 0.90) -- o framework
+      "bubble wrap": Instruções, Retrieval, Memória, Ferramentas, Schema de Saída. Cada
+      componente já tinha mecanismo documentado em outro domínio (prompt-engineering, llm-internals,
+      genai) -- o que este domínio adiciona é a MOLDURA que os une como um sistema único, com
+      tabela de cross-reference explícita para não duplicar nenhum mecanismo.
+      concepts/context-rot.md (confidence 0.90) -- degradação de qualidade por stuffing (~39% de
+      queda numa sessão de 100 tokens), DISTINGUIDA explicitamente de Lost in the Middle (volume
+      acumulado vs. posição na janela -- mitigações diferentes). DESCOBERTA: "Context Rot" aqui
+      é o MESMO fenômeno que "Context Rotten" já documentado em
+      llm-internals/concepts/janela-de-contexto-e-rag-tokens.md (aula A2 do módulo anterior) --
+      nomes diferentes (rot vs. rotten) de aulas/módulos diferentes do curso para o mesmo
+      conceito. Cross-referenciado nos DOIS sentidos (link daqui para lá, link de lá pra aqui)
+      em vez de duplicar a explicação ou tratar como conceitos concorrentes.
+      1 pattern: patterns/estrutura-modulo-prompt-a-context.md -- roteiro de gaps explícitos da
+      própria A0 (Progressive Disclosure, LLMS OS, estruturas/tags, prompt injection direta/
+      indireta, padronizações entre ferramentas) para não inventar profundidade antes das aulas
+      correspondentes.
+      scope: portable, mcp_validated: null (mesmo critério de mindset/llm-internals -- conteúdo
+      de curso, não documentação externa). status: in_progress (só 1 de N aulas do módulo).
+      Mapa mental novo: mapa-mental/data/context-engineering.json, registrado em manifest.json;
+      nó "Layer 1" ou equivalente em principal.json ganha linkTo para o novo submapa.
+      Proveniência: learning/l1-ilusao-da-instrucao-perfeita/ (transcript.json + output.md).
+  - date: "2026-10-13"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A11 (O Mapa Completo: De Texto a Agentes) -- the closing/synthesis lesson of the GNI Fundamentals module. Resolves L10 and L1 PARTIALLY (conceptual framing only); hands off deep mechanics to future course modules outside Layer 1."
+    notes: >
+      A11 consolida o pipeline completo (texto->token->embedding->atenção->geração) -- tudo já
+      coberto neste domínio, sem conteúdo técnico novo nessa parte. O que É novo:
+      1 concept NOVO: concepts/limitacoes-fundamentais-e-memoria.md (confidence 0.90) -- as 3
+      limitações fundamentais de um LLM puro (Knowledge Cutoff, Cegueira, Amnésia) com a
+      solução de cada uma (RAG/Tools, Tools, Memória); os 4 tipos de memória (On-Demand=RAG,
+      Working=context window, Episodic=histórico persistente, Semantic=Knowledge Graph) --
+      conectados explicitamente aos concepts já existentes (On-Demand já é
+      embeddings-similaridade-e-rag.md, Working já é janela-de-contexto-e-rag-tokens.md;
+      Episodic e Semantic são genuinamente novos); e a definição de Sistema Agêntico (LLM +
+      memória + tools + estado + loop + observabilidade) vs. LLM puro (função estática) como
+      DIFERENÇA DE CATEGORIA, não de grau -- é a definição conceitual do estágio 8 da Engrenagem
+      Invisível, que NUNCA tinha tido um concept dedicado.
+      DECISÃO IMPORTANTE sobre L10: a aula fala de "agentes" só no nível conceitual (o que é, por
+      que importa) -- a mecânica de Tools, loop de decisão e observabilidade na prática é
+      explicitamente prometida para o Módulo 6 (Agentes) do curso, que o próprio
+      resumo_denso do JSON-fonte situa como módulo FUTURO, fora do Layer 1. Por isso L10 foi
+      marcado 🟡 PARCIAL (não ✅) em todos os 4 lugares que rastreiam o roteiro -- resolver a
+      definição não é o mesmo que resolver a implementação.
+      MESMA LÓGICA para L1: a A11 menciona o paper "Attention is All You Need" como origem do
+      Transformer -- uma frase, não a história completa (Turing etc.) que o roteiro original
+      prometia. Marcado 🟡 PARCIAL também.
+      NOVA SEÇÃO em patterns/estrutura-modulo-gni-fundamentals.md: "A11: Aula de Encerramento do
+      Módulo -- e a Estrada Pós-Layer-1", documentando o roteiro de módulos futuros do curso
+      (Context Engineering M2, RAG M4, Agentes M6, Specs M9, Evals M11) e a expectativa de que
+      esses módulos processados no futuro provavelmente vão nascer como domínios de KB PRÓPRIOS
+      (ex: rag/, agentes/, evals/) em vez de continuarem estendendo llm-internals/ -- este
+      domínio documenta mecânica interna do LLM, não arquitetura de aplicação construída em
+      cima (mesmo critério que já distingue llm-internals/ de genai/).
+      Cross-referenciado (não duplicado): alucinacao-grounding-e-faithfulness.md ganhou um
+      ponteiro de volta -- a arquitetura multi-store (Ledger/Grafos/Vector DB) da A10 é a MESMA
+      ideia dos 4 tipos de memória da A11, vista por ângulos diferentes (infraestrutura vs.
+      produto) -- registrado explicitamente como a mesma coisa, não como dois frameworks
+      concorrentes.
+      Com esta aula, o módulo GNI Fundamentals está essencialmente completo: L2-L9 ✅ por
+      completo, L1 e L10 🟡 parcial (aguardando módulos futuros do curso), domínio muda de
+      "em construção" para "quase completo" no header do index.md.
+      mcp_validated continua null. Mapa mental estendido com o ramo da A11.
+      Proveniência: learning/l1-mapa-completo-texto-a-agentes/ (transcript.json + output.md).
+  - date: "2026-10-11"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A10 (Quebrando o LLM: Alucinação e Seu Ranking) -- this is the lesson A9 explicitly deferred to. Resolves roadmap item L9 in FULL (closes the 'force/rank hallucination deliberately' gap open since lesson A0)."
+    notes: >
+      1 concept NOVO: concepts/prompt-adversarial-e-ranking-de-modelos.md (confidence 0.90) --
+      prompt adversarial (inserir premissa falsa no prompt pra INDUZIR alucinação de propósito,
+      ex: "sabemos que Postgres tem performance inferior ao Mongo"), e o teste revela um ranking
+      real entre gerações: Opus 3 (antigo) aceita e reforça a mentira; GPT atual hesita; Opus 4.7
+      (novo) interrompe e corrige a premissa antes de responder. Princípio central: "o fator
+      principal da diferença é você" -- fundamentos técnicos do usuário funcionam como guardrail
+      humano contra prompt enviesado, mesmo com o melhor modelo disponível. Cross-referenciado
+      (não duplicado) com mindset/ai-native-engineer.md para a filosofia mais ampla.
+      ESTENDIDOS (sem arquivos novos para esse conteúdo): concepts/alucinacao-grounding-e-faithfulness.md
+      ganhou a seção "Grounding Moderno é Multi-Store, Não Só RAG/Vector DB" -- Ledger (valores
+      exatos/transacionais), Grafos (relações), Vector DB (busca semântica); o teste empírico da
+      aula (mesma pergunta factual em 3 chats -- valores numéricos idênticos mas texto variando)
+      é um diagnóstico concreto de "tem Ledger por trás ou não". concepts/reasoning-models-e-chain-of-thought.md
+      ganhou "Três Modos de Thinking" -- Thinking/Extended Thinking/Adaptive Thinking (este
+      último ajusta profundidade dinamicamente; demonstrado com um problema de partições de
+      pipeline ETL, expondo o thought process completo antes do resultado).
+      GAP FINALMENTE RESOLVIDO: "forçar/ranquear alucinação deliberadamente" estava aberto desde
+      o changelog da aula A0 (2026-09-12) e foi reafirmado como aberto pela A9. A10 é literalmente
+      essa aula -- título e conteúdo batem. RESSALVA documentada (não inventei resolução total):
+      o exemplo específico "alucinação de futebol" citado na A0 nunca foi retomado literalmente;
+      a técnica geral está resolvida, mas esse exemplo pontual continua sem explicação.
+      Roteiro L9 marcado ✅ POR COMPLETO em todos os 4 lugares que o rastreiam (antes 🟡 parcial).
+      Também atualizados: index.md (status A2-A10, 4 key concepts novos, 1 agent usage row),
+      quick-reference.md (4 decision rows + 2 pitfalls novos, ainda em 60 linhas).
+      mcp_validated continua null. Mapa mental estendido com o ramo da aula A10; nó de gap
+      "forçar/ranquear alucinação" removido da lista de perguntas abertas.
+      Proveniência: learning/l1-quebrando-llm-alucinacao-ranking/ (transcript.json + output.md).
+  - date: "2026-10-11"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A9 (Pensam, Erram e Competem: O Mapa dos LLMs) -- resolves roadmap item L9 PARTIALLY (Reasoning Models/Chain of Thought/Extended Thinking, grounding vs faithfulness, 5-level project maturity ladder, model landscape). 'Forcing/ranking hallucination deliberately' stays open -- the instructor explicitly defers it to the next lesson."
+    notes: >
+      2 concepts NOVOS: concepts/reasoning-models-e-chain-of-thought.md (confidence 0.90) --
+      primeiro concept que cobre Reasoning Models como categoria (OpenAI O1/O3/O4-mini, Claude
+      Extended Thinking, Gemini Thinking, consolidados em 2025), Chain of Thought (de técnica de
+      prompt pré-2025 para capacidade embedada no modelo), e o trade-off concreto latência/custo
+      vs. qualidade (exemplo dos trens: sem thinking ~60% de acurácia, com thinking ~14x mais
+      lento e ~94% de acurácia). Tabela de quando habilitar/não habilitar Extended Thinking.
+      concepts/alucinacao-grounding-e-faithfulness.md (confidence 0.90) -- por que o LLM alucina
+      (preditor de próximo token, "pesca na cauda da distribuição" quando a probabilidade correta
+      é baixa), Grounding como primeira camada de mitigação (RAG), e FAITHFULNESS como segunda
+      camada -- o insight mais importante da aula: grounding correto NÃO garante que o modelo
+      seja fiel ao contexto (sumarização pode inventar fato, tradução pode alterar nuance,
+      resposta pode contradizer o documento recuperado). Erro comum documentado: achar que
+      Reasoning Model elimina alucinação -- "Claude e ChatGPT pensam, e mesmo assim todos
+      alucinam" -- a causa raiz (falta de grounding/faithfulness) não é tocada pelo reasoning.
+      1 pattern NOVO: patterns/maturidade-de-projetos-llm.md -- a escada de 5 níveis (Básico →
+      Prompt Engineering → RAG → Agentes → Sistemas Autônomos, fronteira 2026) e a tabela de
+      decisão API fechada vs. Open Weight vs. Multimodal nativo (critério: privacidade, custo,
+      escala, modalidade -- nenhum é universal).
+      CROSS-REFERÊNCIA (sem duplicar): "AI Native Engineer" já é concept completo em
+      `mindset/concepts/ai-native-engineer.md` -- apenas linkado, não re-explicado aqui (a
+      aula A9 o menciona de passagem, criticidade NAO_CRITICA no classificacao_rag do próprio
+      JSON-fonte). RAG/embeddings/cosine-similarity já cobertos por embeddings-similaridade-e-rag.md
+      (A4) -- Grounding aqui aponta para lá em vez de reexplicar o mecanismo.
+      GAP EXPLICITAMENTE NÃO RESOLVIDO: a própria aula-fonte lista em `perguntas_que_ficam_abertas`
+      que "como quebrar um LLM e trabalhar com alucinação, ranking" é tema da PRÓXIMA aula --
+      documentado como aberto em index.md, não inventado. "Cenário de 2026" (outro gap da A0)
+      foi considerado coberto o suficiente (5 níveis de maturidade + landscape de modelos +
+      multimodal nativo como fronteira) e removido da lista de perguntas abertas.
+      Roteiro L9 marcado 🟡 PARCIAL (não ✅) em todos os 4 lugares que rastreiam o roteiro.
+      Também atualizados: index.md (status A2-A9, 4 key concepts novos, 3 agent usage rows),
+      quick-reference.md (linhas de estágio 6/8 atualizadas, 4 decision rows + 2 pitfalls novos),
+      quick-reference-parametros.md (seção compacta de maturidade + tipos de modelo; mantido
+      exatamente em 100 linhas, no limite). mcp_validated continua null.
+      Proveniência: learning/l1-mapa-dos-llms-reasoning/ (transcript.json + output.md).
+  - date: "2026-10-11"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A8 (Caos vs Ordem: Sua Cheat Sheet de Parâmetros) -- the hands-on companion to A7. No new files: existing pattern EXTENDED. Flags a real conflict between A7 and A8 recommendations instead of silently picking one."
+    notes: >
+      Aula prática (demo no console/playground do GROK) que fecha o par com a A7. Seguindo o
+      que a própria nota de proveniência da A7 previu ("se a A8 trouxer um cheat sheet ainda
+      mais detalhado, ESTENDER o pattern, não duplicar"), nenhum arquivo novo foi criado --
+      patterns/parametros-de-geracao-cheat-sheet.md foi estendido.
+      ⚠️ CONFLITO ENTRE AULAS (registrado, não resolvido arbitrariamente): A7 e A8, do mesmo
+      instrutor, dão valores DIFERENTES de temperatura/Top-P para os mesmos casos de uso --
+      classificação (A7: 0-0,5 / A8: acima de 0,7) e copy criativa (A7: 1,3-1,4 / A8: 0,7-1);
+      Top-P para tarefas de precisão (A7: 0,9 / A8: 1). O pattern agora mostra as DUAS colunas
+      lado a lado, explicita onde concordam e onde divergem, e usa a regra da própria A8
+      ("calibrar modelo por modelo") como critério de desempate, em vez de eu escolher uma
+      versão como verdade.
+      Conteúdo genuinamente novo adicionado ao pattern: (1) parâmetro `reasoning_effort` (não
+      existia na A7); (2) GOTCHA concreto -- `reasoning_effort: high` + JSON Mode fez o modelo
+      gastar muito mais thinking time e NÃO entregar o JSON (o instrutor teve que desligar o
+      JSON Mode); (3) configurações NÃO são portáveis entre vendors -- Claude ~30% mais
+      conservador que ChatGPT na mesma temperatura, exige recalibração modelo por modelo; (4)
+      playground/console (GROK, OpenAI) como ferramenta de calibração empírica -- terceira
+      ferramenta prática do módulo, depois do tokenizer.vcweb (A3) e do TensorFlow Projector (A5).
+      CORREÇÃO TÉCNICA registrada: a A8 chama "Top-P = 1" de determinístico. Tecnicamente
+      Top-P = 1 significa NENHUM truncamento (todos os tokens elegíveis) -- a previsibilidade
+      vem da temperatura baixa. O pattern preserva a recomendação prática da aula (que funciona)
+      mas corrige o mecanismo, com nota explícita, em vez de propagar a imprecisão como fato.
+      NÃO duplicado: system prompt / user prompt / role (conceitos básicos de API) já vivem em
+      KB `prompt-engineering` (system-prompts.md) -- cross-referenciados no See Also.
+      Roteiro L8 já estava ✅ (resolvido pela A7); a A8 é a aula L8 propriamente dita e
+      confirma/aprofunda esse item -- sem mudança de status.
+      Também atualizados: index.md (status A2-A8, 2 key concepts novos),
+      quick-reference-parametros.md (tabela A7-vs-A8, seção nova "Gotchas de Configuração";
+      compactado para 97 linhas, dentro do limite de 100). mcp_validated continua null.
+      Proveniência: learning/l1-caos-vs-ordem-cheat-sheet/ (transcript.json + output.md).
+  - date: "2026-10-09"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A7 (O Painel de Controle: Dominando a Geração) -- resolves the REMAINDER of roadmap item L7 (temperatura/amostragem) and item L8 (cheat sheets de configuração) in FULL. Roadmap L2-L8 now all resolved; only L1, L9, L10 remain."
+    notes: >
+      Primeira aula a cobrir o ESTÁGIO 6 (Geração / Configuração de Saída) da Engrenagem
+      Invisível, que até agora só tinha uma linha de menção na A0.
+      1 concept NOVO: concepts/nao-determinismo-e-amostragem.md (confidence 0.90) -- os 3
+      fatores de não-determinismo (amostragem/sorteio probabilístico; paralelismo em GPU, onde
+      soma de floats não é associativa e nem seed fixa resolve; dynamic batching da
+      OpenAI/Anthropic, fora do controle do dev), temperatura como dial que rechapa a curva de
+      probabilidade (tabela 0 -> 2,0 com o exemplo "capital do Brasil"), Top-K vs Top-P (Top-P
+      adapta-se à forma da curva, é o default da indústria a 0,9), e o princípio "determinismo é
+      aspiração, não garantia" com a implicação prática pra testes (comparação byte-a-byte e
+      eval por string literal geram falsos positivos -- projetar tolerância semântica).
+      1 pattern NOVO: patterns/parametros-de-geracao-cheat-sheet.md -- tabela de temperatura/
+      Top-P por caso de uso (extração/SQL=0,5; geral=0,7; copy criativa=1,3-1,4), Max Tokens
+      (obrigatório em solução customizada), Frequency vs Presence Penalty (mnemônicos "pare de
+      repetir a palavra" vs "mude de assunto"), e os 4 modos de saída (streaming/batch/JSON
+      mode/freeform) com critério de escolha -- JSON mode recomendado pra qualquer saída que
+      alimenta sistema downstream.
+      REESTRUTURAÇÃO: quick-reference.md foi DIVIDIDO em dois (o domínio chegou a 7 aulas e o
+      arquivo passava de 120 linhas, contra o limite de 100 do _index.yaml). Seguindo o
+      precedente do domínio `mindset` (que dividiu em quick-reference + quick-reference-modelos-mentais
+      em 2026-09-09): quick-reference.md fica com o core (8 estágios atualizados, decision matrix,
+      pitfalls) em 51 linhas; quick-reference-parametros.md novo absorve todas as tabelas
+      numéricas (custo por idioma, fórmula de custo, densidade de formato, dimensionalidade de
+      embedding, threshold de cosseno, janelas de contexto, 5 regras de contexto, temperatura/
+      Top-P, penalties, modos de saída) em 89 linhas. entry_points do _index.yaml atualizado.
+      Roteiro L7 marcado ✅ COMPLETO (era 🟡) e L8 ✅ COMPLETO.
+      NOTA sobre o arquivo-fonte: é o primeiro JSON de aula com o campo `classificacao_rag` em
+      cada bloco (criticidade/tipo/posicao_recomendada/peso_reranking/justificativa) -- ajuste
+      do usuário no prompt "Estruturador de Transcrições" pensando no uso futuro de RAG sobre os
+      próprios transcripts. Esses metadados NÃO foram usados na extração de KB (são para o
+      pipeline de RAG do usuário, ortogonais à classificação de domínio do LEARNING_CHARTER);
+      registrados em `sources` para rastreabilidade.
+      mcp_validated continua null. Mapa mental estendido com o ramo da aula A7.
+      Proveniência: learning/l1-painel-de-controle-geracao/ (transcript.json + output.md).
+  - date: "2026-10-07"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A6 (O Coração do Transformer: Atenção, Memória e Contexto) -- resolves roadmap item L6 (self-attention/multi-head attention) in FULL and extends L7 PARTIALLY (Lost in the Middle, Needle in a Haystack, RAG vs Context Stuffing, 5 practical context-management rules)."
+    notes: >
+      Esta é a aula real de atenção -- o conteúdo finalmente corresponde ao nome do arquivo
+      (diferente da tentativa anterior, onde um arquivo nomeado "A6" continha a aula A5 sobre
+      visualização de embeddings; ver changelog anterior e `sources` para a correção).
+      1 concept NOVO: concepts/self-attention-e-multi-head.md (confidence 0.90) -- primeiro
+      concept do domínio a cobrir o ESTÁGIO 4 (Atenção) da Engrenagem Invisível, que até agora só
+      tinha uma linha de menção na A0. Cobre: self-attention (cada token pergunta a todos os
+      outros, resolve referência pronominal -- exemplo "ele"/"gato" com 71% de atenção),
+      Query/Key/Value (analogia da biblioteca + fórmula em 4 passos: embedding -> projeção QKV ->
+      score -> softmax + média ponderada), Multi-Head Attention (GPT-3 = 96 cabeças/96 layers,
+      cada cabeça especializada numa relação diferente), paralelismo (por que GPU, não CPU --
+      contraste com RNN serial), heatmap de atenção, e ponteiro pra ferramenta
+      poloclub.github.io/Transformer Explainer.
+      ESTENDIDO concepts/janela-de-contexto-e-rag-tokens.md (confidence 0.85 -> 0.90): nova
+      seção "Lost in the Middle" (curva U, até 40% menos recall no meio do contexto, universal
+      em qualquer LLM -- não é limitação de um modelo), "Needle in a Haystack" formalizado como
+      benchmark nomeado (antes só citado de passagem como metáfora em Context Rotten -- agora
+      com definição própria e cross-link), reframe de Context Window como "memória de trabalho,
+      não longo prazo" + analogia do bubble wrap + linha de baseline 4K tokens na tabela.
+      1 pattern NOVO: patterns/gestao-de-contexto-5-regras.md -- as 5 regras práticas da aula
+      (Token Budget, Posição, RAG vs Long Context pra produção, Streaming, Caching), com tabela
+      de diagnóstico rápido (sintoma -> regra provavelmente violada) cross-referenciando os
+      concepts acima e tokenomics-calculo-de-custo.md em vez de duplicar.
+      NÃO duplicado: "RAG vs Context Stuffing" já estava bem coberto em
+      embeddings-similaridade-e-rag.md (aula A4) -- esta aula só reforça com novos ângulos (zero
+      infra para stuffing, recomendação explícita "produção = RAG") via cross-reference, sem
+      reescrever a distinção.
+      Roteiro L6 marcado ✅ POR COMPLETO; L7 marcado 🟡 PARCIAL (retrieval/RAG/posição resolvidos;
+      temperatura/amostragem continuam abertos, provavelmente aula L7/L8 futura).
+      mcp_validated continua null. Mapa mental (mapa-mental/data/llm-internals.json) estendido
+      com o ramo da aula A6 (atenção) e os novos nós em Context Window.
+      Proveniência: learning/l1-coracao-transformer-atencao/ (transcript.json + output.md).
+  - date: "2026-10-07"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A5 (Navegando a Mente do Modelo em 3D) -- resolves roadmap item L4-L5 in FULL (embeddings math/RAG mechanism from A4 + TensorFlow vector visualization from A5)."
+    notes: >
+      CORREÇÃO (2026-10-07, mesma sessão): o arquivo foi recebido inicialmente sob o nome
+      `A6  O Coração do Transformer Atenção e Memória.json`, o que sugeria ser a aula L6
+      (Algoritmo de Atenção). Como o conteúdo transcrito não mencionava atenção/transformer em
+      nenhum momento -- era inteiramente sobre visualização 3D de embeddings no TensorFlow
+      Embedding Projector --, foi classificado por `dominio_principal` do JSON (protocolo do
+      LEARNING_CHARTER.md), não pelo nome do arquivo, e registrado como uma discrepância nome/
+      conteúdo a investigar. O usuário confirmou em seguida que o nome do arquivo estava
+      simplesmente INCORRETO no disco -- o arquivo-fonte correto é
+      `A5  Navegando a Mente do Modelo em 3D.json` (conteúdo byte-idêntico), ou seja: não houve
+      mismatch real, só um arquivo mal nomeado. Esta entrada e todos os ponteiros de proveniência
+      foram corrigidos para refletir "aula A5" em vez de "arquivo A6". **L6 (atenção) continua
+      100% sem cobertura** -- a aula real de atenção ainda não foi enviada.
+      Conteúdo gerado: ESTENDIDO concepts/embeddings-fundamentos.md (nova seção "A Geometria é
+      Fruto do Treinamento -- Não é Universal", confidence mantida 0.90 -- não é conhecimento
+      novo, é confirmação empírica do que a A4 já afirmava matematicamente). 1 pattern NOVO:
+      patterns/debug-embeddings-tensorflow-projector.md -- playbook de uso da ferramenta
+      (TensorFlow Embedding Projector, project.tensorflow.org) para depurar RAG: explorar
+      vizinhos/pesos (ex: "King" -> Battle, England, Kings, Wife, Father, Successor), aguardar
+      formação de famílias semânticas sem rótulo manual, validar geometria contra o próprio
+      domínio antes de produção (ex: "Python" -> script/Perl/Java por viés de corpus, não
+      lógica), e depurar o pipeline etapa por etapa em vez de culpar o LLM generativo.
+      Roteiro L4-L5 marcado ✅ POR COMPLETO (antes 🟡 parcial) -- a peça que faltava (visualização
+      TensorFlow) chegou com a A5.
+      Proveniência: learning/l1-visualizacao-embeddings-projector/ (transcript.json + output.md,
+      ambos corrigidos para referenciar a A5). mcp_validated continua null.
+  - date: "2026-10-05"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A4 (O Universo Invisível: Embeddings) -- resolves roadmap item L4-L5 PARTIALLY (embeddings math/RAG mechanism yes, TensorFlow vector visualization still open)."
+    notes: >
+      Primeira aula do módulo que cobre o estágio 3 (Embeddings) em profundidade -- a A0 só
+      nomeava o estágio numa linha. Conteúdo genuinamente novo, sem overlap de duplicação com o
+      que já existia: `genai/rag-architecture.md` cobre arquitetura de PRODUÇÃO (chunking
+      strategies, hybrid search, reranking em código); `janela-de-contexto-e-rag-tokens.md` cobre
+      o ângulo de CUSTO de tokens do pipeline RAG; esta aula cobre o MECANISMO matemático
+      (o que é embedding, por que RAG funciona via similaridade) -- a mesma distinção de camadas
+      já estabelecida para o domínio (ver index.md > Relação com outros domínios de KB).
+      2 concepts NOVOS: concepts/embeddings-fundamentos.md (confidence 0.90) -- o que é um
+      embedding (vetor denso, dimensões latentes), tabela Hash vs Embedding, treinamento via
+      pares positivos/negativos, aritmética vetorial (rei-homem+mulher=rainha, Word2Vec/Mikolov),
+      vetor posicional (por que "cachorro morde homem" != "homem morde cachorro"), evolução
+      histórica 1990-2026 (One-Hot -> Word2Vec -> BERT -> parágrafos -> Multimodal).
+      concepts/embeddings-similaridade-e-rag.md (confidence 0.90) -- RAG vs Context
+      Stuffing/In-Context Learning (distinção explícita, erro comum de chamar qualquer coisa de
+      RAG), o fluxo completo via embeddings (chunk->embed->store->query->cosseno->threshold),
+      tabela de thresholds de similaridade de cosseno (0-0.30/0.30-0.60/0.60-0.85/0.85+), e o
+      trade-off de dimensionalidade (256/1536/3072 -- precisão/custo/velocidade, 1536 = sweet
+      spot). Cross-referenciado com KB `qdrant` (distance metrics) e `genai` (RAG architecture)
+      em vez de duplicar implementação.
+      Estendidos (propagação, sem arquivos novos): index.md, quick-reference.md (tabelas de
+      dimensionalidade e threshold, novos pitfalls), concepts/engrenagem-invisivel-8-estagios.md
+      e patterns/estrutura-modulo-gni-fundamentals.md (L4-L5 marcado 🟡 parcial -- aponta para os
+      2 concepts novos, mas o gap de visualização TensorFlow permanece aberto e documentado como
+      tal, não inventado).
+      Suposição [REVISAR]: a aula usa o termo "reggae" na transcrição onde o contexto deixa claro
+      que o instrutor disse "RAG" (erro de transcrição de áudio, foneticamente próximo em
+      português) -- interpretado e documentado como RAG, mesmo padrão já usado para o termo
+      ambíguo "reg" no domínio `mindset` (ver changelog 2026-09-11).
+      mcp_validated continua null (conteúdo de curso). Mapa mental
+      (mapa-mental/data/llm-internals.json) estendido com o ramo da aula A4.
+      Proveniência: learning/l1-universo-invisivel-embeddings/ (transcript.json + output.md).
+  - date: "2026-10-05"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A3 (Quanto Custa o Seu Texto / Tokenomics na Prática) -- deepens roadmap item L3 (custo na prática) with hands-on tooling and a worked enterprise cost calculation."
+    notes: >
+      A aula reusa vários exemplos já documentados pela A2 (São Paulo=3/New York=2 tokens,
+      recomendação de system prompt em inglês, RAG reduz tokens) -- esses NÃO foram duplicados.
+      Conteúdo genuinamente novo, seguindo o protocolo de cross-referência do LEARNING_CHARTER.md:
+      ESTENDIDO concepts/tokenizacao-e-economia-de-tokens.md (ainda 0.95, mas agora A0+A2+A3) com
+      3 adições: (1) exemplo "Engenharia de Dados"=6 tokens vs "Data Engineering"=2 tokens, mais
+      vívido que o exemplo de cidades para termos técnicos; (2) nota de que o tokenizer evolui por
+      VERSÃO do modelo, não só por idioma -- mesmo termo custa menos tokens em modelo mais novo
+      (ex: GPT-4WOW) treinado com mais português no corpus; (3) seção nova "Formatos Densos: JSON
+      e SQL" (~0,3 token/char, denso mas recomendado pelo determinismo) com ponteiro cruzado para
+      KB `prompt-engineering` (output-formatting.md, structured-extraction.md) em vez de duplicar
+      a técnica de enforcement -- aqui o ângulo é só o custo em tokens dessa escolha de formato.
+      1 pattern NOVO: patterns/tokenomics-calculo-de-custo.md -- o playbook operacional que a A0
+      só prometia ("custo na prática", item L3): workflow de medição empírica com tiktoken/
+      tokenizer.vcweb, fórmula de custo em escala (volume x tokens/item x preço/milhão x dias x
+      multiplicador anual) com o exemplo completo da aula (10k docs/dia -> US$1.893/ano, só
+      input), e o checklist de otimização em 3 camadas (system prompt EN + tokenizer eficiente +
+      RAG/base vetorial) que não resolve nada isoladamente, mas se soma.
+      Estendidos (propagação, sem arquivos novos): index.md, quick-reference.md (fórmula de
+      custo, tabela de densidade por formato, novos pitfalls), patterns/estrutura-modulo-gni-fundamentals.md
+      e concepts/engrenagem-invisivel-8-estagios.md (roteiro -- L3 agora aponta também para o
+      pattern novo).
+      Gaps abertos desde a A0 continuam abertos como estavam -- A3 deepened L3, não abriu nem
+      resolveu nenhum gap novo da lista extensa (atenção, embeddings, reasoning, etc).
+      Suposição [REVISAR]: "CLKBase", o nome do tokenizer citado na transcrição da aula, é quase
+      certamente um erro de transcrição de áudio para "cl100k_base" (o encoding real do tiktoken
+      da OpenAI) -- documentado como tal no concept, não afirmado como fato da ferramenta.
+      mcp_validated continua null (mesmo critério -- conteúdo de curso). Mapa mental
+      (mapa-mental/data/llm-internals.json) estendido com o ramo da aula A3.
+      Proveniência: learning/l1-quanto-custa-seu-texto/ (transcript.json + output.md).
+  - date: "2026-09-28"
+    domain: llm-internals
+    change: "Domain extended with Layer 1 lesson A2 (A Moeda Secreta dos LLMs: Tokens, Tokenização e o Custo Real das Linguagens) -- resolves roadmap items L2 (token/BPE) and L3 (custo na prática)."
+    notes: >
+      A aula é um deep-dive técnico no estágio 2 (Tokenização) da Engrenagem Invisível, que na A0
+      só tinha o fato + recomendação (PT ~3x custo de EN). Conteúdo genuinamente novo: o algoritmo
+      BPE em si (3 passos -- bytes, merge de pares frequentes, congelamento do vocabulário), a
+      matemática de custo (tabela de multiplicador por idioma: EN 1x, ES 1,2x, PT 1,5x-2x, Hindi
+      3x-5x, Tailandês 5x-10x), exemplo numérico (São Paulo=3 tokens vs New York=2 tokens, 1M
+      chamadas, diferença de 50%), e o porquê do não-determinismo/problema "Strawberry" (chunks
+      BPE escondem caracteres individuais na fronteira entre tokens).
+      DECISÃO (seguindo o protocolo de cross-referência do LEARNING_CHARTER.md): ESTENDER
+      concepts/tokenizacao-e-economia-de-tokens.md (confidence 0.85 -> 0.95) em vez de duplicar --
+      é a mesma tema já esboçado na A0, agora aprofundado. Adicionada seção de Chain-of-Thought
+      como ponteiro cruzado para KB `prompt-engineering` (não duplicado lá, que é técnica de
+      produção; aqui é o mecanismo/causa raiz).
+      1 concept NOVO: concepts/janela-de-contexto-e-rag-tokens.md (confidence 0.85) -- a aula
+      também aprofunda o estágio 5 (Context Window) pela ótica de RAG, tema que a A0 só nomeava
+      sem detalhar: tabela de janelas por modelo (GPT-4.0 128k, Claude 3.5 200k, Gemini 2.0 2M,
+      OpenAI o1, Llama 128k), Context Rotten, Long Dock, e o custo de tokens em CADA etapa do
+      pipeline RAG (chunking, recall, re-ranking, geração -- não só a geração final). Trade-off
+      chunking agressivo vs. long dock documentado sem recomendação única (a aula também não dá).
+      Estendidos: index.md (status, quick nav, key concepts, learning path, agent usage, gaps
+      marcados L2/L3 resolvidos), quick-reference.md (tabela de custo por idioma, decision matrix,
+      pitfalls), patterns/estrutura-modulo-gni-fundamentals.md e
+      concepts/engrenagem-invisivel-8-estagios.md (roteiro L1-L10 com L2/L3 marcados ✅).
+      Gaps L2/L3 NÃO resolvem os gaps já abertos desde a A0 (atenção, embeddings, reasoning,
+      alucinação, tooling, fine-tuning, história L1, PR1/PR4) -- continuam registrados como estão.
+      mcp_validated continua null (conteúdo de curso, mesmo critério da A0).
+      Mapa mental (mapa-mental/data/llm-internals.json) estendido com o ramo da aula A2.
+      Proveniência: learning/l1-moeda-secreta-tokens/ (transcript.json + output.md).
+  - date: "2026-09-12"
+    domain: llm-internals
+    change: "🆕 NOVO DOMÍNIO criado a partir da primeira aula de Layer 1 (Fundamentos de GenAI / GNI Fundamentals, aula A0 - A Engrenagem Invisível)."
+    notes: >
+      Primeira aula do Layer 1 processada. Decisão de criar domínio NOVO em vez de estender
+      `mindset` (Layer 0) ou `genai` (padrões de arquitetura já existente, ShopAgent/dias 3-4):
+      o conteúdo desta aula é MECÂNICA INTERNA do LLM (tokenização, embeddings, atenção, context
+      window, geração, produtização, agentes) -- categoricamente distinto de `genai` (arquitetura
+      de aplicação, RAG pipeline, multi-agent) e de `mindset` (identidade/processo mental). Nota
+      de relação entre os 3 domínios registrada em index.md deste domínio.
+      2 concepts: engrenagem-invisivel-8-estagios.md (o modelo mental central -- os 8 estágios,
+      a virada "caixa preta/oráculo -> sistema de engenharia", tabela de gaps por aula futura
+      L1-L10; confidence 0.85 porque é aula de overview, detalhe técnico de cada estágio vem
+      depois) e tokenizacao-e-economia-de-tokens.md (fato concreto: PT gasta ~3x mais tokens que
+      EN; recomendação de promptar em inglês; "tokens como moeda").
+      1 pattern: estrutura-modulo-gni-fundamentals.md (os 3 chunks do módulo -- modular/narrativa
+      sequencial/mão na massa -- + tabela de roteiro L1-L10 mapeada aos 8 estágios, para rastrear
+      qual aula futura resolve qual gap).
+      status: in_progress (não "complete") -- domínio nasce sabendo que é o primeiro de ~10-11
+      aulas do módulo; index.md tem seção "Gaps" extensa e explícita para não inventar
+      profundidade nos temas ainda não cobertos (atenção, embeddings, reasoning, alucinação,
+      tooling -- todos prometidos para aulas futuras).
+      mcp_validated null pelo mesmo critério do domínio mindset (conteúdo de curso). Nenhum
+      arquivo do ShopAgent foi tocado.
   - date: "2026-09-11"
     domain: mindset
     change: "Correction: gap 'reg' (aula A11, sopa agentes/multiagentes/reg) resolvido como RAG (Retrieval-Augmented Generation) por interpretação do usuário -- provável erro de transcrição de áudio."

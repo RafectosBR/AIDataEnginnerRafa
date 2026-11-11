@@ -1,0 +1,921 @@
+{
+  "metadados": {
+    "titulo_inferido": "Caos vs Ordem: Sua Cheat Sheet de Parâmetros de LLMs — Temperatura, Top-P, Reasoning, JSON Mode e Output Estruturado",
+    "dominio_principal": "Engenharia de Prompt e Configuração de LLMs (Large Language Models)",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de LLMs e APIs de modelos de linguagem",
+      "Familiaridade com conceitos de system prompt e user prompt",
+      "Noções de SQL e geração de código por IA",
+      "Entendimento básico de tokens e sampling"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a configurar parâmetros de LLMs (temperatura, top-P, reasoning effort, JSON mode, max completion tokens, stream) de forma consciente e orientada a casos de uso, entendendo como cada parâmetro altera o comportamento do modelo e qual configuração é ideal para extração de SQL/código, classificação/rotulagem, copywriting criativo e output estruturado em pipelines de dados.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Temperatura (Temperature)",
+      "definicao": "Parâmetro que controla o grau de aleatoriedade/criatividade na geração de tokens por um LLM. Temperatura zero (0) torna o modelo totalmente estrito e determinístico, sempre escolhendo o token de maior probabilidade. Temperatura 0.7 é considerada o 'sweet spot' padrão, equilibrando precisão e fluidez. Temperaturas acima de 1.0 (ex: 1.5) tornam o modelo significativamente mais criativo e imprevisível, podendo gerar saídas bastante diferentes entre execuções.",
+      "importancia": "É o parâmetro mais fundamental para controlar se o output será mais robótico/preciso ou mais criativo/variado. Afeta diretamente a qualidade e consistência do resultado conforme o caso de uso.",
+      "relacoes": ["Top-P", "Reasoning Effort", "JSON Mode", "Output Estruturado", "Max Completion Tokens"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Top-P (Nucleus Sampling)",
+      "definicao": "Parâmetro que controla a diversidade da geração via núcleos de sampling. Top-P = 1 é determinístico (considera todos os tokens com probabilidade acumulada até 100%). Top-P = 0.5 considera apenas os tokens que juntos somam 50% da probabilidade, reduzindo a variedade de saída. Valores menores tornam a saída mais focada e menos diversa.",
+      "importancia": "Permite controlar a diversidade de forma complementar à temperatura. Usado para reduzir alucinações em tarefas que exigem precisão, mantendo estabilidade.",
+      "relacoes": ["Temperatura", "Reasoning Effort"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Max Completion Tokens",
+      "definicao": "Parâmetro que define o número máximo de tokens que o modelo pode gerar como output (resposta). No exemplo da aula, foi configurado para 1024 tokens. Limita o tamanho da resposta gerada.",
+      "importancia": "Controla o custo e o tamanho da resposta. Evita que o modelo gere saídas excessivamente longas.",
+      "relacoes": ["Temperatura", "Reasoning Effort", "Stream"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Reasoning Effort",
+      "definicao": "Parâmetro que controla o esforço de raciocínio do modelo. Quando configurado como 'high', o modelo gasta significativamente mais tempo 'pensando' antes de gerar a resposta final. Isso aumenta o tempo de processamento (thinking time) e pode ou não melhorar a qualidade do output dependendo da tarefa. No exemplo da aula, com reasoning high, o tempo de pensamento foi muito maior e o modelo não conseguiu gerar o resultado no modo JSON.",
+      "importancia": "Permite balancear profundidade de raciocínio versus velocidade de resposta. Útil para tarefas complexas que exigem decomposição em etapas.",
+      "relacoes": ["Temperatura", "Top-P", "JSON Mode", "Max Completion Tokens"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Stream",
+      "definicao": "Parâmetro que permite receber a resposta do modelo em tempo real, token a token, em vez de aguardar a resposta completa. Mencionado como uma das configurações disponíveis no console do GROK.",
+      "importancia": "Melhora a experiência do usuário em aplicações interativas, permitindo visualizar a resposta sendo construída.",
+      "relacoes": ["Max Completion Tokens", "Reasoning Effort"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Conceito auxiliar. Sem essa informação, a resposta ainda é correta, mas menos completa."
+      }
+    },
+    {
+      "conceito": "JSON Mode",
+      "definicao": "Modo de operação no qual o modelo é instruído a retornar a saída em formato JSON estruturado, seguindo um esquema exato definido pelo usuário. No exemplo da aula, o instrutor configurou o JSON mode e obteve um resultado JSON eficiente. Porém, ao ativar reasoning 'high' simultaneamente, o modelo não conseguiu gerar o resultado no formato JSON, gastando muito mais tempo no reasoning do que no output.",
+      "importancia": "Essencial para pipelines de dados onde a saída precisa ser parseada por sistemas downstream. Garante estrutura consistente.",
+      "relacoes": ["Output Estruturado", "Reasoning Effort", "Temperatura"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Output Estruturado",
+      "definicao": "Prática de forçar o modelo a gerar saídas em um esquema predefinido (ex: JSON) para que possam ser consumidas por pipelines de dados. É extremamente recomendado quando se trabalha com pipelines que têm vários downstreams e upstreams conectados e precisam passar informações entre eles.",
+      "importancia": "Garante interoperabilidade entre sistemas. Sem output estruturado, pipelines de dados podem quebrar ao tentar parsear respostas não estruturadas.",
+      "relacoes": ["JSON Mode", "Temperatura", "Pipelines de Dados"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "System Prompt",
+      "definicao": "Mensagem de sistema injetada no início de uma sessão de LLM que define o comportamento padrão do modelo para toda a conversa. No exemplo da aula, o system prompt foi: 'Você é um engenheiro de dados sênior brasileiro, responde em SQL puro, sem explicações, sem markdowns, sem comentários, use sintaxe ANSI para SQL'.",
+      "importancia": "Estabelece o papel, tom e restrições do modelo antes de qualquer interação do usuário. É a primeira camada de controle de comportamento.",
+      "relacoes": ["User Prompt", "Temperatura", "JSON Mode"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "User Prompt",
+      "definicao": "Mensagem enviada pelo usuário ao modelo, contendo a instrução ou pergunta específica. No exemplo da aula, o user prompt foi: 'Escreva uma query SQL para mostrar as vendas totais por região no último trimestre, ordenadas da maior para a menor'.",
+      "importancia": "É a entrada principal do usuário. Combinado com o system prompt, define a tarefa a ser executada.",
+      "relacoes": ["System Prompt", "Temperatura", "Max Completion Tokens"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Role (Papel)",
+      "definicao": "Campo que identifica quem está enviando a mensagem em uma conversa com LLM. Os papéis típicos são 'system' (para o system prompt) e 'user' (para o user prompt). Mencionado na aula como parte da estrutura de chamada: 'você tem a mensagem e você tem a role'.",
+      "importancia": "Estrutura básica de qualquer API de LLM. Sem o role correto, o modelo não interpreta corretamente a origem da mensagem.",
+      "relacoes": ["System Prompt", "User Prompt"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Conceito auxiliar. Sem essa informação, a resposta ainda é correta, mas menos completa."
+      }
+    },
+    {
+      "conceito": "Temperatura Padrão (0.7)",
+      "definicao": "Valor padrão de temperatura na maioria dos LLMs. Considerado o 'sweet spot' por equilibrar precisão e fluidez. No exemplo da aula, com temperatura 0.7, o modelo gerou uma query SQL com 8 linhas, mais sucinta que com temperatura 0, mas não excessivamente criativa.",
+      "importancia": "Serve como ponto de partida para a maioria dos casos de uso. É o valor que a base de treinamento do modelo costuma usar por padrão.",
+      "relacoes": ["Temperatura", "Top-P"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'qual o valor padrão de temperatura?'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "conceito": "Variação por Vendor (OpenAI vs Anthropic/Claude)",
+      "definicao": "As mesmas configurações de parâmetros (temperatura, top-P, etc.) não produzem os mesmos resultados em LLMs de fornecedores diferentes. O instrutor afirma que o Claude (Anthropic) tende a ser 30% mais conservador na mesma temperatura que o ChatGPT (OpenAI). Portanto, é necessário testar e calibrar configurações LLM por LLM.",
+      "importancia": "Evita a suposição equivocada de que configurações são portáveis entre modelos. Exige trabalho de calibração específico por vendor.",
+      "relacoes": ["Temperatura", "Top-P", "Playground", "GROK", "OpenAI", "Anthropic"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'posso usar as mesmas configurações em modelos diferentes?'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "conceito": "Console/Playground do GROK",
+      "definicao": "Interface de playground do modelo GROK que permite configurar system prompt, user prompt, e parâmetros como temperatura, max completion tokens, top-P, reasoning effort e stream. Também oferece visualização de tempo de pensamento (thought time).",
+      "importancia": "Ferramenta prática para testar configurações e entender o comportamento do modelo antes de implementar em produção.",
+      "relacoes": ["System Prompt", "User Prompt", "Temperatura", "Top-P", "Reasoning Effort", "Stream", "JSON Mode"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado de suporte. Nome de ferramenta específica. Útil para contextualizar, mas não responde diretamente a perguntas conceituais."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "O instrutor compara a temperatura 0.7 a um 'sweet spot' — um ponto de equilíbrio ideal, como a temperatura morna da água que não é nem quente nem fria demais. Já a temperatura 1.5 é descrita como 'extrapolar', sugerindo sair da zona de conforto e entrar em território mais caótico/criativo.",
+      "conceito_explicado": "Temperatura e seu impacto na criatividade vs precisão do output",
+      "dominio_fonte": "Sensações físicas de temperatura (morno, quente, frio)",
+      "insight_central": "A temperatura não é binária (criativo vs não-criativo), mas um espectro contínuo onde cada valor tem um efeito distinto e mensurável no comportamento do modelo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta."
+      }
+    },
+    {
+      "analogia": "O instrutor descreve o JSON mode como 'forçar um esquema' e ter um 'pipeline' — comparando a saída estruturada a um cano que conecta vários sistemas (downstreams e upstreams), onde a informação precisa fluir sem vazamentos.",
+      "conceito_explicado": "Output estruturado e JSON mode em pipelines de dados",
+      "dominio_fonte": "Encanamento/plumbing (pipelines físicos)",
+      "insight_central": "Assim como um cano precisa de conexões padronizadas para não vazar, um pipeline de dados precisa de output estruturado para que os sistemas conectados possam trocar informações sem erros de parsing.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta."
+      }
+    },
+    {
+      "analogia": "O instrutor menciona que o Claude tende a ser '30% mais conservador' na mesma temperatura — uma personificação que sugere que cada modelo tem uma 'personalidade' própria que reage diferentemente às mesmas configurações.",
+      "conceito_explicado": "Variação de comportamento entre vendors de LLM",
+      "dominio_fonte": "Comportamento humano (conservador vs ousado)",
+      "insight_central": "Modelos de diferentes vendors não são intercambiáveis em termos de configuração; cada um tem um 'temperamento' próprio que exige calibração específica.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Configuração de system prompt e user prompt no console do GROK para geração de SQL. System: 'Você é um engenheiro de dados sênior brasileiro, responde em SQL puro, sem explicações, sem markdowns, sem comentários, use sintaxe ANSI para SQL'. User: 'Escreva uma query SQL para mostrar as vendas totais por região no último trimestre, ordenadas da maior para a menor'. Configurações iniciais: temperatura 0, max completion tokens 1024, sem reasoning. Resultado: query gerada em 0.2 segundos de thought.",
+      "conceito_ilustrado": "Configuração de system prompt, user prompt e parâmetros básicos para geração de código SQL",
+      "contexto": "Geração de queries SQL para análise de dados de vendas por região",
+      "codigo": "System: Você é um engenheiro de dados sênior brasileiro, responde em SQL puro, sem explicações, sem markdowns, sem comentários, use sintaxe ANSI para SQL\nUser: Escreva uma query SQL para mostrar as vendas totais por região no último trimestre, ordenadas da maior para a menor",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Com temperatura 0.7, o modelo gerou uma query SQL com 8 linhas, mais sucinta que com temperatura 0. O instrutor descreve como 'uma característica certeira', 'o sweet spot', 'algo um pouco mais literalmente sucinto, que é o que a base de treinamento por padrão faz'.",
+      "conceito_ilustrado": "Efeito da temperatura 0.7 no output",
+      "contexto": "Mesma tarefa de geração de SQL, mas com temperatura 0.7",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Com temperatura 1.5, a query gerada foi diferente da anterior. O instrutor comenta: 'a query já foi diferente, tá vendo? Então, obviamente que a temperatura importa em como você recebe esses outputs'.",
+      "conceito_ilustrado": "Efeito da temperatura alta (1.5) no output",
+      "contexto": "Mesma tarefa de geração de SQL, mas com temperatura 1.5",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Com top-P configurado como 0 (ou 0.5, o instrutor menciona ambos), o modelo gerou menos tokens. O instrutor comenta: 'Vejam que a gente tem menos tokens. Sendo tragos aqui que você pode mexer na sua configuração também'.",
+      "conceito_ilustrado": "Efeito do top-P na quantidade de tokens gerados",
+      "contexto": "Mesma tarefa de geração de SQL, mas com top-P reduzido",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Com JSON mode ativado, o instrutor pediu: 'Você é um engenheiro de dados, senão brasileiro? Responda, tal. Vale com essa estrutura exata.' O resultado foi um JSON eficiente. O instrutor comenta: 'Olha só que legal. Eu tenho aqui um resultado JSON. Você viu que foi bem eficiente esse resultado, né?'",
+      "conceito_ilustrado": "JSON mode e output estruturado",
+      "contexto": "Geração de saída em JSON estruturado",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Com reasoning configurado como 'high' e JSON mode ativado, o modelo não conseguiu gerar o resultado no formato JSON. O instrutor comenta: 'a resposta vai demorar consideravelmente mais, e eu não consegui gerar esse cara no prompt de JSON. Deixa eu tirar o JSON aqui, então o generate, para ver se ele vai conseguir gerar. Vejam que eu tenho, olha só, um tempo muito maior de pensamento, e aqui eu pedi o resultado final, e mesmo assim, ele não me conseguiu fazer esse resultado.'",
+      "conceito_ilustrado": "Interação entre reasoning effort alto e JSON mode",
+      "contexto": "Tentativa de combinar reasoning high com JSON mode",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Extração de SQL e código (geração de queries, código-fonte)",
+      "solucao_apresentada": "Usar temperatura 0 ou 0.7 para baixo, e top-P = 1 (determinístico), para reduzir alucinação e trazer determinação ao processo.",
+      "quando_aplicar": "Quando se está gerando SQL, código, ou qualquer output que exija precisão sintática e semântica, onde criatividade é indesejada.",
+      "quando_nao_aplicar": "Quando se deseja gerar múltiplas variações criativas de código ou explorar soluções alternativas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Classificação e rotulagem de dados",
+      "solucao_apresentada": "Usar temperatura um pouco maior (acima de 0.7) e top-P = 1, para ser estável e 'depotente' e ideal. O instrutor explica: 'eu tenho que ter, não uma criatividade, mas eu tenho que ter um entendimento um pouco maior dos tokens e realmente fazer um reasoning em cima disso, mesmo que pequeno'.",
+      "quando_aplicar": "Quando se está classificando ou rotulando dados, onde é necessário um entendimento mais profundo dos tokens e um reasoning mínimo, mas sem criatividade excessiva.",
+      "quando_nao_aplicar": "Quando a classificação exige precisão absoluta e determinismo total (aí temperatura 0 seria melhor).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Geração criativa de copywriting",
+      "solucao_apresentada": "Usar temperatura 0.7 a 1, e top-P = 0.9, para ter uma variedade controlada de menos registros, evitar texto robótico. O instrutor explica: 'você traz esses tokens mais para perto da temperatura, para que ele possa, literalmente, gerar algo que não seja tão robótico'.",
+      "quando_aplicar": "Quando se está gerando textos criativos, copywriting, conteúdo de marketing, onde variedade e naturalidade são desejadas.",
+      "quando_nao_aplicar": "Quando se precisa de precisão factual ou consistência absoluta entre execuções.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Output estruturado em pipelines de dados",
+      "solucao_apresentada": "Usar JSON Mode On e temperatura 0. O instrutor explica: 'aqui você força um esquema e você tem um pipeline. Então, toda vez que você trabalhar com um pipeline de dados, que você tem vários downstreams e upstreams conectados e você precisa passar informações entre eles, é extremamente recomendado que você utilize um Output estruturado'.",
+      "quando_aplicar": "Quando se está trabalhando com pipelines de dados que conectam múltiplos sistemas (downstreams e upstreams) e precisam passar informações entre eles de forma confiável.",
+      "quando_nao_aplicar": "Quando a saída é apenas para consumo humano e não precisa ser parseada por outros sistemas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Escolha do valor de temperatura para geração de SQL/código",
+      "opcao_a": "Temperatura 0 (totalmente estrito, determinístico)",
+      "opcao_b": "Temperatura 0.7 (padrão, sweet spot)",
+      "criterio_de_escolha": "Nível de precisão e consistência desejado. Temperatura 0 para máxima precisão, 0.7 para equilíbrio.",
+      "recomendacao_do_instrutor": "Temperatura 0 ou 0.7 para baixo, com top-P = 1, para reduzir alucinação e trazer determinação.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha do valor de temperatura para classificação/rotulagem",
+      "opcao_a": "Temperatura 0 (determinístico)",
+      "opcao_b": "Temperatura um pouco maior que 0.7 (mais entendimento, menos criatividade)",
+      "criterio_de_escolha": "Necessidade de entendimento dos tokens e reasoning mínimo, sem criatividade.",
+      "recomendacao_do_instrutor": "Temperatura um pouco maior, com top-P = 1, para ser estável e ideal.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha do valor de temperatura para copywriting criativo",
+      "opcao_a": "Temperatura 0.7 (equilíbrio)",
+      "opcao_b": "Temperatura 1 (máxima criatividade)",
+      "criterio_de_escolha": "Nível de variedade e naturalidade desejado no texto.",
+      "recomendacao_do_instrutor": "Temperatura 0.7 a 1, com top-P = 0.9, para variedade controlada e evitar texto robótico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha entre usar JSON mode ou não em pipelines de dados",
+      "opcao_a": "JSON Mode Off (saída livre)",
+      "opcao_b": "JSON Mode On (saída estruturada)",
+      "criterio_de_escolha": "Necessidade de interoperabilidade entre sistemas em um pipeline de dados.",
+      "recomendacao_do_instrutor": "JSON Mode On e temperatura 0. 'É extremamente recomendado que você utilize um Output estruturado'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha entre usar reasoning effort alto ou baixo",
+      "opcao_a": "Reasoning Effort low/off (resposta mais rápida e direta)",
+      "opcao_b": "Reasoning Effort high (resposta mais lenta, com mais 'pensamento')",
+      "criterio_de_escolha": "Complexidade da tarefa e necessidade de decomposição em etapas. No exemplo, reasoning high com JSON mode falhou.",
+      "recomendacao_do_instrutor": "Depende da tarefa. Para tarefas simples, reasoning baixo. Para tarefas complexas que exigem decomposição, reasoning alto. Cuidado ao combinar reasoning high com JSON mode.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha entre reutilizar configurações entre vendors ou calibrar por vendor",
+      "opcao_a": "Reutilizar as mesmas configurações em todos os LLMs",
+      "opcao_b": "Testar e calibrar configurações LLM por LLM",
+      "criterio_de_escolha": "Diferenças de comportamento entre vendors (ex: Claude 30% mais conservador que ChatGPT na mesma temperatura).",
+      "recomendacao_do_instrutor": "Testar e calibrar por vendor. 'Isso é uma coisa que você vai fazer de LLM por LLM. É um trabalho que você vai ter que fazer realmente nesse processo'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Assumir que as mesmas configurações de parâmetros produzem os mesmos resultados em LLMs de vendors diferentes",
+      "por_que_acontece": "Os vendors treinam seus modelos de forma diferente, resultando em comportamentos distintos para os mesmos valores de temperatura, top-P, etc.",
+      "como_evitar": "Testar e calibrar as configurações LLM por LLM. Não copiar e colar configurações entre ChatGPT, Claude, GROK, etc.",
+      "como_identificar": "Quando o output de um modelo com temperatura X é muito diferente do output de outro modelo com a mesma temperatura X.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Usar reasoning effort 'high' junto com JSON mode sem testar",
+      "por_que_acontece": "O alto esforço de raciocínio pode consumir tempo e recursos que interferem na capacidade do modelo de gerar o output no formato JSON solicitado.",
+      "como_evitar": "Testar a combinação de reasoning high com JSON mode antes de usar em produção. Se necessário, reduzir o reasoning ou desativar o JSON mode temporariamente.",
+      "como_identificar": "O modelo gasta muito mais tempo no reasoning e não consegue entregar o output no formato JSON esperado.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Usar temperatura alta para tarefas que exigem precisão (SQL, código, dados factuais)",
+      "por_que_acontece": "Temperaturas altas aumentam a aleatoriedade e a criatividade, o que é indesejado quando se precisa de precisão sintática e semântica.",
+      "como_evitar": "Para extração de SQL e código, usar temperatura 0 ou 0.7 para baixo, e top-P = 1.",
+      "como_identificar": "Queries SQL com sintaxe incorreta, código com erros, ou respostas factuais inconsistentes entre execuções.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "A escolha dos parâmetros deve ser orientada pelo caso de uso",
+      "justificativa": "Diferentes tarefas exigem diferentes níveis de criatividade, precisão, estrutura e profundidade de raciocínio. Não existe uma configuração única ideal para tudo.",
+      "exemplos_de_aplicacao": [
+        "Extração de SQL/código: temperatura 0 ou 0.7 para baixo, top-P = 1",
+        "Classificação/rotulagem: temperatura um pouco maior, top-P = 1",
+        "Copywriting criativo: temperatura 0.7 a 1, top-P = 0.9",
+        "Output estruturado: JSON Mode On, temperatura 0"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "As configurações de parâmetros não são portáveis entre vendors de LLM",
+      "justificativa": "Cada vendor treina seu modelo de forma diferente, resultando em comportamentos distintos para os mesmos valores de parâmetros. O Claude (Anthropic) tende a ser 30% mais conservador que o ChatGPT (OpenAI) na mesma temperatura.",
+      "exemplos_de_aplicacao": [
+        "Testar e calibrar configurações LLM por LLM",
+        "Não assumir que temperatura 0.7 no ChatGPT terá o mesmo efeito no Claude",
+        "Usar playgrounds (GROK, OpenAI) para testar configurações antes de implementar"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Em pipelines de dados, sempre usar output estruturado (JSON Mode) com temperatura 0",
+      "justificativa": "Pipelines de dados conectam múltiplos sistemas (downstreams e upstreams) que precisam trocar informações de forma confiável. Output não estruturado pode quebrar o parsing e causar falhas em cascata.",
+      "exemplos_de_aplicacao": [
+        "Integração entre sistemas de análise de dados",
+        "Passagem de informações entre etapas de um pipeline de ETL",
+        "Comunicação entre agentes de IA"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Temperatura 0.7 é o sweet spot padrão para a maioria dos casos de uso",
+      "justificativa": "Equilibra precisão e fluidez. É o valor que a base de treinamento do modelo costuma usar por padrão, gerando saídas sucintas e certeiras sem ser excessivamente criativas ou excessivamente rígidas.",
+      "exemplos_de_aplicacao": [
+        "Geração de texto em geral",
+        "Ponto de partida para calibração de outras tarefas",
+        "Tarefas que não exigem criatividade máxima nem precisão absoluta"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Top-P = 1 é recomendado para tarefas que exigem determinação e redução de alucinação",
+      "justificativa": "Top-P = 1 considera todos os tokens com probabilidade acumulada até 100%, tornando o processo mais determinístico e reduzindo a chance de alucinações.",
+      "exemplos_de_aplicacao": [
+        "Extração de SQL e código",
+        "Classificação e rotulagem de dados",
+        "Tarefas que exigem estabilidade e precisão"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Você é um engenheiro de dados sênior brasileiro, responde em SQL puro, sem explicações, sem markdowns, sem comentários, use sintaxe ANSI para SQL",
+      "contexto": "System prompt configurado no console do GROK para geração de SQL",
+      "insight": "Exemplo claro de como um system prompt pode restringir o formato e o tom da resposta, forçando o modelo a agir como um especialista e evitando formatação indesejada.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Escreva uma query SQL para mostrar as vendas totais por região no último trimestre, ordenadas da maior para a menor",
+      "contexto": "User prompt usado no exemplo de geração de SQL",
+      "insight": "Exemplo de instrução clara e específica para geração de código, incluindo agrupamento, ordenação e período.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Temperatura mais alta levou ainda mais uma característica certeira, porque o 0.7 traz uma temperatura que é o sweet spot para a gente",
+      "contexto": "Discussão sobre o efeito da temperatura 0.7 na geração de SQL",
+      "insight": "Reforça que 0.7 é o ponto de equilíbrio ideal, produzindo saídas sucintas e certeiras.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Olha só o JSON mode que legal. Então, no JSON mode eu posso chegar aqui, por exemplo, e pedir isso aqui, ó. Você é um engenheiro de dados, senão brasileiro? Responda, tal. Vale com essa estrutura exata",
+      "contexto": "Demonstração do JSON mode no console do GROK",
+      "insight": "Mostra como o JSON mode permite forçar um esquema exato de saída, essencial para pipelines de dados.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "É extremamente recomendado que você utilize um Output estruturado",
+      "contexto": "Recomendação sobre pipelines de dados",
+      "insight": "Reforça a importância de output estruturado para interoperabilidade entre sistemas em pipelines.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "O Claude tende a ser 30% mais conservador na mesma temperatura",
+      "contexto": "Discussão sobre diferenças entre vendors de LLM",
+      "insight": "Quantifica a diferença de comportamento entre Claude e ChatGPT, reforçando a necessidade de calibração por vendor.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "As mesmas configurações não vão querer dizer mesmos resultados. Então, você tem que testar. Isso é uma coisa que você vai fazer de LLM por LLM",
+      "contexto": "Discussão sobre variação entre vendors",
+      "insight": "Reforça a regra de ouro: não copiar e colar configurações entre modelos; testar e calibrar individualmente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Pode ficar tranquilo que ao longo dos workshops, a gente vai ver isso na prática, configurações, a gente vai passar por GIF, N8n, a gente vai passar por todas as ferramentas em que a gente vai embutir essas características aqui",
+      "contexto": "Encerramento da aula, mencionando workshops futuros",
+      "insight": "Indica que o conteúdo será aprofundado em workshops práticos com ferramentas como GIF e N8n.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que acontece se eu usar temperatura 0 para geração de SQL?",
+      "resposta": "Com temperatura 0, o modelo fica totalmente estrito e determinístico. No exemplo da aula, gerou uma query SQL em 0.2 segundos de thought, sem criatividade.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "O que acontece se eu usar temperatura 1.5 para geração de SQL?",
+      "resposta": "A query gerada foi diferente da anterior. O instrutor comenta: 'a query já foi diferente, tá vendo? Então, obviamente que a temperatura importa em como você recebe esses outputs'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "O que é top-P e como ele afeta a saída?",
+      "resposta": "Top-P controla a diversidade via núcleos de sampling. Top-P = 1 é determinístico. Top-P = 0.5 considera metade dos tokens. Valores menores reduzem a diversidade e a quantidade de tokens gerados.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "O que é JSON mode e quando usá-lo?",
+      "resposta": "JSON mode é um modo que força o modelo a retornar a saída em formato JSON estruturado. Deve ser usado em pipelines de dados, onde múltiplos sistemas precisam trocar informações de forma confiável. Recomenda-se usar com temperatura 0.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "O que acontece se eu combinar reasoning effort 'high' com JSON mode?",
+      "resposta": "No exemplo da aula, o modelo gastou muito mais tempo no reasoning e não conseguiu gerar o resultado no formato JSON. O instrutor teve que desativar o JSON mode para ver se o modelo conseguia gerar o resultado final.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Posso usar as mesmas configurações de parâmetros em LLMs de vendors diferentes?",
+      "resposta": "Não. As mesmas configurações não produzem os mesmos resultados em LLMs de vendors diferentes. O Claude (Anthropic) tende a ser 30% mais conservador que o ChatGPT (OpenAI) na mesma temperatura. É necessário testar e calibrar LLM por LLM.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Qual configuração de temperatura e top-P é recomendada para extração de SQL e código?",
+      "resposta": "Temperatura 0 ou 0.7 para baixo, e top-P = 1 (determinístico), para reduzir alucinação e trazer determinação ao processo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Qual configuração de temperatura e top-P é recomendada para classificação e rotulagem de dados?",
+      "resposta": "Temperatura um pouco maior (acima de 0.7), e top-P = 1, para ser estável e ideal, permitindo um entendimento maior dos tokens e um reasoning mínimo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Qual configuração de temperatura e top-P é recomendada para geração criativa de copywriting?",
+      "resposta": "Temperatura 0.7 a 1, e top-P = 0.9, para ter uma variedade controlada de menos registros e evitar texto robótico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Qual configuração é recomendada para output estruturado em pipelines de dados?",
+      "resposta": "JSON Mode On e temperatura 0. Isso força um esquema e garante interoperabilidade entre sistemas downstream e upstream.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "GROK (console/playground)",
+      "como_se_relaciona": "Ferramenta usada pelo instrutor para demonstrar a configuração de parâmetros e testar diferentes valores em tempo real.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "OpenAI (ChatGPT, playground)",
+      "como_se_relaciona": "Mencionado como vendor de LLM com comportamento distinto do Claude. O playground da OpenAI também permite testar configurações.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Anthropic (Claude)",
+      "como_se_relaciona": "Mencionado como vendor de LLM que tende a ser 30% mais conservador que o ChatGPT na mesma temperatura.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "GIF (ferramenta)",
+      "como_se_relaciona": "Mencionada como uma das ferramentas que serão usadas nos workshops para embutir as configurações discutidas.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "N8n (ferramenta)",
+      "como_se_relaciona": "Mencionada como uma das ferramentas que serão usadas nos workshops para embutir as configurações discutidas.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "SQL ANSI",
+      "como_se_relaciona": "Sintaxe recomendada no system prompt para geração de queries SQL.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Configuração e teste de parâmetros no console do GROK",
+      "passos": [
+        {"ordem": 1, "acao": "Abrir o console/playground do GROK", "resultado_esperado": "Interface com campos para system prompt, user prompt e configurações"},
+        {"ordem": 2, "acao": "Inserir o system prompt desejado (ex: engenheiro de dados sênior brasileiro, SQL puro, sem explicações)", "resultado_esperado": "Comportamento padrão do modelo definido para a sessão"},
+        {"ordem": 3, "acao": "Inserir o user prompt (ex: query SQL para vendas totais por região no último trimestre)", "resultado_esperado": "Instrução específica enviada ao modelo"},
+        {"ordem": 4, "acao": "Configurar temperatura (ex: 0, 0.7, 1.5)", "resultado_esperado": "Nível de criatividade/aleatoriedade definido"},
+        {"ordem": 5, "acao": "Configurar max completion tokens (ex: 1024)", "resultado_esperado": "Limite de tamanho da resposta definido"},
+        {"ordem": 6, "acao": "Configurar top-P (ex: 1, 0.5, 0)", "resultado_esperado": "Nível de diversidade via nucleus sampling definido"},
+        {"ordem": 7, "acao": "Configurar reasoning effort (ex: off, high)", "resultado_esperado": "Nível de esforço de raciocínio definido"},
+        {"ordem": 8, "acao": "Ativar ou desativar JSON mode", "resultado_esperado": "Formato de saída (JSON estruturado ou livre) definido"},
+        {"ordem": 9, "acao": "Executar (generate/run)", "resultado_esperado": "Modelo gera a resposta com as configurações definidas"},
+        {"ordem": 10, "acao": "Observar o tempo de pensamento (thought time) e o resultado", "resultado_esperado": "Compreensão de como os parâmetros afetaram o output"}
+      ],
+      "observacoes": "O processo é iterativo: o instrutor testa diferentes valores de temperatura (0, 0.7, 1.5), top-P (1, 0.5), reasoning (off, high) e JSON mode (on/off) para demonstrar o impacto de cada parâmetro.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxos são sequências acionáveis. Devem ser recuperados e posicionados no início."
+      }
+    },
+    {
+      "nome_do_processo": "Definição de configurações ideais por caso de uso",
+      "passos": [
+        {"ordem": 1, "acao": "Identificar o caso de uso (extração de SQL/código, classificação/rotulagem, copywriting criativo, output estruturado)", "resultado_esperado": "Caso de uso definido"},
+        {"ordem": 2, "acao": "Consultar a cheat sheet de parâmetros para o caso de uso", "resultado_esperado": "Valores recomendados de temperatura e top-P identificados"},
+        {"ordem": 3, "acao": "Aplicar as configurações no console/playground", "resultado_esperado": "Parâmetros configurados"},
+        {"ordem": 4, "acao": "Testar e validar o output", "resultado_esperado": "Output alinhado com as expectativas do caso de uso"},
+        {"ordem": 5, "acao": "Se necessário, ajustar os parâmetros e repetir o teste", "resultado_esperado": "Configuração otimizada para o caso de uso"}
+      ],
+      "observacoes": "A cheat sheet final apresentada na aula resume as recomendações para cada caso de uso. É importante lembrar que as configurações não são portáveis entre vendors e devem ser testadas LLM por LLM.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxos são sequências acionáveis. Devem ser recuperados e posicionados no início."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como exatamente o reasoning effort 'high' interfere na capacidade do modelo de gerar JSON? (O instrutor observou o problema, mas não explicou o mecanismo subjacente.)",
+    "Quais são os valores exatos de temperatura recomendados para classificação/rotulagem? (O instrutor disse 'um pouquinho maior' e 'acima de 0.7', mas não especificou um valor exato.)",
+    "Como testar e calibrar configurações para outros vendors além de GROK, OpenAI e Anthropic?",
+    "Qual é o impacto do parâmetro 'stream' na qualidade da resposta? (Foi mencionado, mas não demonstrado.)",
+    "Como funcionam os workshops práticos com GIF e N8n mencionados no final da aula?",
+    "Existe alguma recomendação de configuração para tarefas de resumo ou sumarização? (Não foi abordado na aula.)",
+    "Como o top-P se comporta em valores intermediários (ex: 0.7, 0.8) para diferentes casos de uso?"
+  ],
+  "resumo_denso": "Esta aula apresenta uma cheat sheet de parâmetros de LLMs, demonstrando no console do GROK como temperatura, top-P, max completion tokens, reasoning effort, stream e JSON mode alteram o comportamento do modelo. O instrutor configura um system prompt (engenheiro de dados sênior brasileiro, SQL puro, sem explicações) e um user prompt (query SQL para vendas por região no último trimestre) e testa diferentes valores: temperatura 0 (estrito, 0.2s de thought), 0.7 (sweet spot, 8 linhas, sucinto) e 1.5 (query diferente, mais criativa); top-P 1 (determinístico) e 0.5 (menos tokens); JSON mode (saída JSON eficiente) e reasoning high (muito mais tempo de pensamento, falha ao gerar JSON). A cheat sheet final recomenda: extração de SQL/código → temperatura 0 ou 0.7 para baixo, top-P 1; classificação/rotulagem → temperatura um pouco maior, top-P 1; copywriting criativo → temperatura 0.7 a 1, top-P 0.9; output estruturado → JSON Mode On, temperatura 0. O instrutor enfatiza que as configurações não são portáveis entre vendors (Claude é 30% mais conservador que ChatGPT na mesma temperatura) e que é necessário testar LLM por LLM.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG."
+  }
+}

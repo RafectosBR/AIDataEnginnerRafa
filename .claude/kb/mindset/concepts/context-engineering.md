@@ -1,10 +1,11 @@
 # Context Engineering (introdução)
 
 > **Purpose**: Registrar o conceito de Context Engineering como apresentado na aula A5 -- o
-> "multiplicador de força" acima do prompt. O **detalhamento prático é território do Layer 1**;
-> este arquivo é a introdução do mindset + ponte para lá.
+> "multiplicador de força" acima do prompt. **O domínio dedicado já nasceu**:
+> `.claude/kb/context-engineering/` (Layer 1, módulo "De Prompt Engineering a Context
+> Engineering") -- este arquivo fica como a introdução feita no mindset + ponte para lá.
 > **Confidence**: 0.70 -- a aula A5 introduz o conceito e sua importância, mas explicitamente
-> adia o "como fazer" para o Layer 1. Gap registrado em `../index.md`.
+> adia o "como fazer" para o Layer 1 -- que já começou a ser processado (2026-10-20).
 > **MCP Validated**: N/A -- ver nota em `../index.md`.
 
 ## Overview
@@ -43,24 +44,36 @@ momento) que faz o modelo responder com precisão.
   [Análise Sistêmica de 3 perguntas](../patterns/analise-sistemica-3-perguntas.md) produz a
   documentação estruturada que um agente consome.
 
-## Gap Explícito (não inventar)
-
-A própria aula adia o detalhamento:
+## O Layer 1 Já Chegou (2026-10-20)
 
 > "Quando a gente entrar no Layer 1, você vai entender isso aqui."
 
-Perguntas em aberto, a resolver quando a aula de Layer 1 sobre Context Engineering for processada:
+A previsão se confirmou: o módulo "De Prompt Engineering a Context Engineering" começou a ser
+processado, e o domínio `.claude/kb/context-engineering/` nasceu. O que a A5 chamava de "os três
+eixos" (informação certa, formato certo, momento certo) corresponde, em termos mais precisos do
+Layer 1, aos [5 Componentes da Engenharia de
+Contexto](../../context-engineering/concepts/cinco-componentes-da-engenharia-de-contexto.md)
+(instruções, retrieval, memória, ferramentas, schema de saída) -- uma versão mais granular do
+mesmo framework.
 
-- Como montar o contexto na prática -- estrutura, ferramentas, técnicas de retrieval?
-- Como o "momento certo" é gerenciado (janela de contexto, ordem, compactação)?
-- Qual a relação com RAG, memória de agente e MCP?
+Perguntas que a A5 deixou abertas, e onde elas estão agora:
 
-Quando o Layer 1 cobrir o tema, provavelmente nasce um domínio próprio
-(`.claude/kb/context-engineering/`) -- este arquivo então vira ponteiro para lá, ou seu conteúdo
-migra. Até isso acontecer, ele fica aqui como a introdução feita no mindset.
+- Como montar o contexto na prática? → parcialmente resolvido pelo framework de 5 componentes;
+  a mecânica fina (Progressive Disclosure, LLMS OS) ainda é gap explícito **naquele** domínio.
+- Como o "momento certo" é gerenciado? → ver [Context Rot](../../context-engineering/concepts/context-rot.md)
+  e, no domínio `llm-internals`, Lost in the Middle / Context Rotten (mesmo fenômeno, nomes
+  diferentes de aulas diferentes).
+- Qual a relação com RAG, memória de agente e MCP? → RAG e memória já têm mecanismo documentado
+  em `llm-internals` (embeddings-similaridade-e-rag.md, limitacoes-fundamentais-e-memoria.md);
+  MCP continua sem cobertura em nenhum domínio até agora.
+
+Este arquivo permanece como a introdução do **mindset** (o "por quê" da virada de prioridade);
+o "como fazer" vive agora em `context-engineering/`, não aqui -- não duplicar.
 
 ## Related
 
 - [Do Vibe Coding ao Spec-Driven](vibe-coding-ao-spec-driven.md)
 - [Especificação de Alta Qualidade](especificacao-de-alta-qualidade.md)
 - [Governança e Pilares de Produção](governanca-e-pilares-producao.md) -- Engenharia de Contexto como pilar Day One
+- KB `context-engineering`: [Os 5 Componentes da Engenharia de Contexto](../../context-engineering/concepts/cinco-componentes-da-engenharia-de-contexto.md) --
+  o detalhamento prático que este arquivo prometia

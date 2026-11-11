@@ -1,0 +1,390 @@
+{
+  "metadados": {
+    "titulo_inferido": "Tokenomics na Prática: Tokenização, Custos e Otimização de Prompts para LLMs",
+    "dominio_principal": "Engenharia de Conhecimento / LLMs / Tokenização / Otimização de Custos",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de LLMs (Large Language Models)",
+      "Noção de tokens e tokenização",
+      "Familiaridade com prompts e system prompts",
+      "Conceitos básicos de JSON e SQL",
+      "Noção de custos de API de LLMs"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a entender como a tokenização impacta custos e performance em aplicações com LLMs, saber usar ferramentas de tokenização (tokenizer.vcweb), interpretar a quebra de tokens em diferentes idiomas e formatos (português, inglês, JSON, SQL), calcular custos de processamento em escala enterprise e aplicar boas práticas de otimização como uso de system prompts em inglês, RAG e bases vetoriais."
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Token",
+      "definicao": "Unidade mínima de texto que um modelo de linguagem processa. Um token pode ser uma palavra inteira, parte de uma palavra, um caractere especial, um espaço ou uma combinação de caracteres. Cada modelo possui seu próprio tokenizer, que define como o texto é dividido em tokens.",
+      "importancia": "Os tokens são a base do custo e da performance em LLMs. Quanto mais tokens uma mensagem possui, mais caro é processá-la e mais lento pode ser o processamento. Entender tokenização permite otimizar custos e melhorar a eficiência de aplicações.",
+      "relacoes": ["Tokenizer", "Tokenomics", "Custo por token", "Embeddings", "System Prompt"]
+    },
+    {
+      "conceito": "Tokenizer",
+      "definicao": "Algoritmo ou ferramenta que divide um texto em tokens. Diferentes modelos (GPT-4, Claude, etc.) utilizam tokenizers distintos, o que significa que o mesmo texto pode ser dividido em quantidades diferentes de tokens dependendo do modelo. O tokenizer.vcweb é uma ferramenta que permite visualizar essa divisão.",
+      "importancia": "Cada tokenizer tem comportamento próprio. Escolher o tokenizer correto ou entender como um modelo tokeniza um texto permite prever custos e otimizar prompts. Modelos mais recentes, treinados massivamente em português, tokenizam melhor esse idioma.",
+      "relacoes": ["Token", "CLKBase", "GPT-4WOW", "Modelos de linguagem"]
+    },
+    {
+      "conceito": "Tokenomics",
+      "definicao": "Termo que combina 'token' e 'economics', referindo-se ao estudo e à gestão dos custos associados ao uso de tokens em LLMs. Envolve calcular quanto custa processar determinada quantidade de texto, considerando entrada (input) e saída (output), e como otimizar esses custos em escala.",
+      "importancia": "Em aplicações enterprise, os custos com tokens podem escalar rapidamente. Entender tokenomics permite tomar decisões arquiteturais (como usar RAG, bases vetoriais, system prompts em inglês) que reduzem custos significativamente.",
+      "relacoes": ["Token", "Custo por token", "RAG", "Base vetorial", "System Prompt"]
+    },
+    {
+      "conceito": "System Prompt",
+      "definicao": "Instrução inicial fornecida a um LLM que define seu contexto, papel e comportamento antes de receber a pergunta do usuário. Funciona como uma configuração persistente que molda as respostas do modelo.",
+      "importancia": "Um system prompt bem elaborado melhora a qualidade e o determinismo das respostas. Além disso, a escolha do idioma do system prompt (português vs. inglês) impacta diretamente o custo, pois o português consome mais tokens que o inglês.",
+      "relacoes": ["Token", "Tokenomics", "Prompt engineering", "Custo por token"]
+    },
+    {
+      "conceito": "Custo por token",
+      "definicao": "Valor monetário cobrado pelo processamento de cada token por um LLM. Geralmente dividido em custo de entrada (input) e custo de saída (output). Por exemplo, US$ 2,50 por milhão de tokens de entrada.",
+      "importancia": "É a métrica central para calcular o custo total de uma aplicação. Permite estimar gastos diários, mensais e anuais, e justifica decisões de otimização como uso de RAG e prompts em inglês.",
+      "relacoes": ["Token", "Tokenomics", "System Prompt", "RAG"]
+    },
+    {
+      "conceito": "JSON como formato denso e previsível",
+      "definicao": "JSON (JavaScript Object Notation) é um formato de dados estruturado que utiliza aspas duplas, colchetes, chaves e outros caracteres especiais. Em tokenização, esses caracteres são vistos com muita frequência pelo modelo, resultando em uma representação mais densa (aproximadamente 0.3 token por caractere).",
+      "importancia": "JSON é o formato mais comum de saída de LLMs em aplicações reais. Apesar de denso, seu uso é recomendado porque produz resultados mais determinísticos e previsíveis, facilitando a integração com sistemas.",
+      "relacoes": ["Token", "Tokenomics", "SQL", "Output determinístico"]
+    },
+    {
+      "conceito": "SQL como formato denso",
+      "definicao": "SQL (Structured Query Language) é uma linguagem de consulta estruturada que, assim como JSON, possui alta densidade de tokens por caractere (aproximadamente 0.3 token por caractere) devido à frequência de palavras-chave e símbolos.",
+      "importancia": "Assim como JSON, SQL é um formato comum em aplicações enterprise e se beneficia da tokenização densa e previsível.",
+      "relacoes": ["Token", "JSON", "Tokenomics"]
+    },
+    {
+      "conceito": "RAG (Retrieval-Augmented Generation)",
+      "definicao": "Técnica que combina um modelo de linguagem com um sistema de recuperação de informação (geralmente uma base vetorial). Em vez de enviar todos os documentos para o LLM, o RAG recupera apenas os trechos relevantes e os injeta no prompt, reduzindo drasticamente a quantidade de tokens processados.",
+      "importancia": "É a principal estratégia para reduzir custos em aplicações que precisam consultar grandes volumes de documentos. Evita enviar milhares de tokens desnecessários a cada consulta.",
+      "relacoes": ["Tokenomics", "Base vetorial", "Embeddings", "Custo por token"]
+    },
+    {
+      "conceito": "Base vetorial",
+      "definicao": "Estrutura de armazenamento que guarda representações vetoriais (embeddings) de documentos ou trechos de texto. Permite busca semântica eficiente, recuperando informações relevantes com base na similaridade entre vetores.",
+      "importancia": "É o componente central do RAG. Ao armazenar embeddings em vez de texto bruto, permite recuperar apenas o necessário, reduzindo o número de tokens enviados ao LLM e, consequentemente, o custo.",
+      "relacoes": ["RAG", "Embeddings", "Tokenomics"]
+    },
+    {
+      "conceito": "Embeddings",
+      "definicao": "Representações vetoriais densas de texto, capturando significado semântico. Palavras ou frases similares têm vetores próximos no espaço vetorial. Serão abordados em detalhe na próxima aula.",
+      "importancia": "São a base para busca semântica e RAG. Permitem que sistemas encontrem informações relevantes sem depender de correspondência exata de palavras.",
+      "relacoes": ["Base vetorial", "RAG", "Token"]
+    },
+    {
+      "conceito": "Tokenização em português vs. inglês",
+      "definicao": "Devido ao treinamento massivo em inglês, os tokenizers tendem a dividir palavras em português em mais tokens do que em inglês. Por exemplo, 'São Paulo' gera 3 tokens, enquanto 'New York' gera 2. Palavras com terminações frequentes como 'ão' podem ser quebradas.",
+      "importancia": "Textos em português custam mais caro para processar do que os mesmos textos em inglês. Isso impacta diretamente o custo de aplicações e justifica o uso de system prompts em inglês e outras otimizações.",
+      "relacoes": ["Token", "Tokenizer", "Tokenomics", "System Prompt"]
+    },
+    {
+      "conceito": "Diferença entre modelos de tokenização",
+      "definicao": "Modelos mais recentes, como GPT-4WOW, possuem tokenizers mais eficientes para português, reduzindo a quantidade de tokens em relação a modelos antigos. Por exemplo, a palavra 'tokenização' pode custar 3 tokens em um modelo antigo e 2 no novo.",
+      "importancia": "Escolher um modelo com tokenizer mais eficiente para o idioma alvo pode reduzir custos significativamente em escala.",
+      "relacoes": ["Tokenizer", "Token", "Tokenomics", "GPT-4WOW"]
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Comparação entre 'São Paulo' (3 tokens) e 'New York' (2 tokens) para ilustrar tokenomics.",
+      "conceito_explicado": "Tokenização desigual entre idiomas e seu impacto no custo.",
+      "dominio_fonte": "Geografia / Cidades",
+      "insight_central": "Mesmo conceito (cidade) tem custo diferente dependendo do idioma, revelando que o treinamento do modelo influencia diretamente a economia de tokens."
+    },
+    {
+      "analogia": "Comparação entre 'Engenharia de Dados' (6 tokens) e 'Data Engineering' (2 tokens).",
+      "conceito_explicado": "Diferença de tokenização entre português e inglês para termos técnicos.",
+      "dominio_fonte": "Engenharia de Dados / Termos técnicos",
+      "insight_central": "Termos técnicos em português podem custar 3x mais tokens que em inglês, reforçando a vantagem de usar inglês em prompts e system prompts."
+    },
+    {
+      "analogia": "JSON como 'cuspir' informações na vida real.",
+      "conceito_explicado": "JSON é o formato mais comum de saída de LLMs em aplicações reais.",
+      "dominio_fonte": "Desenvolvimento de software / Integração de sistemas",
+      "insight_central": "Apesar de denso, JSON é inevitável e desejável porque produz resultados previsíveis e determinísticos."
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Uso do tokenizer.vcweb para visualizar a tokenização de 'São Paulo' (3 tokens: S, A1, Paulo) e 'New York' (2 tokens).",
+      "conceito_ilustrado": "Tokenização e diferença entre idiomas.",
+      "contexto": "Aula prática com ferramenta online.",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Tokenização de 'Engenharia de Dados' (6 tokens: em, em, a, ria, d, a, dados) vs. 'Data Engineering' (2 tokens).",
+      "conceito_ilustrado": "Impacto do idioma na quantidade de tokens.",
+      "contexto": "Comparação de termos técnicos.",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Tokenização de um JSON com 31 tokens, incluindo aspas duplas e colchetes.",
+      "conceito_ilustrado": "Densidade de tokens em JSON e sua frequência em aplicações reais.",
+      "contexto": "Exemplo de saída típica de LLM.",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Adição de system prompt: 'Você é um assistente especializado em engenharia de dados. Responda em português técnico mencionando ferramentas como Spark, Databricks e DBT quando apropriado.'",
+      "conceito_ilustrado": "System prompt e seu impacto no custo.",
+      "contexto": "Configuração de um assistente especializado.",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Cálculo de custo: 10.000 documentos/dia × 500 tokens = 5.000.000 tokens/dia. Custo de entrada: US$ 2,50/milhão. Resultado: US$ 12,50/dia × 30 = US$ 375/mês × 5,5 = US$ 1.893/ano (apenas input).",
+      "conceito_ilustrado": "Tokenomics e cálculo de custos em escala.",
+      "contexto": "Simulação de custo enterprise.",
+      "codigo": ""
+    },
+    {
+      "exemplo": "Comparação da palavra 'tokenização' em modelo antigo (3 tokens) vs. GPT-4WOW (2 tokens).",
+      "conceito_ilustrado": "Evolução dos tokenizers e redução de custos.",
+      "contexto": "Demonstração no tokenizer.vcweb.",
+      "codigo": ""
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Aplicação enterprise que processa 10.000 documentos por dia.",
+      "solucao_apresentada": "Não enviar todos os documentos diretamente ao LLM. Criar um sistema de arquivos, usar RAG e base vetorial para recuperar apenas trechos relevantes, reduzindo tokens.",
+      "quando_aplicar": "Quando há grande volume de documentos e custo é uma preocupação.",
+      "quando_nao_aplicar": "Quando o volume é pequeno e o custo não é significativo, ou quando a precisão exige leitura completa do documento."
+    },
+    {
+      "situacao": "System prompt em português técnico.",
+      "solucao_apresentada": "Considerar escrever o system prompt em inglês para economizar tokens, já que inglês é mais eficiente.",
+      "quando_aplicar": "Quando o custo de tokens é relevante e o modelo responde bem em inglês mesmo para usuários finais em português.",
+      "quando_nao_aplicar": "Quando a precisão técnica em português é crítica ou quando o público-alvo exige respostas nativas em português."
+    },
+    {
+      "situacao": "Escolha de tokenizer para uma base de dados.",
+      "solucao_apresentada": "Analisar a frequência de inglês vs. português na base e escolher o tokenizer mais adequado.",
+      "quando_aplicar": "Sempre que se construir uma base vetorial ou sistema de RAG.",
+      "quando_nao_aplicar": "Quando se usa um modelo fechado que já impõe seu tokenizer padrão."
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Usar system prompt em português ou inglês.",
+      "opcao_a": "Português: mais natural para o usuário final, mas consome mais tokens.",
+      "opcao_b": "Inglês: mais econômico em tokens, mas pode exigir ajustes na resposta final.",
+      "criterio_de_escolha": "Custo vs. naturalidade/experiência do usuário.",
+      "recomendacao_do_instrutor": "Considerar inglês para economizar, especialmente em escala. O instrutor destaca que 'quanto que você economizaria, por exemplo, somente em fazer isso?'"
+    },
+    {
+      "decisao": "Usar JSON como formato de saída.",
+      "opcao_a": "JSON: denso em tokens (0.3 token/caractere), mas previsível e determinístico.",
+      "opcao_b": "Texto livre: menos denso, mas menos previsível.",
+      "criterio_de_escolha": "Necessidade de determinismo vs. economia de tokens.",
+      "recomendacao_do_instrutor": "Usar JSON é uma boa prática porque 'você pode criar um output um pouco mais determinístico'."
+    },
+    {
+      "decisao": "Enviar documentos diretamente ao LLM vs. usar RAG com base vetorial.",
+      "opcao_a": "Enviar documentos diretamente: simples, mas caro e ineficiente em escala.",
+      "opcao_b": "Usar RAG: mais complexo de implementar, mas muito mais econômico.",
+      "criterio_de_escolha": "Volume de documentos e frequência de consultas.",
+      "recomendacao_do_instrutor": "Usar RAG e base vetorial para reduzir tokens. 'Você vai ter que criar um sistema de arquivos, você vai ter que criar um reg, botar isso dentro de uma base vetorial pra reduzir a quantidade de tokens.'"
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Enviar todos os documentos diretamente para o LLM sem filtrar.",
+      "por_que_acontece": "Simplicidade inicial e falta de conhecimento sobre tokenomics.",
+      "como_evitar": "Implementar RAG com base vetorial para recuperar apenas trechos relevantes.",
+      "como_identificar": "Custos elevados e crescimento linear do custo com o volume de documentos."
+    },
+    {
+      "erro": "Ignorar a diferença de tokenização entre idiomas.",
+      "por_que_acontece": "Desconhecimento de que português consome mais tokens que inglês.",
+      "como_evitar": "Usar system prompts em inglês quando possível e escolher modelos com tokenizers eficientes para português.",
+      "como_identificar": "Custo por documento maior que o esperado em comparação com textos em inglês."
+    },
+    {
+      "erro": "Não considerar o custo de output (resposta) no cálculo total.",
+      "por_que_acontece": "Foco apenas no input.",
+      "como_evitar": "Sempre calcular input + output e considerar o custo total.",
+      "como_identificar": "Orçamento estourado mesmo com input controlado."
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Sempre pensar em tokenomics ao projetar soluções com LLMs.",
+      "justificativa": "Custos escalam rapidamente com volume. Entender tokens permite otimizar antes de gastar.",
+      "exemplos_de_aplicacao": ["Cálculo de custo diário/mensal/anual", "Escolha de tokenizer", "Uso de RAG"]
+    },
+    {
+      "principio": "Português custa mais tokens que inglês.",
+      "justificativa": "Treinamento massivo em inglês faz com que tokenizers dividam palavras em português em mais tokens.",
+      "exemplos_de_aplicacao": ["System prompts em inglês", "Comparação 'São Paulo' vs 'New York'"]
+    },
+    {
+      "principio": "JSON e SQL são densos, mas previsíveis.",
+      "justificativa": "Alta frequência de caracteres especiais resulta em ~0.3 token/caractere, mas o formato estruturado garante determinismo.",
+      "exemplos_de_aplicacao": ["Saída de LLMs em JSON", "Integração com sistemas"]
+    },
+    {
+      "principio": "Modelos mais recentes tokenizam melhor.",
+      "justificativa": "Treinamento massivo em múltiplos idiomas reduz a quantidade de tokens para palavras em português.",
+      "exemplos_de_aplicacao": ["GPT-4WOW vs. modelos antigos", "Escolha de modelo para aplicações em português"]
+    },
+    {
+      "principio": "Pensar em camadas ao construir soluções complexas.",
+      "justificativa": "A soma de otimizações (RAG, system prompt em inglês, tokenizer adequado) faz diferença significativa no custo final.",
+      "exemplos_de_aplicacao": ["Arquitetura de aplicação enterprise", "Uso de base vetorial"]
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "São Paulo tem três tokens. Então eu tenho aqui S, A1 e Paulo, tá vendo? Então aqui são três tokens. E se a gente pegar na mesma ideia de cidades, né? Nós temos Nova York com dois tokens.",
+      "contexto": "Demonstração prática no tokenizer.vcweb.",
+      "insight": "Ilustra concretamente a disparidade de tokenização entre idiomas."
+    },
+    {
+      "frase": "Engenharia de dados possui seis tokens, tá? Muito token. [...] Se a gente pensar em data engineering, quantos tokens você acha que vai ter? Tá? Então aqui nós temos dois tokens.",
+      "contexto": "Comparação de termos técnicos.",
+      "insight": "Mostra que termos técnicos em português podem custar 3x mais tokens."
+    },
+    {
+      "frase": "Um JSON desse, por exemplo, possui 31, né? Tokens. Então essas informações como aspas duplas, cochetes, enfim, elas são vistas com muita frequência dentro do modelo.",
+      "contexto": "Análise de JSON no tokenizer.",
+      "insight": "Explica por que JSON é denso e por que é comum em aplicações reais."
+    },
+    {
+      "frase": "Quanto que você economizaria, por exemplo, somente em fazer isso?",
+      "contexto": "Discussão sobre system prompt em inglês.",
+      "insight": "Provoca reflexão sobre economia de custos com decisões simples."
+    },
+    {
+      "frase": "Isso vai dar 12,5 dólares por dia vezes 30, a gente tem um custo de 375 dólares, vezes 5.5, por exemplo, a gente tem 1.893 somente por esse custo.",
+      "contexto": "Cálculo de custo em escala.",
+      "insight": "Mostra o impacto real de tokenomics em orçamentos enterprise."
+    },
+    {
+      "frase": "Quando a gente está falando de escrever em português, vai te custar, independentemente se 3 ou 2, vai te custar mais caro em português do que em inglês.",
+      "contexto": "Conclusão sobre tokenização por idioma.",
+      "insight": "Regra fundamental para otimização de custos."
+    },
+    {
+      "frase": "Colocar os documentos pra um LLM é diferente de você criar um processo e armazenar isso num processo vetorial, numa base vetorial.",
+      "contexto": "Introdução ao RAG.",
+      "insight": "Diferencia abordagem ingênua de abordagem otimizada."
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Quantos tokens tem 'São Paulo'?",
+      "resposta": "3 tokens: S, A1, Paulo."
+    },
+    {
+      "pergunta": "Quantos tokens tem 'New York'?",
+      "resposta": "2 tokens."
+    },
+    {
+      "pergunta": "Quantos tokens tem 'Engenharia de Dados'?",
+      "resposta": "6 tokens."
+    },
+    {
+      "pergunta": "Quantos tokens tem 'Data Engineering'?",
+      "resposta": "2 tokens."
+    },
+    {
+      "pergunta": "Quantos tokens tem um JSON típico?",
+      "resposta": "31 tokens."
+    },
+    {
+      "pergunta": "Quanto custa processar 10.000 documentos de 500 tokens por dia?",
+      "resposta": "5.000.000 tokens/dia. Custo de entrada: US$ 12,50/dia, US$ 375/mês, US$ 1.893/ano (considerando US$ 2,50/milhão e multiplicador 5.5)."
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "tokenizer.vcweb",
+      "como_se_relaciona": "Ferramenta online para visualizar tokenização em tempo real.",
+      "profundidade_mencionada": "demonstrada"
+    },
+    {
+      "referencia": "CLKBase",
+      "como_se_relaciona": "Tokenizer padrão selecionado na ferramenta.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "GPT-4WOW",
+      "como_se_relaciona": "Modelo mais recente com tokenização melhorada para português.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Spark",
+      "como_se_relaciona": "Ferramenta mencionada no system prompt de exemplo.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Databricks",
+      "como_se_relaciona": "Ferramenta mencionada no system prompt de exemplo.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "DBT",
+      "como_se_relaciona": "Ferramenta mencionada no system prompt de exemplo.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "RAG",
+      "como_se_relaciona": "Técnica para reduzir tokens usando base vetorial.",
+      "profundidade_mencionada": "explicada"
+    },
+    {
+      "referencia": "Embeddings",
+      "como_se_relaciona": "Tópico da próxima aula, relacionado a bases vetoriais.",
+      "profundidade_mencionada": "superficial"
+    },
+    {
+      "referencia": "Calculator",
+      "como_se_relaciona": "Ferramenta usada para calcular custos.",
+      "profundidade_mencionada": "demonstrada"
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Análise de tokenização no tokenizer.vcweb",
+      "passos": [
+        {"ordem": 1, "acao": "Abrir tokenizer.vcweb", "resultado_esperado": "Interface da ferramenta é exibida"},
+        {"ordem": 2, "acao": "Selecionar tokenizer CLKBase", "resultado_esperado": "Tokenizer padrão é ativado"},
+        {"ordem": 3, "acao": "Digitar texto (ex: 'São Paulo')", "resultado_esperado": "Tokens são exibidos (3 tokens)"},
+        {"ordem": 4, "acao": "Comparar com outro texto (ex: 'New York')", "resultado_esperado": "Tokens são exibidos (2 tokens)"},
+        {"ordem": 5, "acao": "Observar quebra por caracteres especiais", "resultado_esperado": "Entendimento de como 'ão' é tokenizado"}
+      ],
+      "observacoes": "A ferramenta permite visualizar tokens individuais e entender o comportamento do tokenizer."
+    },
+    {
+      "nome_do_processo": "Cálculo de custo de tokens em escala",
+      "passos": [
+        {"ordem": 1, "acao": "Definir volume de documentos (ex: 10.000/dia)", "resultado_esperado": "Número base para cálculo"},
+        {"ordem": 2, "acao": "Definir tokens por documento (ex: 500)", "resultado_esperado": "Total de tokens/dia = 5.000.000"},
+        {"ordem": 3, "acao": "Multiplicar por custo por milhão (ex: US$ 2,50)", "resultado_esperado": "Custo diário = US$ 12,50"},
+        {"ordem": 4, "acao": "Multiplicar por 30 dias", "resultado_esperado": "Custo mensal = US$ 375"},
+        {"ordem": 5, "acao": "Multiplicar por 5.5 (fator adicional)", "resultado_esperado": "Custo anual = US$ 1.893"}
+      ],
+      "observacoes": "Cálculo considera apenas input. Output deve ser adicionado separadamente."
+    },
+    {
+      "nome_do_processo": "Otimização de custos com RAG",
+      "passos": [
+        {"ordem": 1, "acao": "Criar sistema de arquivos", "resultado_esperado": "Documentos organizados"},
+        {"ordem": 2, "acao": "Gerar embeddings dos documentos", "resultado_esperado": "Representações vetoriais"},
+        {"ordem": 3, "acao": "Armazenar em base vetorial", "resultado_esperado": "Base de conhecimento pesquisável"},
+        {"ordem": 4, "acao": "Implementar RAG para recuperar trechos relevantes", "resultado_esperado": "Apenas trechos necessários são enviados ao LLM"},
+        {"ordem": 5, "acao": "Reduzir tokens por consulta", "resultado_esperado": "Custo final menor"}
+      ],
+      "observacoes": "Processo em camadas. Cada otimização contribui para redução total."
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como funcionam os embeddings em detalhe?",
+    "Como implementar uma base vetorial na prática?",
+    "Quais são os melhores tokenizers para cada idioma?",
+    "Como calcular o custo de output separadamente?",
+    "Como escolher entre diferentes modelos de LLM considerando tokenomics?"
+  ],
+  "resumo_denso": "A aula aborda tokenomics na prática, usando a ferramenta tokenizer.vcweb para demonstrar como diferentes textos são tokenizados. Mostra que 'São Paulo' custa 3 tokens enquanto 'New York' custa 2, e que 'Engenharia de Dados' custa 6 tokens contra 2 de 'Data Engineering', evidenciando que português é mais caro que inglês devido ao treinamento massivo em inglês. JSON e SQL são densos (~0.3 token/caractere) mas previsíveis, sendo recomendados para outputs determinísticos. O instrutor calcula custos em escala: 10.000 documentos/dia × 500 tokens = 5M tokens/dia = US$ 12,50/dia = US$ 375/mês = US$ 1.893/ano apenas de input. A solução é pensar em camadas: usar system prompts em inglês, escolher modelos com tokenizers eficientes (como GPT-4WOW) e implementar RAG com base vetorial para reduzir tokens. A próxima aula abordará embeddings."
+}

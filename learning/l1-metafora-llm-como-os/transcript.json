@@ -1,0 +1,1643 @@
+{
+  "metadados": {
+    "titulo_inferido": "A Metáfora Definitiva: O LLM como Sistema Operacional e Context Engineering",
+    "dominio_principal": "Engenharia de Contexto, LLM como Sistema Operacional, RAG e arquitetura de sistemas agênticos",
+    "nivel": "avançado",
+    "prerequisitos": [
+      "Conhecimento de LLMs e previsão da próxima palavra",
+      "Prompt engineering básico",
+      "Noções de RAG, embeddings e vector databases",
+      "Noções de memória de curto e longo prazo",
+      "Noções de arquitetura de sistemas e APIs"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a projetar soluções agênticas tratando o LLM como a CPU de um sistema operacional, com RAM (context window), disco (dados/vector DB), IO (ferramentas/MCP), rede (outbound calls), telemetria desde o dia 1 e progressive disclosure para evitar stuffing e Lost in the Middle.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem escopo, roteamento e objetivo da recuperação. Sem eles, o pipeline RAG não sabe quando nem como usar este conteúdo."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "LLM como Sistema Operacional",
+      "definicao": "Metáfora arquitetural em que o LLM não é apenas um chatbot que recebe input e devolve output, mas o componente central de um sistema operacional completo. Nesse sistema, o LLM funciona como CPU, a context window como RAM, os dados e vector databases como disco, as ferramentas e MCPs como IO, as chamadas externas como rede, e a memória de curto e longo prazo como estados persistidos. O prompt deixa de ser texto isolado e vira chamada de função dentro de um ambiente projetado.",
+      "importancia": "Resolve o problema de tratar LLMs como caixas isoladas e stateless. Permite projetar ambiente, processo, memória, ferramentas, telemetria e recuperação de dados de forma integrada, que é o mindset dominante para soluções agênticas em 2026.",
+      "relacoes": [
+        "LLM como CPU",
+        "Context Window como RAM",
+        "Disco e vector database",
+        "IO, ferramentas e MCP",
+        "Progressive disclosure",
+        "Telemetria desde o dia 1"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição central que orienta todo o restante. Deve ir no início para enquadrar o modelo mental antes dos detalhes."
+      }
+    },
+    {
+      "conceito": "LLM como CPU",
+      "definicao": "O modelo de linguagem em si — GPT-4.0, GPT-4.5, Claude 3.7, Gemini, Grok, Hemi e similares — é comparado à CPU, ou seja, o processador da inteligência. Ele executa o raciocínio e a geração, mas não contém sozinho dados persistidos, ferramentas, memória de longo prazo ou rede.",
+      "importancia": "Separa o modelo do sistema ao redor. Sem essa separação, confunde-se capacidade de raciocínio com arquitetura completa e perde-se a visão de que dados, ferramentas e memória são componentes externos essenciais.",
+      "relacoes": [
+        "Context Window como RAM",
+        "Disco",
+        "IO e ferramentas",
+        "Outbound calls"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Afirmação binária e estruturante: LLM é a CPU do sistema. Sem ela, a arquitetura é interpretada incorretamente."
+      }
+    },
+    {
+      "conceito": "Context Window como RAM",
+      "definicao": "A context window é a janela de contexto disponível para o LLM em uma chamada. Ela funciona como a RAM do sistema operacional: tem capacidade limitada em tokens — por exemplo, 128, 256, 1 milhão ou 2 milhões de tokens —, é volátil e desaparece na próxima chamada, e deve conter apenas o que é necessário para o turno atual.",
+      "importancia": "É a parte mais sensível do sistema. Se for mal gerenciada, gera custo alto, latência, ruído, perda de foco e degradação por Lost in the Middle. Se for bem gerenciada, permite respostas rápidas e relevantes.",
+      "relacoes": [
+        "LLM como CPU",
+        "Progressive disclosure",
+        "RAG",
+        "Compressão",
+        "Sequenciamento"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Define o conceito de RAM no sistema. É uma regra estruturante para decidir o que entra no contexto."
+      }
+    },
+    {
+      "conceito": "Disco, dados e vector database",
+      "definicao": "No sistema operacional do LLM, o disco é o armazenamento persistente de dados e informações da empresa. Ele pode ser implementado com vector databases, mas também com outros data stores, como ledger, brain e armazenamentos especializados. O disco é um state store e persistence store: guarda informação para ser recuperada quando necessário, com persistência eterna e capacidade praticamente ilimitada.",
+      "importancia": "É onde a informação da empresa reside. Sem dados modelados, estruturados e construídos para consumo por agentes, o sistema não entrega valor, mesmo com bom front-end, back-end ou transporte. O background de engenharia de dados é o coração de soluções AI-native.",
+      "relacoes": [
+        "RAG",
+        "Vector database",
+        "Memória de longo prazo",
+        "Engenharia de dados",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Sem dados modelados e persistidos corretamente, o sistema falha. É uma regra acionável de arquitetura."
+      }
+    },
+    {
+      "conceito": "IO, ferramentas e MCP",
+      "definicao": "IO é a camada de entrada e saída que permite ao LLM executar comandos, buscar informações e se atualizar. As ferramentas são conectadas por protocolos como MCP — Model Context Protocol —, que ligam o modelo a toolings e execuções externas. Quando o usuário pede 'verifique as vendas da última semana', o LLM interpreta tempo e contexto, aciona uma ferramenta via MCP, a ferramenta acessa uma base e retorna o contexto necessário.",
+      "importancia": "Permite que o LLM atue no mundo externo e recupere dados que não estão no contexto. Sem IO e ferramentas, o sistema fica limitado ao que já está na RAM ou no treinamento do modelo.",
+      "relacoes": [
+        "Disco",
+        "Context Window",
+        "Outbound calls",
+        "RAG",
+        "MCP"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Define como o LLM acessa dados e executa ações. É uma regra operacional para construir soluções agênticas."
+      }
+    },
+    {
+      "conceito": "Outbound Calls",
+      "definicao": "São chamadas de saída para serviços externos, comparáveis à rede em um sistema operacional. O LLM ou o sistema ao redor faz chamadas para APIs e serviços diversos para obter informações, executar ações ou integrar-se a outros sistemas.",
+      "importancia": "Completa a metáfora do sistema operacional ao adicionar conectividade externa. Sem outbound calls, o sistema não conversa com serviços fora do próprio ambiente.",
+      "relacoes": [
+        "IO",
+        "Ferramentas",
+        "MCP",
+        "LLM como Sistema Operacional"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um componente importante, mas de suporte. Pode ficar no meio do contexto sem prejuízo à resposta principal."
+      }
+    },
+    {
+      "conceito": "De prompt engineer para OS engineer",
+      "definicao": "Mudança de mentalidade observada por Andrej Karpathy: em vez de apenas encontrar as palavras certas no prompt, o profissional passa a projetar o ambiente, o processo, a memória, as ferramentas, o disco e a rede onde o LLM opera. O prompt vira chamada de função dentro de um sistema operacional.",
+      "importancia": "É a transição central de 2023 para 2026. Prompt engineering continua sendo uma skill importante, mas não é a profissão nem a arquitetura completa. O valor está em projetar o sistema ao redor do modelo.",
+      "relacoes": [
+        "LLM como Sistema Operacional",
+        "Prompt thinking",
+        "Context Engineering",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente à pergunta 'qual é o novo papel do profissional?'. É núcleo acionável de carreira e arquitetura."
+      }
+    },
+    {
+      "conceito": "Prompt thinking de 2023",
+      "definicao": "Abordagem de 2023 em que o jogo era encontrar as palavras certas para extrair algo de um sistema mais genérico. Como os modelos eram menos generalistas, era necessário instruir especificidades por meio de prompts detalhados. Ainda há valor nisso, mas o foco mudou para o sistema completo.",
+      "importancia": "Ajuda a entender o que ficou obsoleto e por que a engenharia de contexto cresceu. Sem esse contraste, não se compreende a mudança de mentalidade.",
+      "relacoes": [
+        "Prompt engineer para OS engineer",
+        "Modelo oráculo",
+        "Context Engineering"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Contexto histórico e explicativo. Enriquece o entendimento, mas não responde sozinho a perguntas operacionais."
+      }
+    },
+    {
+      "conceito": "Modelo oráculo",
+      "definicao": "Ideia de que o LLM seria uma hiperinteligência capaz de recuperar tudo o que foi pedido em um determinado tempo, com respostas únicas e completas. Essa visão se torna obsoleta porque, quando recebe contexto gigantesco e pedidos gigantescos, o modelo se perde na previsão da próxima palavra e perde loop, ramificação, retries e contexto.",
+      "importancia": "É uma alternativa rejeitada que explica por que a metáfora de sistema operacional venceu. Ajuda a evitar a expectativa errada de que basta dar um contexto enorme para obter respostas completas.",
+      "relacoes": [
+        "Chatbot stateless",
+        "LLM como Sistema Operacional",
+        "Lost in the Middle",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha conceitual que leva a decisões erradas de arquitetura. Deve ser reforçada no fim do contexto."
+      }
+    },
+    {
+      "conceito": "Chatbot stateless",
+      "definicao": "Modelo de uso em que cada sessão é isolada: a conversa tem início, meio e fim, e ao fechar a sessão o estado morre. Não há estado de chamada, ferramentas configuradas de longo prazo, memória persistente entre sessões nem conhecimento do que aconteceu antes.",
+      "importancia": "É a alternativa rejeitada pela metáfora de sistema operacional. Explica por que soluções agênticas precisam de memória, IO, scheduling e persistência.",
+      "relacoes": [
+        "Modelo oráculo",
+        "Memória de curto prazo",
+        "Memória de longo prazo",
+        "LLM como Sistema Operacional"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Identifica o erro de tratar o LLM como chatbot isolado. É uma armadilha comum e acionável."
+      }
+    },
+    {
+      "conceito": "Telemetria desde o dia 1",
+      "definicao": "Instrumentação do sistema operacional do LLM desde o primeiro dia do projeto, coletando sinais sobre chamadas, ferramentas, memória, recuperação, latência, custo e comportamento. É condição crítica para ter sucesso em qualquer projeto agêntico.",
+      "importancia": "Sem telemetria, não se sabe o que está acontecendo no sistema, não se mede recall, não se detecta ruído, não se otimiza custo nem se corrige Lost in the Middle. É um dos componentes mais importantes de Harmony como um todo.",
+      "relacoes": [
+        "LLM como Sistema Operacional",
+        "Context Engineering",
+        "Progressive disclosure",
+        "Recall"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra de projeto: telemetria desde o dia 1. Sem ela, o sistema falha silenciosamente."
+      }
+    },
+    {
+      "conceito": "Context Engineering com seis blocos",
+      "definicao": "Engenharia de Contexto é a disciplina de projetar o que entra no sistema e como circula. A aula organiza em seis blocos: input, estruturação, compressão, sequenciamento, ferramentas e memória. Esses blocos são unidos operacionalmente pelo princípio de progressive disclosure.",
+      "importancia": "É o mapa completo para construir soluções agênticas. Sem os seis blocos, o profissional trata apenas o prompt e ignora dados, ordem, compressão, ferramentas e memória.",
+      "relacoes": [
+        "Input",
+        "Estruturação",
+        "Compressão",
+        "Sequenciamento",
+        "Ferramentas",
+        "Memória",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É a definição central da disciplina. Deve orientar o modelo antes dos detalhes de cada bloco."
+      }
+    },
+    {
+      "conceito": "Input",
+      "definicao": "Primeiro bloco da engenharia de contexto: tudo o que entra no sistema, incluindo exemplos, instruções e referências. Cerca de 90% do trabalho está aqui, porque é preciso escolher o que entra, o que faz referência e o que realmente faz sentido carregar.",
+      "importancia": "É o bloco de maior impacto. Um input mal selecionado gera ruído, custo e respostas piores, mesmo que o modelo seja poderoso.",
+      "relacoes": [
+        "Estruturação",
+        "Compressão",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Afirmação acionável: 90% do trabalho está no input. Orienta priorização de esforço."
+      }
+    },
+    {
+      "conceito": "Estruturação do input com XML, JSON Schema e Markdown",
+      "definicao": "Forma de organizar o input usando tags XML, JSON com output estruturado e Markdown com passos. Modelos de 2026 têm hierarquia estruturada muito mais forte do que modelos anteriores. Usar JSON, output estruturado ou Markdown organizado é mais rápido em tokens, reduz o thinking e diminui o tempo de resposta em comparação a jogar texto solto.",
+      "importancia": "Melhora desempenho, reduz custo e aumenta previsibilidade. É uma técnica prática de engenharia de contexto que impacta diretamente tokens, thinking e latência.",
+      "relacoes": [
+        "Input",
+        "Compressão",
+        "Sequenciamento"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra prática acionável: estruturar o input com XML, JSON ou Markdown para melhorar tokens, thinking e tempo de resposta."
+      }
+    },
+    {
+      "conceito": "Compressão",
+      "definicao": "Processo de decidir como trazer informação do disco para a memória. Em vez de trazer o dado completo ou socar tudo na RAM, a compressão resume e divide a informação em chunks menores, que são mais rápidos de processar e mais eficientes para recuperação.",
+      "importancia": "Evita stuffing, reduz ruído, diminui custo e melhora recall. É uma das técnicas centrais para operar com grandes volumes de dados sem degradar a resposta.",
+      "relacoes": [
+        "Disco",
+        "Context Window",
+        "Progressive disclosure",
+        "Small chunks",
+        "Sumarização de turno"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão operacional: comprimir antes de carregar. Sem isso, o sistema tende ao stuffing e ao ruído."
+      }
+    },
+    {
+      "conceito": "Sequenciamento e ordem do contexto",
+      "definicao": "Ordem em que as informações chegam ao contexto. O último item da janela tem mais peso, e a posição importa tanto quanto o conteúdo. Há o fenômeno de Lost in the Middle: o início e o fim são mais bem recuperados, enquanto o meio tende a se perder. O sequenciamento deve ser pensado especialmente na recuperação de dados via retrieval.",
+      "importancia": "Explica por que colocar informação relevante no meio de um contexto gigante pode fazer o modelo ignorá-la. É essencial para montar contexto RAG de forma eficiente.",
+      "relacoes": [
+        "Lost in the Middle",
+        "Recency bias",
+        "RAG",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável: ordem importa tanto quanto conteúdo. Deve orientar a montagem do contexto e o posicionamento anti-Lost in the Middle."
+      }
+    },
+    {
+      "conceito": "Ferramentas como IO",
+      "definicao": "As ferramentas são a camada de IO que permite ao LLM agir e consultar o mundo externo. Elas acessam bases, executam comandos e retornam contexto. O LLM não acessa o disco diretamente: ele usa ferramentas, muitas vezes via MCP, para buscar informação e trazer o contexto necessário.",
+      "importancia": "Sem ferramentas, o LLM fica isolado. Com ferramentas, ele pode consultar dados atualizados, executar ações e integrar-se a sistemas.",
+      "relacoes": [
+        "MCP",
+        "Disco",
+        "Context Window",
+        "RAG"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Define como o LLM acessa o mundo externo. É uma regra operacional de arquitetura agêntica."
+      }
+    },
+    {
+      "conceito": "Memória de curto e longo prazo",
+      "definicao": "Memória é um dos maiores desafios da engenharia de contexto. Gravar, armazenar e recuperar são coisas diferentes. A memória de curto prazo existe apenas na sessão; a memória de longo prazo atravessa sessões. É preciso decidir quais bancos usar, como recuperar, qual estado manter e o que fazer stuff no contexto.",
+      "importancia": "Sem memória bem projetada, o sistema não aprende entre sessões, não mantém continuidade e não recupera informação histórica de forma eficiente. Quanto mais a memória cresce, mais complexa fica a decisão de relevância.",
+      "relacoes": [
+        "Context Window",
+        "Disco",
+        "RAG",
+        "Progressive disclosure",
+        "Sumarização de turno"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um dos maiores desafios e uma decisão central de arquitetura. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "conceito": "Progressive Disclosure",
+      "definicao": "Princípio operacional migrado de UX para engenharia de contexto. Ele une os seis blocos da engenharia de contexto: não pré-carregar tudo na RAM; trazer apenas o necessário no momento necessário. É preciso decidir o que é necessário para a conversa ou tarefa e em qual time frame aquela informação será útil, buscando-a apenas quando pedida ou quando realmente necessária.",
+      "importancia": "É a arquitetura que evita stuffing, reduz ruído, melhora recall e controla custo. Sem progressive disclosure, contextos grandes se tornam caros, lentos e propensos a Lost in the Middle.",
+      "relacoes": [
+        "Context Engineering",
+        "Input",
+        "Compressão",
+        "Sequenciamento",
+        "Memória",
+        "RAG",
+        "Run vs RAG"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o princípio operacional central da aula. Responde diretamente 'como montar o contexto?'. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Run vs RAG",
+      "definicao": "Run é a janela de contexto, ou seja, a RAM. RAG é o disco, ou seja, a recuperação persistente. No contexto, a latência é em milissegundos, o custo é maior por causa dos limites de input e output, a capacidade vai de 128 a cerca de 2 milhões de tokens e a persistência é volátil. No RAG, a latência é maior — cerca de 1 a 3 segundos por chamada —, o custo de armazenamento é muito menor, a capacidade é ilimitada e a persistência é eterna.",
+      "importancia": "É o trade-off central para decidir o que fica na RAM e o que fica no disco. Sem esse entendimento, o profissional escolhe errado entre velocidade e persistência.",
+      "relacoes": [
+        "Context Window como RAM",
+        "Disco",
+        "Progressive disclosure",
+        "Arquitetura híbrida",
+        "Latência",
+        "Custo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão de arquitetura com critérios claros. Responde diretamente 'onde colocar a informação?'."
+      }
+    },
+    {
+      "conceito": "Arquitetura híbrida",
+      "definicao": "Arquitetura que combina context window para o turno atual e RAG para histórico e informações profundas. Na sessão, mantém-se um contexto vivo e relevante; quando é preciso buscar informações históricas ou mais profundas, usa-se RAG. As informações são comprimidas e armazenadas para recuperação eficiente. Não se escolhe um ou outro na maioria dos casos: busca-se equilíbrio.",
+      "importancia": "É a arquitetura que vence em 2026 segundo o instrutor. Equilibra latência, custo, persistência e relevância sem cair em stuffing nem em recuperação lenta para tudo.",
+      "relacoes": [
+        "Run vs RAG",
+        "Progressive disclosure",
+        "Compressão",
+        "Sumarização de turno",
+        "Top K e re-ranking"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a recomendação final de arquitetura. Deve ser reforçada no fim para orientar decisões práticas."
+      }
+    },
+    {
+      "conceito": "Recall",
+      "definicao": "Recall, no contexto de modelos agênticos, é tudo o que está relacionado ao acesso e à recuperação de dados e informações. É a capacidade do sistema de trazer de volta a informação relevante quando ela é necessária.",
+      "importancia": "É a métrica conceitual para avaliar se o sistema de recuperação está funcionando. Sem recall, não se sabe se a informação necessária está sendo encontrada.",
+      "relacoes": [
+        "RAG",
+        "Vector database",
+        "Top K",
+        "Re-ranking",
+        "Small chunks"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define um conceito central de avaliação de recuperação. Precisa estar no início para orientar a interpretação dos demais itens."
+      }
+    },
+    {
+      "conceito": "Top K e re-ranking",
+      "definicao": "Técnicas de recuperação em que se busca um conjunto inicial de candidatos — top K — e depois se ordena ou reordena por relevância — re-ranking — para trazer o que é mais relevante. Fazem parte do equilíbrio entre quanto se busca, quanto se armazena e o que se coloca no contexto.",
+      "importancia": "Ajudam a reduzir ruído e melhorar a qualidade do que entra na RAM. São componentes práticos da arquitetura híbrida e do progressive disclosure.",
+      "relacoes": [
+        "RAG",
+        "Recall",
+        "Progressive disclosure",
+        "Compressão"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É uma técnica de suporte importante, mas não a regra central. Pode ficar no meio do contexto."
+      }
+    },
+    {
+      "conceito": "Recency bias e Lost in the Middle",
+      "definicao": "Recency bias é a tendência de o modelo dar mais peso ao último item da janela. Lost in the Middle é o fenômeno em que informações no início e no fim do contexto são mais bem recuperadas, enquanto o meio se perde. A atenção premia o relevante, mas a posição afeta a recuperação. O custo escala linearmente com os tokens.",
+      "importancia": "Explica por que a ordem e o posicionamento do contexto importam. É a base para montar contexto anti-Lost in the Middle e para decidir o que vai no início, meio e fim.",
+      "relacoes": [
+        "Sequenciamento",
+        "Progressive disclosure",
+        "Context Window como RAM",
+        "RAG"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a justificativa técnica para o posicionamento no contexto. Deve orientar todo o pipeline anti-Lost in the Middle."
+      }
+    },
+    {
+      "conceito": "Small chunks para melhor recall",
+      "definicao": "Estratégia de trabalhar com chunks pequenos em vez de grandes blocos de texto. Chunks menores tendem a produzir melhor recall e melhor sinal, porque reduzem ruído e aumentam a precisão da recuperação.",
+      "importancia": "É uma técnica prática para evitar stuffing e melhorar a qualidade do contexto. Estar em memória não garante recuperação eficiente; chunks pequenos ajudam o modelo a encontrar o sinal relevante.",
+      "relacoes": [
+        "Compressão",
+        "Recall",
+        "RAG",
+        "Progressive disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma regra acionável para melhorar recall e reduzir ruído. Deve orientar a indexação e a recuperação."
+      }
+    },
+    {
+      "conceito": "Triângulo de decisão",
+      "definicao": "Modelo mental que mostra que não existe certo e errado absoluto entre colocar tudo na RAM, usar persistência total ou buscar equilíbrio. Existe o caso justo que se quer atender e os prós e contras de cada escolha. O profissional deve decidir com base em velocidade, persistência, custo, latência e experiência do usuário.",
+      "importancia": "Evita dogmatismo. Ajuda a escolher a arquitetura certa para cada caso, em vez de aplicar uma regra única para todos os projetos.",
+      "relacoes": [
+        "Run vs RAG",
+        "Arquitetura híbrida",
+        "Progressive disclosure",
+        "Latência"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É um princípio de decisão. Deve orientar o modelo a não responder de forma absoluta."
+      }
+    },
+    {
+      "conceito": "Scheduling sequencial e paralelo",
+      "definicao": "Parte da visão do LLM como sistema operacional: as chamadas podem ser sequenciadas ou paralelizadas. O scheduling define a ordem e a concorrência das execuções, afetando latência e comportamento do sistema.",
+      "importancia": "É um componente do sistema operacional que muitas vezes é ignorado em soluções agênticas. Ajuda a pensar em desempenho e orquestração.",
+      "relacoes": [
+        "LLM como Sistema Operacional",
+        "Outbound calls",
+        "Ferramentas",
+        "Latência"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um componente de suporte. Importante para orquestração, mas não central para a resposta principal."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Se o LLM é o processador, o Context Window é a memória RAM. O disco é o armazenamento persistente, o IO são as ferramentas, a rede são as outbound calls. Você acaba de ser promovida a designer de sistema operacional.",
+      "conceito_explicado": "Metáfora completa do LLM como sistema operacional",
+      "dominio_fonte": "Arquitetura de computadores e sistemas operacionais",
+      "insight_central": "Revela que o LLM não é o sistema inteiro; ele é uma peça dentro de uma arquitetura com memória, armazenamento, entrada/saída e rede. O profissional precisa projetar o ambiente, não apenas o prompt.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia enriquecedora que ilustra o modelo mental, mas não substitui as regras operacionais."
+      }
+    },
+    {
+      "analogia": "O prompt vira chamada de uma função ao redor. Há RAM, disco, IO, rede e assim por diante.",
+      "conceito_explicado": "Mudança do prompt isolado para chamada de função dentro de um sistema",
+      "dominio_fonte": "Programação e sistemas operacionais",
+      "insight_central": "Mostra que o prompt não é o centro do sistema; ele é uma interface de chamada dentro de uma arquitetura maior.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia explicativa. Ajuda a entender a mudança de mentalidade, mas não é uma regra direta."
+      }
+    },
+    {
+      "analogia": "Run é a sua janela de contexto e o RAG é o seu disco.",
+      "conceito_explicado": "Run vs RAG",
+      "dominio_fonte": "Sistemas operacionais",
+      "insight_central": "Facilita a decisão entre manter informação na RAM volátil e persistir no disco para recuperação sob demanda.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia útil para memorização, mas o trade-off técnico está detalhado nos conceitos e decisões."
+      }
+    },
+    {
+      "analogia": "Progressive disclosure é assim como a mente funciona: não pré-carregar tudo, trazer só o necessário no momento necessário.",
+      "conceito_explicado": "Progressive disclosure",
+      "dominio_fonte": "Cognição e UX",
+      "insight_central": "A analogia com a mente reforça que recuperação eficiente depende de seletividade e timing, não de volume bruto de informação.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Ilustração conceitual. O princípio operacional está registrado separadamente como regra crítica."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "O usuário diz: 'LLM, verifica para mim as vendas da última semana'. O LLM interpreta 'última semana', 'minhas vendas' e o contexto. Ele aciona uma ferramenta que acessa uma base de dados. A base retorna o contexto necessário. O LLM usa esse contexto para responder.",
+      "conceito_ilustrado": "IO, ferramentas, MCP, disco e contexto",
+      "contexto": "Consulta de vendas que exige acesso a dados externos e retorno de contexto para o modelo",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo do fluxo de ferramentas. Ajuda a entender, mas não responde sozinho a perguntas de arquitetura."
+      }
+    },
+    {
+      "exemplo": "Muitos clientes dizem: 'eu tenho um contexto de 2 milhões de tokens, então vou na base, faço um filtro ou acesso de leitura, dou um top K, ordeno, faço re-ranking para trazer o que acho mais relevante, dou um stuff em memória e está tudo certo'. O instrutor responde que não é bem assim: é preciso aplicar progressive disclosure e trabalhar com small chunks para melhorar recall e sinal.",
+      "conceito_ilustrado": "Antipattern de stuffing e necessidade de progressive disclosure",
+      "contexto": "Clientes com context windows muito grandes tentam resolver tudo carregando grandes blocos na RAM",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo de situação real que ilustra uma armadilha. O erro está classificado separadamente como crítico."
+      }
+    },
+    {
+      "exemplo": "Ao final de uma sessão, o sistema entende o que aconteceu, comprime a informação, resume o turno, grava esse resumo de forma recuperável e disponibiliza ferramentas para recuperar essa informação depois.",
+      "conceito_ilustrado": "Sumarização de turno, compressão e memória de longo prazo",
+      "contexto": "Encerramento de sessão e persistência de histórico",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo prático de compressão e memória. Enriquece a resposta, mas não é a regra central."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Projetar uma solução agêntica completa, em vez de apenas escrever prompts.",
+      "solucao_apresentada": "Tratar o LLM como CPU de um sistema operacional e projetar ambiente, processo, RAM, disco, IO, rede, memória, scheduling e telemetria desde o dia 1. O prompt vira chamada de função dentro desse sistema.",
+      "quando_aplicar": "Sempre que a solução envolver agentes, dados externos, memória, ferramentas, múltiplas chamadas ou necessidade de persistência.",
+      "quando_nao_aplicar": "Se o caso for um chatbot simples, sem dados externos, sem memória e sem ferramentas, a metáfora completa pode ser excessiva, embora os princípios de contexto ainda se apliquem.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como projetar uma solução agêntica?'. É o núcleo acionável da aula."
+      }
+    },
+    {
+      "situacao": "Dados da empresa não estão modelados, construídos ou estruturados para consumo por agentes.",
+      "solucao_apresentada": "Colocar engenharia de dados no coração do projeto. Modelar e estruturar os dados não apenas para pessoas, mas para agentes consumirem. Sem isso, front-end, back-end e transporte não entregam valor.",
+      "quando_aplicar": "Em qualquer solução AI-native que dependa de dados internos da empresa.",
+      "quando_nao_aplicar": "Se a solução não usa dados internos ou usa apenas conhecimento embutido no modelo, o problema não se aplica da mesma forma.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra de priorização: dados primeiro. Sem dados modelados, o sistema falha."
+      }
+    },
+    {
+      "situacao": "Cliente tem contexto de 2 milhões de tokens e quer colocar tudo na RAM.",
+      "solucao_apresentada": "Não fazer stuffing total. Aplicar progressive disclosure, trazer apenas o necessário no momento necessário, usar top K, re-ranking, small chunks, compressão e sumarização. Estar em memória não garante recuperação eficiente.",
+      "quando_aplicar": "Quando o volume de informação é grande, o custo importa, a latência importa ou a precisão da recuperação é crítica.",
+      "quando_nao_aplicar": "Se o volume for pequeno e a tarefa exigir que todo o material esteja simultaneamente disponível, pode fazer sentido carregar mais informação, desde que com controle de ruído.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente a uma situação comum e perigosa: achar que contexto grande resolve tudo."
+      }
+    },
+    {
+      "situacao": "A experiência do usuário exige baixa latência, mas o sistema precisa de dados históricos.",
+      "solucao_apresentada": "Usar arquitetura híbrida: context window para o turno atual e RAG para histórico. Manter contexto vivo na sessão, buscar informações históricas ou profundas via RAG, comprimir e armazenar resumos para recuperação eficiente.",
+      "quando_aplicar": "Em aplicações interativas em que o usuário não pode esperar vários segundos por cada resposta, mas precisa de continuidade e histórico.",
+      "quando_nao_aplicar": "Em processos batch ou offline, em que latência de 2 a 3 segundos ou mais é aceitável, pode-se usar mais RAG e menos contexto vivo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão prática de arquitetura para equilibrar latência e persistência."
+      }
+    },
+    {
+      "situacao": "O sistema precisa consultar dados externos, como vendas da última semana.",
+      "solucao_apresentada": "Usar ferramentas via IO/MCP. O LLM interpreta a intenção, aciona a ferramenta, a ferramenta acessa a base, retorna o contexto e o LLM responde.",
+      "quando_aplicar": "Quando a informação não está no contexto e precisa ser buscada em bases, APIs ou serviços externos.",
+      "quando_nao_aplicar": "Quando a informação já está no contexto e é suficiente para responder, não é necessário acionar ferramenta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como buscar dados externos?'. É um fluxo acionável."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Prompt engineering vs Context Engineering",
+      "opcao_a": "Continuar tratando o trabalho como encontrar as palavras certas no prompt.",
+      "opcao_b": "Projetar o sistema completo: input, estrutura, compressão, sequenciamento, ferramentas, memória e progressive disclosure.",
+      "criterio_de_escolha": "Complexidade da solução, necessidade de dados externos, memória, ferramentas e persistência.",
+      "recomendacao_do_instrutor": "Prompt engineering continua sendo uma skill importante, mas não é a profissão nem a arquitetura completa. O mindset vencedor é o de OS engineer, com engenharia de contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão central de carreira e arquitetura. Responde diretamente 'o que estudar e aplicar?'."
+      }
+    },
+    {
+      "decisao": "LLM como chatbot stateless vs LLM como sistema operacional",
+      "opcao_a": "Tratar cada sessão como isolada, sem estado, sem memória persistente e sem ferramentas de longo prazo.",
+      "opcao_b": "Tratar o LLM como sistema operacional, com RAM, disco, IO, rede, memória de curto e longo prazo e scheduling.",
+      "criterio_de_escolha": "Se a solução precisa de continuidade, dados externos, ferramentas, memória entre sessões e comportamento agêntico.",
+      "recomendacao_do_instrutor": "A metáfora de sistema operacional vence porque permite memória, IOs, scheduling e chamadas conectadas. O chatbot stateless abstrai complexidade, mas não entrega soluções agênticas completas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Define a escolha arquitetural fundamental da aula."
+      }
+    },
+    {
+      "decisao": "LLM como oráculo vs LLM como sistema operacional",
+      "opcao_a": "Esperar que o modelo recupere tudo e dê respostas únicas e completas a partir de um contexto gigantesco.",
+      "opcao_b": "Projetar memória, IO, recuperação, compressão e progressive disclosure para trazer o necessário no momento necessário.",
+      "criterio_de_escolha": "Volume de informação, risco de Lost in the Middle, custo, latência e necessidade de precisão.",
+      "recomendacao_do_instrutor": "A visão de oráculo não funciona porque o modelo prevê a próxima palavra e se perde em contextos gigantescos. A visão de sistema operacional é a que permite controle e eficiência.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha conceitual comum. Deve ser reforçada no fim do contexto."
+      }
+    },
+    {
+      "decisao": "Stuffing total na RAM vs Progressive Disclosure",
+      "opcao_a": "Carregar tudo na context window e deixar o agente se virar com o ruído.",
+      "opcao_b": "Trazer apenas o necessário no momento necessário, com small chunks, compressão, top K, re-ranking e sumarização.",
+      "criterio_de_escolha": "Volume de dados, custo por token, latência, precisão de recall e sensibilidade a ruído.",
+      "recomendacao_do_instrutor": "Não pré-carregar tudo. O stuffing total é um antipattern que gera custo, ruído e perda de eficiência. Progressive disclosure é o princípio operacional que une os seis blocos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a decisão operacional mais importante para montar contexto. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "decisao": "Run/context window vs RAG/disco",
+      "opcao_a": "Manter informação na context window: latência em milissegundos, custo maior, capacidade de 128 a cerca de 2 milhões de tokens, persistência volátil.",
+      "opcao_b": "Manter informação no RAG/disco: latência de cerca de 1 a 3 segundos por chamada, custo de armazenamento menor, capacidade ilimitada, persistência eterna.",
+      "criterio_de_escolha": "Velocidade necessária, custo aceitável, volume de dados, necessidade de persistência e experiência do usuário.",
+      "recomendacao_do_instrutor": "Não existe certo e errado absoluto. Existe o caso justo. Na maioria das vezes, a arquitetura vencedora é híbrida: context window para o turno e RAG para histórico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o trade-off central de memória e recuperação. Responde diretamente 'onde colocar a informação?'."
+      }
+    },
+    {
+      "decisao": "Usar apenas vector database vs usar múltiplos data stores",
+      "opcao_a": "Usar apenas vector database para recuperação de texto.",
+      "opcao_b": "Combinar vector database com ledger, brain e outros data stores com características diferentes.",
+      "criterio_de_escolha": "Tipo de informação, necessidade de persistência, tipo de retrieval, latência e características do dado.",
+      "recomendacao_do_instrutor": "Para recuperar texto, vector database é preferencial, mas não é só isso. O sistema pode precisar de vector, ledger, brain e outros stores. O disco é um state store e persistence store.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É uma decisão importante de suporte. Pode ficar no meio sem prejuízo à resposta principal."
+      }
+    },
+    {
+      "decisao": "Scheduling sequencial vs paralelo",
+      "opcao_a": "Executar chamadas em sequência.",
+      "opcao_b": "Executar chamadas em paralelo.",
+      "criterio_de_escolha": "Dependências entre chamadas, latência desejada e necessidade de ordem.",
+      "recomendacao_do_instrutor": "O sistema operacional precisa considerar scheduling, decidindo se a execução será sequenciada ou paralela. Isso faz parte da visão de LLM como OS.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um detalhe de orquestração. Importante, mas não central para a resposta principal."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Tratar o LLM como um chatbot stateless",
+      "por_que_acontece": "É o modelo mental de 2023 e 2024, quando ChatGPT e Claude eram usados como sessões isoladas que morriam ao fechar.",
+      "como_evitar": "Projetar memória, IO, ferramentas, persistência e scheduling. Tratar o LLM como sistema operacional, não como chat isolado.",
+      "como_identificar": "A solução não sabe o que aconteceu entre sessões, não tem ferramentas configuradas de longo prazo e não mantém estado de chamada.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha central que invalida soluções agênticas. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Tratar o LLM como oráculo",
+      "por_que_acontece": "A expectativa de hiperinteligência leva a acreditar que o modelo recupera tudo e responde de forma única e completa.",
+      "como_evitar": "Entender que o modelo prevê a próxima palavra e se perde em contextos gigantescos. Usar progressive disclosure, compressão e recuperação seletiva.",
+      "como_identificar": "O sistema recebe contextos enormes, perde loop, perde ramificação, perde retries e não recupera informação no meio do contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha conceitual que leva a decisões erradas de contexto. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Achar que prompt engineering é a profissão principal",
+      "por_que_acontece": "Em 2023, encontrar as palavras certas era o centro do trabalho porque os modelos eram mais genéricos.",
+      "como_evitar": "Tratar prompt engineering como skill importante, mas migrar para a visão de OS engineer e engenharia de contexto.",
+      "como_identificar": "O profissional foca apenas no texto do prompt e ignora dados, memória, ferramentas, ordem, compressão e telemetria.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha de priorização. Deve ser corrigida com reforço no fim do contexto."
+      }
+    },
+    {
+      "erro": "Fazer stuffing total na RAM",
+      "por_que_acontece": "A existência de context windows de 1 ou 2 milhões de tokens cria a ilusão de que basta carregar tudo.",
+      "como_evitar": "Aplicar progressive disclosure, trazer apenas o necessário no momento necessário, usar small chunks, compressão, top K e re-ranking.",
+      "como_identificar": "Custo alto, latência alta, ruído, perda de sinal, respostas piores e dificuldade de recuperar informação relevante no meio do contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o antipattern mais enfatizado na aula. Deve ser reforçado no fim."
+      }
+    },
+    {
+      "erro": "Acreditar que estar em memória garante recuperação eficiente",
+      "por_que_acontece": "Confunde-se capacidade de armazenamento com qualidade de recuperação.",
+      "como_evitar": "Trabalhar com small chunks, compressão, ordenação, posicionamento e recuperação seletiva. Medir recall e sinal.",
+      "como_identificar": "O modelo tem a informação no contexto, mas não a utiliza ou a utiliza de forma ruim.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma falsa premissa que leva ao stuffing. Deve ser corrigida no fim."
+      }
+    },
+    {
+      "erro": "Não modelar os dados para consumo por agentes",
+      "por_que_acontece": "Muitas equipes pensam em dados para pessoas, não para agentes, e subestimam a engenharia de dados.",
+      "como_evitar": "Colocar engenharia de dados no coração do projeto e estruturar dados para agentes consumirem.",
+      "como_identificar": "O front-end e o back-end são bons, mas o agente não entrega valor porque o dado não está modelado, construído ou estruturado corretamente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma causa raiz de falha em projetos AI-native. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Não ter telemetria desde o dia 1",
+      "por_que_acontece": "A equipe foca em funcionalidade e deixa observabilidade para depois.",
+      "como_evitar": "Instrumentar o sistema desde o primeiro dia, coletando sinais de chamadas, ferramentas, memória, recuperação, latência e custo.",
+      "como_identificar": "Não se sabe por que o sistema falha, não se mede recall, não se detecta ruído e não se otimiza custo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma condição crítica de sucesso. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Usar texto solto sem estrutura",
+      "por_que_acontece": "Hábito de escrever prompts como texto corrido, ignorando XML, JSON Schema e Markdown.",
+      "como_evitar": "Estruturar o input com XML, JSON com output estruturado ou Markdown com passos. Modelos de 2026 respondem melhor a hierarquia estruturada.",
+      "como_identificar": "Maior consumo de tokens, mais thinking e tempo de resposta maior em comparação a inputs estruturados.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha prática com impacto direto em custo e latência. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Ignorar a ordem e o Lost in the Middle",
+      "por_que_acontece": "A equipe foca no conteúdo e esquece que a posição afeta a recuperação.",
+      "como_evitar": "Sequenciar o contexto, colocar informações críticas no início ou no fim, evitar colocar o essencial no meio de contextos longos e usar progressive disclosure.",
+      "como_identificar": "O modelo ignora informações importantes que estão no meio do contexto, mas usa bem o início e o fim.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a base do posicionamento anti-Lost in the Middle. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "erro": "Confundir gravar, armazenar e recuperar memória",
+      "por_que_acontece": "A equipe trata memória como um único problema, sem separar persistência, indexação e recuperação.",
+      "como_evitar": "Projetar separadamente os bancos, as formas de recuperação, os estados de curto e longo prazo e o que será carregado no contexto.",
+      "como_identificar": "O sistema grava dados, mas não os recupera de forma eficiente; ou recupera informação irrelevante; ou não mantém continuidade entre sessões.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um dos maiores desafios da engenharia de contexto. Deve ser reforçado no fim."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Aplicar progressive disclosure: não pré-carregar tudo na RAM; trazer apenas o necessário no momento necessário.",
+      "justificativa": "Evita stuffing, reduz ruído, controla custo e melhora recall. É o princípio operacional que une os seis blocos da engenharia de contexto.",
+      "exemplos_de_aplicacao": [
+        "Buscar dados no disco apenas quando o usuário pedir ou quando forem realmente necessários para a tarefa.",
+        "Usar top K e re-ranking para selecionar o que entra no contexto.",
+        "Comprimir informações em chunks e resumos em vez de carregar documentos inteiros."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a regra operacional central da aula. Deve orientar toda a montagem de contexto."
+      }
+    },
+    {
+      "principio": "Ter telemetria desde o dia 1.",
+      "justificativa": "Sem telemetria, não se mede recall, não se detecta ruído, não se otimiza custo e não se entende por que o sistema falha. É crítico para o sucesso de qualquer projeto.",
+      "exemplos_de_aplicacao": [
+        "Instrumentar chamadas ao LLM, ferramentas, recuperação e memória desde o início do projeto.",
+        "Coletar sinais de latência, custo, qualidade de recuperação e comportamento do agente."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra de projeto com impacto direto no sucesso. Deve ir no início."
+      }
+    },
+    {
+      "principio": "Estruturar o input com XML, JSON Schema ou Markdown em vez de texto solto.",
+      "justificativa": "Modelos de 2026 têm hierarquia estruturada mais forte. A estrutura reduz tokens, thinking e tempo de resposta.",
+      "exemplos_de_aplicacao": [
+        "Usar tags XML para separar instruções e conteúdo.",
+        "Usar JSON com output estruturado para dados e respostas.",
+        "Usar Markdown com passos para organizar instruções."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra prática acionável com impacto em desempenho e custo."
+      }
+    },
+    {
+      "principio": "Ordem importa tanto quanto conteúdo.",
+      "justificativa": "O último item da janela tem mais peso e o meio do contexto tende a se perder. A posição afeta a recuperação e a qualidade da resposta.",
+      "exemplos_de_aplicacao": [
+        "Colocar informações críticas no início ou no fim do contexto.",
+        "Evitar colocar o essencial no meio de contextos longos.",
+        "Planejar o sequenciamento na recuperação de dados via RAG."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a regra que sustenta o posicionamento anti-Lost in the Middle."
+      }
+    },
+    {
+      "principio": "Dados e dados e dados: modelar dados para agentes é o coração de soluções AI-native.",
+      "justificativa": "Sem dados modelados, construídos e estruturados para agentes consumirem, o sistema não entrega valor, mesmo com boa interface e transporte.",
+      "exemplos_de_aplicacao": [
+        "Projetar bases e data stores pensando no consumo por agentes.",
+        "Incluir engenharia de dados no centro do projeto, não como etapa secundária."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra de priorização central. Dados são a base do sistema."
+      }
+    },
+    {
+      "principio": "Trabalhar com small chunks para melhorar recall e sinal.",
+      "justificativa": "Chunks menores reduzem ruído e aumentam a precisão da recuperação. Estar em memória não garante recuperação eficiente.",
+      "exemplos_de_aplicacao": [
+        "Dividir documentos grandes em chunks menores antes de indexar.",
+        "Usar recuperação seletiva em vez de stuffing de documentos inteiros."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra acionável para melhorar a qualidade do RAG."
+      }
+    },
+    {
+      "principio": "Comprimir antes de carregar informação no contexto.",
+      "justificativa": "Trazer o dado completo ou socar tudo na RAM é caro e ruidoso. Comprimir em chunks e resumos é mais rápido e eficiente.",
+      "exemplos_de_aplicacao": [
+        "Resumir informações recuperadas do disco antes de colocá-las no contexto.",
+        "Sumarizar o turno ao final de uma sessão e armazenar o resumo para recuperação futura."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra operacional para evitar stuffing e controlar custo."
+      }
+    },
+    {
+      "principio": "Adotar arquitetura híbrida: context window para o turno e RAG para histórico.",
+      "justificativa": "Equilibra latência, custo, persistência e relevância. É a arquitetura que vence em 2026 segundo o instrutor.",
+      "exemplos_de_aplicacao": [
+        "Manter contexto vivo durante a sessão.",
+        "Buscar informações históricas ou profundas via RAG.",
+        "Comprimir e armazenar resumos para recuperação eficiente."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a recomendação final de arquitetura. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "principio": "Não escolher entre run e RAG de forma absoluta; encontrar o equilíbrio para o caso justo.",
+      "justificativa": "Não existe certo e errado absoluto. Existe o caso que se quer atender e os prós e contras de cada escolha.",
+      "exemplos_de_aplicacao": [
+        "Se a velocidade é prioridade, usar mais contexto, mas com técnicas para reduzir ruído.",
+        "Se a persistência é prioridade, usar mais RAG e buscar sob demanda.",
+        "Na maioria dos casos, usar arquitetura híbrida."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um princípio de decisão que evita dogmatismo e orienta o trade-off central."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Se o LLM é o processador, o Context Window é a memória RAM, perfeitamente, tá? E adivinha, você acabou de ser promovida a designer de sistema operacional.",
+      "contexto": "Apresentação da metáfora central da aula",
+      "insight": "Resume a mudança de mentalidade: o profissional não é apenas prompt engineer, é designer de sistema operacional.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação memorável, mas o conceito técnico está registrado separadamente."
+      }
+    },
+    {
+      "frase": "I increasingly think of LLMs as a kind of new operating system.",
+      "contexto": "Citação de Andrej Karpathy usada para justificar a metáfora",
+      "insight": "Sintetiza a visão de que o LLM é um novo tipo de sistema operacional, não apenas um modelo de resposta.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de autoridade. Enriquece a resposta, mas não é uma regra operacional."
+      }
+    },
+    {
+      "frase": "Não pre carregue tudo na RAM, traga só o necessário no momento necessário.",
+      "contexto": "Explicação do princípio de progressive disclosure",
+      "insight": "É a formulação mais direta do princípio central da engenharia de contexto.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça o princípio, mas o princípio está classificado como crítico em outra seção."
+      }
+    },
+    {
+      "frase": "Run é a sua janela de contexto e o RAG é o seu disco.",
+      "contexto": "Comparação entre context window e RAG",
+      "insight": "Facilita a compreensão do trade-off entre RAM volátil e disco persistente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase didática. O trade-off técnico está detalhado em conceitos e decisões."
+      }
+    },
+    {
+      "frase": "Estar em memória não quer dizer que vai ser recuperado de uma forma literalmente importante ou literalmente eficiente.",
+      "contexto": "Crítica ao excesso de confiança em context windows grandes",
+      "insight": "Desmonta a ilusão de que capacidade de contexto resolve o problema de recuperação.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação impactante. O erro correspondente está classificado como crítico."
+      }
+    },
+    {
+      "frase": "A arquitetura que vence em 2026, ela é híbrida. Context window para o turno, mais reg pra histórico.",
+      "contexto": "Recomendação final de arquitetura",
+      "insight": "Sintetiza a solução prática: combinar contexto vivo e RAG para histórico.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase de síntese. A recomendação está classificada como crítica em decisões e princípios."
+      }
+    },
+    {
+      "frase": "Dados e dados e dados. Sempre foi e sempre será.",
+      "contexto": "Discussão sobre a importância de engenharia de dados para agentes",
+      "insight": "Reforça que o coração de soluções AI-native é o dado bem modelado e estruturado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação enfática. O princípio de dados primeiro está classificado como crítico."
+      }
+    },
+    {
+      "frase": "90% do seu trabalho tá aqui.",
+      "contexto": "Referência ao bloco de input da engenharia de contexto",
+      "insight": "Destaca que a maior parte do esforço está em decidir o que entra no sistema.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de priorização. O conceito de input está classificado como crítico."
+      }
+    },
+    {
+      "frase": "Ordem importa, tanto quanto conteúdo.",
+      "contexto": "Explicação do bloco de sequenciamento",
+      "insight": "Resume a importância da posição da informação no contexto.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação didática. O princípio correspondente está classificado como crítico."
+      }
+    },
+    {
+      "frase": "Não existe certo e errado. Existe o caso justo que você quer atender e os prós e contras de cada um deles.",
+      "contexto": "Explicação do triângulo de decisão entre run e RAG",
+      "insight": "Evita dogmatismo e orienta a escolha arquitetural baseada no caso de uso.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de princípio. O triângulo de decisão está classificado como crítico."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que significa dizer que o LLM é um sistema operacional?",
+      "resposta": "Significa que o LLM não é apenas um chatbot que recebe input e devolve output. Ele é a CPU de um sistema com context window como RAM, dados e vector databases como disco, ferramentas e MCPs como IO, outbound calls como rede, memória de curto e longo prazo como estado persistido e scheduling para execução sequencial ou paralela. O prompt vira chamada de função dentro desse sistema.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta central da aula. A resposta é o núcleo conceitual e deve ir no início."
+      }
+    },
+    {
+      "pergunta": "Por que o LLM não deve ser tratado como um chatbot stateless?",
+      "resposta": "Porque o chatbot stateless tem sessões isoladas que morrem ao fechar. Não há estado de chamada, ferramentas configuradas de longo prazo, memória persistente nem conhecimento entre sessões. A metáfora de sistema operacional permite memória, IO, scheduling e chamadas conectadas, que são necessários para soluções agênticas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente a uma confusão comum e define a alternativa correta."
+      }
+    },
+    {
+      "pergunta": "Por que o LLM não deve ser tratado como um oráculo?",
+      "resposta": "Porque a ideia de oráculo implica respostas únicas e completas a partir de contextos gigantescos. O modelo prevê a próxima palavra e, com contexto e pedidos enormes, se perde: perde loop, ramificação, retries e contexto. A visão de sistema operacional permite controlar memória, IO, recuperação e progressive disclosure.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente a uma expectativa errada que leva a stuffing."
+      }
+    },
+    {
+      "pergunta": "O que é Context Engineering?",
+      "resposta": "É a disciplina de projetar o que entra no sistema e como circula, organizada em seis blocos: input, estruturação, compressão, sequenciamento, ferramentas e memória. Esses blocos são unidos pelo princípio de progressive disclosure: não pré-carregar tudo, trazer apenas o necessário no momento necessário.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta central sobre a disciplina. Resposta direta e acionável."
+      }
+    },
+    {
+      "pergunta": "O que é progressive disclosure?",
+      "resposta": "É um princípio operacional migrado de UX para engenharia de contexto. Ele une os seis blocos e determina que não se deve pré-carregar tudo na RAM; deve-se trazer apenas o necessário no momento necessário. É preciso decidir o que é necessário para a conversa ou tarefa e em qual time frame a informação será útil, buscando-a quando pedida ou quando realmente necessária.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre o princípio operacional central. Resposta deve ir no início."
+      }
+    },
+    {
+      "pergunta": "Qual é a diferença entre run e RAG?",
+      "resposta": "Run é a context window, a RAM: latência em milissegundos, custo maior por token, capacidade de 128 a cerca de 2 milhões de tokens e persistência volátil. RAG é o disco: latência de cerca de 1 a 3 segundos por chamada, custo de armazenamento menor, capacidade ilimitada e persistência eterna.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta direta sobre o trade-off central. Resposta comparativa e acionável."
+      }
+    },
+    {
+      "pergunta": "O que é recall no contexto de modelos agênticos?",
+      "resposta": "Recall é tudo o que está relacionado ao acesso e à recuperação de dados e informações. É a capacidade do sistema de trazer de volta a informação relevante quando ela é necessária. Envolve o sistema de recuperação, a qualidade dos chunks, a indexação e o re-ranking.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta conceitual importante para avaliar RAG. Resposta direta."
+      }
+    },
+    {
+      "pergunta": "Se eu tenho 2 milhões de tokens de contexto, devo colocar tudo na RAM?",
+      "resposta": "Não. Estar em memória não garante recuperação eficiente. O stuffing total gera custo, ruído e perda de sinal. O correto é aplicar progressive disclosure, trazer apenas o necessário no momento necessário, usar top K, re-ranking, small chunks, compressão e sumarização.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática comum. Resposta corrige uma armadilha central."
+      }
+    },
+    {
+      "pergunta": "Qual arquitetura vence em 2026 para contexto e memória?",
+      "resposta": "A arquitetura híbrida: context window para o turno atual e RAG para histórico. Mantém-se contexto vivo na sessão, busca-se informação histórica ou profunda via RAG, comprime-se e armazena-se resumos para recuperação eficiente. Não se escolhe um ou outro na maioria dos casos; busca-se equilíbrio.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre recomendação final. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "pergunta": "Por que telemetria desde o dia 1 é crítica?",
+      "resposta": "Porque sem telemetria não se sabe o que está acontecendo no sistema, não se mede recall, não se detecta ruído, não se otimiza custo e não se corrige Lost in the Middle. É condição crítica para o sucesso de qualquer projeto agêntico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre uma regra crítica de projeto. Resposta direta."
+      }
+    },
+    {
+      "pergunta": "Como estruturar o input para melhorar tokens, thinking e tempo de resposta?",
+      "resposta": "Usar XML, JSON Schema com output estruturado ou Markdown com passos. Modelos de 2026 têm hierarquia estruturada mais forte e respondem melhor a inputs organizados do que a texto solto. Isso reduz tokens, thinking e tempo de resposta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática sobre estrutura de input. Resposta acionável."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Andrej Karpathy (na transcrição, Andrés Carpacci/Carpaccio)",
+      "como_se_relaciona": "É a fonte da ideia de LLM como sistema operacional e da transição de prompt engineer para OS engineer. A transcrição o descreve como ex-diretor de AI da Tesla, co-fundador da OpenAI e associado ao conceito de vibe coding.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa de autoridade. Útil para contextualizar, mas não é a regra operacional."
+      }
+    },
+    {
+      "referencia": "OpenAI e Tesla",
+      "como_se_relaciona": "São mencionadas para credibilizar Andrej Karpathy como ex-diretor de AI da Tesla e co-fundador da OpenAI.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado de suporte sobre a autoridade citada. Pode ficar no meio."
+      }
+    },
+    {
+      "referencia": "Vibe coding",
+      "como_se_relaciona": "Conceito associado a Andrej Karpathy, mencionado para apresentá-lo.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência lateral. Não é central para a arquitetura."
+      }
+    },
+    {
+      "referencia": "LangChain/Lengshen, LlamaIndex/Lama Index e Entropy",
+      "como_se_relaciona": "Frameworks e artigos citados como exemplos de adoção da visão de LLM como sistema maior, mencionando o State of Art Intro to LLMs do YouTube.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referências de apoio. Úteis para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "MCP — Model Context Protocol",
+      "como_se_relaciona": "Protocolo usado para conectar o LLM a ferramentas e toolings, permitindo IO e execução de comandos.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Ferramenta externa importante, mas o conceito de IO já está classificado como crítico."
+      }
+    },
+    {
+      "referencia": "XML, JSON Schema e Markdown",
+      "como_se_relaciona": "Tecnologias de estruturação de input usadas para melhorar tokens, thinking e tempo de resposta.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referências técnicas de suporte. A regra de estruturação está classificada como crítica."
+      }
+    },
+    {
+      "referencia": "Vector database",
+      "como_se_relaciona": "Implementação de disco para recuperação de texto, podendo ser combinada com ledger, brain e outros data stores.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Tecnologia de suporte. O conceito de disco está classificado como crítico."
+      }
+    },
+    {
+      "referencia": "CloudMD / Claude.md (transcrito como CloudMD)",
+      "como_se_relaciona": "Arquivos de informação considerados extremamente importantes porque a run é cara e há recency bias.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência prática de organização de contexto. Não é a regra central."
+      }
+    },
+    {
+      "referencia": "Agents MD",
+      "como_se_relaciona": "Tópico anunciado para a próxima aula, mostrando como os agentes gerenciam RAM e como o conceito de sistema operacional se encaixa na prática.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência futura. Útil para continuidade, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "GPT-4.0, GPT-4.5, Claude 3.7, Gemini, Grok, Hemi",
+      "como_se_relaciona": "Exemplos de modelos que ocupam o papel de CPU no sistema operacional do LLM.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dados de suporte. A metáfora de CPU está classificada como crítica."
+      }
+    },
+    {
+      "referencia": "Top K e re-ranking",
+      "como_se_relaciona": "Técnicas de recuperação usadas para selecionar e ordenar informações antes de colocá-las no contexto.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Técnicas de suporte. Podem ficar no meio do contexto."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Context Engineering em seis blocos",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Definir o input: escolher exemplos, instruções e referências que entram no sistema.",
+          "resultado_esperado": "Apenas o conteúdo relevante e necessário é considerado para o turno."
+        },
+        {
+          "ordem": 2,
+          "acao": "Estruturar o input com XML, JSON Schema ou Markdown.",
+          "resultado_esperado": "Modelo interpreta melhor, com menos tokens, menos thinking e menor tempo de resposta."
+        },
+        {
+          "ordem": 3,
+          "acao": "Comprimir a informação recuperada do disco em chunks e resumos.",
+          "resultado_esperado": "Menos ruído, maior eficiência e melhor recall."
+        },
+        {
+          "ordem": 4,
+          "acao": "Sequenciar a informação no contexto, considerando ordem e Lost in the Middle.",
+          "resultado_esperado": "Informações críticas ficam no início ou no fim e são mais bem recuperadas."
+        },
+        {
+          "ordem": 5,
+          "acao": "Conectar ferramentas via IO/MCP para acessar dados e executar ações.",
+          "resultado_esperado": "O LLM consegue buscar informações e agir no mundo externo."
+        },
+        {
+          "ordem": 6,
+          "acao": "Gerenciar memória de curto e longo prazo, decidindo o que gravar, armazenar e recuperar.",
+          "resultado_esperado": "Continuidade entre sessões e recuperação eficiente de histórico."
+        }
+      ],
+      "observacoes": "Os seis blocos são unidos pelo princípio de progressive disclosure: não pré-carregar tudo, trazer apenas o necessário no momento necessário.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o processo central da aula. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Consulta de vendas via ferramenta e MCP",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Usuário pede: 'LLM, verifica para mim as vendas da última semana'.",
+          "resultado_esperado": "O LLM interpreta intenção, tempo e contexto."
+        },
+        {
+          "ordem": 2,
+          "acao": "O LLM aciona uma ferramenta via IO/MCP.",
+          "resultado_esperado": "A ferramenta é executada para acessar a base de dados."
+        },
+        {
+          "ordem": 3,
+          "acao": "A ferramenta acessa a base e retorna o contexto necessário.",
+          "resultado_esperado": "O contexto de vendas da última semana é trazido para o sistema."
+        },
+        {
+          "ordem": 4,
+          "acao": "O LLM usa o contexto retornado para responder.",
+          "resultado_esperado": "Resposta final é gerada com base nos dados recuperados."
+        }
+      ],
+      "observacoes": "O LLM não acessa o disco diretamente; ele usa ferramentas para buscar informação e trazer contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável de uso de ferramentas e recuperação de dados."
+      }
+    },
+    {
+      "nome_do_processo": "Progressive disclosure na prática",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Receber a demanda e identificar o que é necessário para a conversa ou tarefa.",
+          "resultado_esperado": "Escopo do que precisa ser recuperado é definido."
+        },
+        {
+          "ordem": 2,
+          "acao": "Acessar a base ou disco, aplicar filtro ou acesso de leitura, top K e re-ranking.",
+          "resultado_esperado": "Candidatos relevantes são selecionados e ordenados."
+        },
+        {
+          "ordem": 3,
+          "acao": "Trazer apenas os small chunks necessários e comprimir a informação.",
+          "resultado_esperado": "Contexto fica menor, mais limpo e com melhor sinal."
+        },
+        {
+          "ordem": 4,
+          "acao": "Colocar o necessário no contexto no momento necessário.",
+          "resultado_esperado": "O LLM recebe apenas o que precisa para responder bem."
+        },
+        {
+          "ordem": 5,
+          "acao": "Ao final, comprimir o turno, resumir e armazenar para recuperação futura.",
+          "resultado_esperado": "Memória de longo prazo é alimentada sem stuffing."
+        }
+      ],
+      "observacoes": "Evita o antipattern de carregar tudo na RAM e melhora recall, custo e latência.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o fluxo operacional do princípio central da aula."
+      }
+    },
+    {
+      "nome_do_processo": "Arquitetura híbrida run + RAG",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Manter um contexto vivo e relevante durante a sessão.",
+          "resultado_esperado": "O turno atual tem velocidade e continuidade."
+        },
+        {
+          "ordem": 2,
+          "acao": "Quando precisar de informação histórica ou profunda, buscar via RAG.",
+          "resultado_esperado": "Dados persistentes são recuperados sob demanda."
+        },
+        {
+          "ordem": 3,
+          "acao": "Comprimir e sumarizar as informações recuperadas e o turno.",
+          "resultado_esperado": "O contexto fica enxuto e recuperável."
+        },
+        {
+          "ordem": 4,
+          "acao": "Armazenar resumos e informações para recuperação futura.",
+          "resultado_esperado": "Memória de longo prazo é mantida sem sobrecarregar a RAM."
+        }
+      ],
+      "observacoes": "A arquitetura híbrida é apontada como a vencedora em 2026: context window para o turno e RAG para histórico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a recomendação final de arquitetura. Deve ser reforçada no fim."
+      }
+    },
+    {
+      "nome_do_processo": "Ciclo de memória: gravar, armazenar e recuperar",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Definir o que será gravado: interação, resumo, estado ou dado.",
+          "resultado_esperado": "A informação relevante é capturada."
+        },
+        {
+          "ordem": 2,
+          "acao": "Armazenar no data store adequado: vector database, ledger, brain ou outro.",
+          "resultado_esperado": "A informação fica persistida com as características corretas."
+        },
+        {
+          "ordem": 3,
+          "acao": "Recuperar quando necessário, usando top K, re-ranking e chunking adequado.",
+          "resultado_esperado": "A informação relevante volta ao contexto no momento certo."
+        },
+        {
+          "ordem": 4,
+          "acao": "Decidir se a memória é de curto prazo — apenas na sessão — ou de longo prazo — entre sessões.",
+          "resultado_esperado": "O sistema mantém continuidade sem carregar informação desnecessária."
+        }
+      ],
+      "observacoes": "Gravar, armazenar e recuperar são problemas diferentes. Confundir os três é uma armadilha comum.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo de memória é um dos maiores desafios da engenharia de contexto."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como exatamente os agentes gerenciam RAM e contexto na prática via Agents MD?",
+    "Quais são as melhores técnicas de compressão e sumarização de turno para memória de longo prazo?",
+    "Como implementar telemetria desde o dia 1 em projetos agênticos?",
+    "Quais métricas medir para avaliar recall e sinal em sistemas RAG?",
+    "Como escolher entre vector database, ledger, brain e outros data stores?",
+    "Como calibrar top K e re-ranking para evitar Lost in the Middle?",
+    "Quais são os limites práticos de context windows de 1, 2 ou 3 milhões de tokens?",
+    "Como modelos quadráticos ou futuros modelos de contexto maior mudam as decisões de arquitetura?",
+    "Como projetar memória de curto e longo prazo de forma integrada?",
+    "Quais são os critérios de UX para aceitar latência de RAG de 1 a 3 segundos?",
+    "Como modelar dados especificamente para consumo por agentes, e não apenas por pessoas?",
+    "Como implementar MCPs e ferramentas de forma segura e escalável?"
+  ],
+  "resumo_denso": "A aula apresenta a metáfora definitiva do LLM como Sistema Operacional e a transição de prompt engineer para OS engineer. O LLM é a CPU; a context window é a RAM; os dados e vector databases são o disco; as ferramentas e MCPs são o IO; as outbound calls são a rede; a memória de curto e longo prazo mantém estado. Alternativas rejeitadas são o chatbot stateless e o modelo oráculo. Context Engineering organiza seis blocos: input, estruturação com XML/JSON/Markdown, compressão, sequenciamento, ferramentas e memória. O princípio operacional central é progressive disclosure: não pré-carregar tudo na RAM, trazer apenas o necessário no momento necessário. Run é a janela volátil, rápida e cara; RAG é o disco persistente, mais lento e barato. A arquitetura vencedora em 2026 é híbrida: context window para o turno e RAG para histórico. Erros críticos incluem stuffing total, tratar LLM como oráculo ou chatbot, não modelar dados para agentes, ignorar Lost in the Middle e não ter telemetria desde o dia 1. A recomendação é usar small chunks, compressão, top K, re-ranking, sumarização e arquitetura híbrida para equilibrar latência, custo, persistência e recall.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Deve ser sempre posicionado no início do contexto RAG para orientar o modelo."
+  }
+}

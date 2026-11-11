@@ -1,0 +1,1273 @@
+{
+  "metadados": {
+    "titulo_inferido": "O Playground da Instrução Estruturada: configuração de modelos, Thinking, Effort e prompt com Contexto-Instrução-Output",
+    "dominio_principal": "Engenharia de Prompt / Uso de Playground de LLM / Extração Estruturada de Dados",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Noções básicas de LLM e de interação com modelos de linguagem",
+      "Noções de prompt e de console/playground de API",
+      "Familiaridade básica com JSON",
+      "Noções de extração de dados e formatação de saída"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a configurar um playground de LLM, ajustar modelo, Thinking, Budget Tokens, Adaptive Thinking e Effort, diferenciar System Prompt de User Prompt, estruturar prompts com contexto, instrução e output, ler o Thinking Process e comparar resultados em termos de tokens, tempo e acurácia.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem escopo, domínio e roteamento do RAG. Sem eles, a recuperação e o uso do conteúdo ficam imprecisos."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Console/Playground da Anthropic",
+      "definicao": "Ambiente autenticado, semelhante a consoles de outros provedores como Grok e ChatGPT, usado para testar, praticar e observar o comportamento de modelos da Anthropic em tempo real.",
+      "importancia": "Permite experimentar configurações de modelo, prompts, Thinking e parâmetros de geração sem precisar construir uma aplicação completa.",
+      "relacoes": [
+        "Seleção de modelo",
+        "Thinking Process",
+        "System Prompt",
+        "User Prompt",
+        "Generate Prompt",
+        "Evaluate"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender onde os experimentos ocorrem. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Seleção de modelo no playground",
+      "definicao": "No playground é possível escolher qual modelo será usado. No exemplo da aula, o instrutor escolhe Opus 4.6 em vez de Opus 4.7.",
+      "importancia": "O modelo escolhido altera comportamento, capacidade de raciocínio, custo e velocidade da resposta.",
+      "relacoes": [
+        "Opus 4.6",
+        "Opus 4.7",
+        "Thinking Process",
+        "Effort"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um dado de suporte e uma escolha específica do exemplo. Ajuda a reproduzir o cenário, mas não é regra geral."
+      }
+    },
+    {
+      "conceito": "Máximo de tokens de resposta",
+      "definicao": "Campo do playground que define o limite máximo de tokens na resposta. No exemplo, está em 20 mil, mas pode ser aumentado.",
+      "importancia": "Controla o tamanho máximo da saída e influencia custo, tempo e possibilidade de respostas longas.",
+      "relacoes": [
+        "Output tokens",
+        "Tempo de resposta",
+        "Custo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um parâmetro configurável e verificável, mas não é o núcleo conceitual da aula."
+      }
+    },
+    {
+      "conceito": "Thinking Process",
+      "definicao": "Processo de raciocínio interno do modelo exibido no playground. Pode ser desabilitado, habilitado ou configurado com Budget Tokens e Adaptive Thinking. Também aparece no lado Response como 'Thinking'.",
+      "importancia": "Ler o Thinking Process dá visibilidade sobre como o modelo interpreta a pergunta, quais decisões internas toma e como se comporta diante de diferentes estruturas de prompt.",
+      "relacoes": [
+        "Budget Tokens",
+        "Adaptive Thinking",
+        "Chain of Thought (CoT)",
+        "Effort",
+        "Output tokens"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É um dos conceitos centrais da aula. Sem entender Thinking Process, o aluno não compreende a recomendação de leitura do raciocínio nem o impacto no comportamento do modelo."
+      }
+    },
+    {
+      "conceito": "Budget Tokens de Thinking",
+      "definicao": "Quantidade de tokens orçada para o processo de Thinking quando ele é habilitado. Funciona como um passo adicional de raciocínio com custo associado.",
+      "importancia": "Permite controlar quanto esforço computacional/tokens será dedicado ao raciocínio interno antes da resposta final.",
+      "relacoes": [
+        "Thinking Process",
+        "Effort",
+        "Adaptive Thinking",
+        "Custo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um parâmetro verificável e acionável, mas aparece de forma mais superficial na transcrição."
+      }
+    },
+    {
+      "conceito": "Adaptive Thinking",
+      "definicao": "Modo em que modelos mais recentes decidem de forma adaptativa se precisam ou não habilitar um Chain of Thought mais extenso, ajustando o raciocínio conforme a necessidade.",
+      "importancia": "Evita esforço desnecessário e permite que o próprio modelo regule quando aprofundar o raciocínio.",
+      "relacoes": [
+        "Thinking Process",
+        "Chain of Thought (CoT)",
+        "Budget Tokens",
+        "Modelos recentes"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma explicação conceitual crítica sobre comportamento de modelos recentes. Orienta quando usar Adaptive em vez de Thinking fixo."
+      }
+    },
+    {
+      "conceito": "Effort",
+      "definicao": "Parâmetro que indica a quantidade de vezes que o modelo vai iterar ou a quantidade de 'scores' que vai colocar para aquela resposta. Pode ser Low, Medium, High ou Max.",
+      "importancia": "Quanto maior o Effort, mais tokens são queimados e, teoricamente, mais bem pensada é a resposta. O instrutor recomenda High como equilíbrio entre esforço e retorno.",
+      "relacoes": [
+        "Thinking Process",
+        "Budget Tokens",
+        "Output tokens",
+        "Custo",
+        "Qualidade da resposta"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É um conceito central para configuração do playground e para a recomendação prática de deixar em High."
+      }
+    },
+    {
+      "conceito": "System Prompt",
+      "definicao": "Instruções que definem tom, contexto e comportamento geral inseridos no sistema. Em aplicativos como ChatGPT ou Claude app, esse prompt normalmente já está embedado e não é visto pelo usuário final.",
+      "importancia": "Separa instruções persistentes de contexto das falas reais do usuário, permitindo controlar comportamento e tom do modelo.",
+      "relacoes": [
+        "User Prompt",
+        "Prompt estruturado",
+        "Contexto",
+        "Instrução"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para diferenciar instruções de sistema da entrada do usuário. Deve orientar a montagem de prompts."
+      }
+    },
+    {
+      "conceito": "User Prompt",
+      "definicao": "Parte da entrada que representa o que o usuário realmente fala ou solicita, separada do System Prompt no playground.",
+      "importancia": "Permite distinguir a solicitação concreta do usuário das instruções persistentes de sistema.",
+      "relacoes": [
+        "System Prompt",
+        "Prompt estruturado",
+        "Instrução"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É a contraparte do System Prompt e fundamental para entender a separação entre contexto persistente e solicitação do usuário."
+      }
+    },
+    {
+      "conceito": "Prompt estruturado com Contexto, Instrução e Output",
+      "definicao": "Estrutura básica de prompt composta por três componentes: contexto (de onde vem o texto e quais ruídos pode conter), instrução (o que deve ser extraído e como tratar campos ausentes) e output (formato exato da saída, como JSON com chaves definidas).",
+      "importancia": "É o núcleo da aula: estruturar o prompt reduz tokens, acelera a resposta, melhora a acurácia e evita que o modelo escolha formatos inadequados.",
+      "relacoes": [
+        "System Prompt",
+        "User Prompt",
+        "JSON",
+        "NULL",
+        "Ruído conversacional",
+        "Meta prompting"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É a explicação crítica que sustenta a recomendação central da aula. Precisa estar no início do contexto RAG."
+      }
+    },
+    {
+      "conceito": "Formato de saída: texto/tabela versus JSON",
+      "definicao": "Sem formato definido, o modelo pode responder em texto corrido ou tabela e adicionar observações próprias. Com output definido, ele retorna exatamente o formato pedido, como JSON com chaves específicas.",
+      "importancia": "Definir o output melhora previsibilidade, acurácia e eficiência; no exemplo, a saída JSON foi muito mais rápida e consumiu menos tokens.",
+      "relacoes": [
+        "Prompt estruturado",
+        "Output tokens",
+        "JSON",
+        "Acurácia"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explica por que o formato de saída importa e como ele afeta tokens, tempo e precisão."
+      }
+    },
+    {
+      "conceito": "Retorno NULL para campo ausente",
+      "definicao": "Regra de instrução que determina que, se um campo solicitado não existir no texto, o modelo deve retornar NULL em vez de inventar ou omitir sem critério.",
+      "importancia": "Evita alucinação e garante consistência estrutural quando nem todos os campos estão presentes.",
+      "relacoes": [
+        "Prompt estruturado",
+        "JSON",
+        "Extração de dados",
+        "Alucinação"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra acionável e verificável. Responde diretamente 'o que fazer quando o campo não existe?'."
+      }
+    },
+    {
+      "conceito": "Ruído conversacional",
+      "definicao": "Informação irrelevante ou coloquial presente em textos extraídos de relatórios, como 'foi uma semana intensa', que não deve ser confundida com dados estruturados solicitados.",
+      "importancia": "Alertar o modelo sobre ruído melhora a extração e evita que ele trate conversa solta como dado de negócio.",
+      "relacoes": [
+        "Contexto",
+        "Extração de dados",
+        "Prompt estruturado",
+        "Relatório de clientes"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma explicação crítica para a etapa de contexto do prompt estruturado."
+      }
+    },
+    {
+      "conceito": "Output tokens e tempo de resposta",
+      "definicao": "Métricas exibidas no playground que mostram quantos tokens foram gerados na saída e quanto tempo a resposta levou. No exemplo, a resposta não estruturada usou 328 tokens; a estruturada usou cerca de 101/103 tokens e foi quase 3x mais rápida.",
+      "importancia": "Permitem comparar objetivamente o impacto da estrutura do prompt em custo, velocidade e quantidade de raciocínio.",
+      "relacoes": [
+        "Effort",
+        "Thinking Process",
+        "Prompt estruturado",
+        "Tempo de resposta"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "São números de suporte que comprovam o efeito da estrutura, mas não substituem as regras gerais."
+      }
+    },
+    {
+      "conceito": "Thinking como log de comportamento do modelo",
+      "definicao": "A leitura do Thinking Process é comparável à leitura de logs em engenharia de dados ou software: quanto mais se lê, mais empírico e transparente fica o entendimento de como o modelo se comporta diante das perguntas.",
+      "importancia": "Desenvolve intuição sobre o modelo e ajuda a diagnosticar por que ele tomou certas decisões.",
+      "relacoes": [
+        "Thinking Process",
+        "Engenharia de dados",
+        "Engenharia de software",
+        "Logs",
+        "Visibilidade"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma recomendação conceitual central: ler Thinking para ganhar visibilidade e entendimento do comportamento."
+      }
+    },
+    {
+      "conceito": "Meta prompting / Generate Prompt",
+      "definicao": "Recurso do playground em que o próprio modelo gera um prompt estruturado a partir de uma solicitação do usuário. No exemplo, o Claude gerou um prompt com estrutura JSON ao ser solicitado a criar um prompt de extração.",
+      "importancia": "Acelera a criação de prompts bem estruturados e demonstra que o modelo pode ajudar a estruturar contexto, instrução e output.",
+      "relacoes": [
+        "Prompt estruturado",
+        "Generate Prompt",
+        "Evaluate",
+        "JSON"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma técnica central apresentada na aula para criar prompts melhores com apoio do próprio modelo."
+      }
+    },
+    {
+      "conceito": "Evaluate",
+      "definicao": "Recurso do playground mencionado como possibilidade após gerar ou colar um prompt. Permite avaliar o comportamento do modelo, embora o instrutor diga que não vai aprofundar nesse momento.",
+      "importancia": "Indica que o playground permite testar e avaliar prompts gerados, além de apenas executá-los.",
+      "relacoes": [
+        "Generate Prompt",
+        "Prompt estruturado",
+        "Teste de comportamento"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É uma referência funcional útil, mas mencionada superficialmente e não demonstrada em detalhe."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Ler o Thinking Process é como, na engenharia de dados ou de software, passar muito tempo lendo o log para entender o que o sistema está fazendo.",
+      "conceito_explicado": "Leitura do Thinking Process como forma de obter visibilidade sobre o comportamento interno do modelo.",
+      "dominio_fonte": "Engenharia de dados / engenharia de software / logs",
+      "insight_central": "Assim como logs revelam o funcionamento interno de sistemas, o Thinking revela como o modelo interpreta perguntas e toma decisões, tornando seu comportamento mais empírico e transparente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia enriquecedora que ilustra a recomendação de ler Thinking, mas não é necessária para a resposta correta."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Configuração inicial do playground da Anthropic: seleção do modelo Opus 4.6, manutenção de 20 mil tokens de resposta, opção de desabilitar ou habilitar Thinking, configuração de Budget Tokens, opção Adaptive e escolha de Effort High.",
+      "conceito_ilustrado": "Configuração de parâmetros no playground de LLM.",
+      "contexto": "Aula prática no console autenticado da Anthropic.",
+      "codigo": "Modelo: Opus 4.6\nMax response tokens: 20.000\nThinking: desabilitado/habilitado\nBudget Tokens: configurável\nAdaptive Thinking: opcional\nEffort: High",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo de configuração. Ajuda a reproduzir o cenário, mas não responde sozinho às perguntas centrais."
+      }
+    },
+    {
+      "exemplo": "Extração sem prompt estruturado: o instrutor insere o texto 'o cliente José Carlos Almeida fechou ontem, e ele é de 14 de março de 1977, o e-mail dele é josealmeidaempresa.com.br, o contrato é de 47 mil anuais, foi uma semana intensa' e pede 'Olha esse texto aí, mistrai os dados importantes'. O modelo responde em texto/tabela e observa que o contrato foi fechado ontem, mas não traz a data específica.",
+      "conceito_ilustrado": "Limitação de prompt sem output definido e sem instrução explícita de tratamento de campos ausentes.",
+      "contexto": "Teste no playground para mostrar o comportamento do modelo diante de uma solicitação vaga.",
+      "codigo": "Entrada: o cliente José Carlos Almeida fechou ontem, e ele é de 14 de março de 1977, o e-mail dele é josealmeidaempresa.com.br, o contrato é de 47 mil anuais, foi uma semana intensa.\nSolicitação: Olha esse texto aí, mistrai os dados importantes.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo do problema. Útil para contraste, mas não é a regra acionável."
+      }
+    },
+    {
+      "exemplo": "Extração com prompt estruturado: o instrutor adiciona contexto ('texto extraído de um relatório de clientes pode conter ruído conversacional'), instrução ('extraia nome, data de nascimento, e-mail, valor de contrato; se um campo não existir, retorne NULL') e output ('JSON com chaves name, data, DOB, e-mail e contract value'). A resposta foi muito mais rápida, com cerca de 101/103 output tokens, contra 328 tokens do teste anterior, e com Thinking muito menor.",
+      "conceito_ilustrado": "Prompt estruturado com contexto, instrução e output; impacto em velocidade, tokens e formato.",
+      "contexto": "Comparação direta no playground entre prompt vago e prompt estruturado.",
+      "codigo": "Contexto: texto extraído de um relatório de clientes pode conter ruído conversacional.\nInstrução: extraia nome, data de nascimento, e-mail, valor de contrato; se um campo não existir, retorne NULL.\nOutput: JSON com chaves name, data, DOB, e-mail e contract value.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É o exemplo central que comprova a tese da aula. Apesar de ser exemplo, explica criticamente o mecanismo de melhoria."
+      }
+    },
+    {
+      "exemplo": "Uso de Generate Prompt / meta prompting: o instrutor pede ao modelo para gerar um prompt de extração de nome de cliente, data de aniversário, contrato e e-mail de um parágrafo em português do dia 1 de hoje. O modelo gera um prompt estruturado, inclusive com JSON. O instrutor então cola o prompt gerado, adiciona a entrada e pode usar Evaluate.",
+      "conceito_ilustrado": "Meta prompting: usar o modelo para criar um prompt estruturado de extração.",
+      "contexto": "Demonstração de como o próprio Claude estrutura um prompt quando solicitado.",
+      "codigo": "Solicitação ao Generate Prompt: Estraia nome de cliente, data de aniversário, contrato, e-mail e contrato, desse, do dia 1, de hoje, de um parágrafo em português.\nResultado: prompt estruturado gerado pelo Claude, com JSON.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Demonstra uma técnica central e acionável para criar prompts melhores com apoio do modelo."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Testar e praticar configurações de LLM em um ambiente autenticado.",
+      "solucao_apresentada": "Acessar o console da Anthropic, autenticar com o usuário, colapsar a aba esquerda e usar o playground.",
+      "quando_aplicar": "Quando se deseja experimentar modelos, prompts e parâmetros sem construir uma aplicação.",
+      "quando_nao_aplicar": "Quando já existe uma aplicação em produção com pipeline próprio de avaliação e observabilidade.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É um caso de uso útil, mas não é o núcleo da aula."
+      }
+    },
+    {
+      "situacao": "Extrair dados importantes de um parágrafo de relatório de cliente que contém ruído conversacional.",
+      "solucao_apresentada": "Usar prompt estruturado com contexto explícito sobre ruído, instrução de campos a extrair e output JSON com chaves definidas; retornar NULL para campo ausente.",
+      "quando_aplicar": "Quando o texto de entrada é não estruturado, contém conversa solta ou pode não conter todos os campos.",
+      "quando_nao_aplicar": "Quando a entrada já é estruturada e validada por schema, ou quando não se deseja saída em formato fixo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando preciso extrair dados de texto com ruído?'. É núcleo acionável."
+      }
+    },
+    {
+      "situacao": "Comparar o impacto de um prompt vago versus um prompt estruturado.",
+      "solucao_apresentada": "Executar primeiro a solicitação vaga, observar output, tokens e Thinking; depois reestruturar com contexto, instrução e output e comparar tempo e output tokens.",
+      "quando_aplicar": "Quando se quer validar empiricamente se a estrutura do prompt melhora acurácia, custo e velocidade.",
+      "quando_nao_aplicar": "Quando não há tempo para testes comparativos ou quando o formato de saída não é relevante.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação prática central: comparar resultados para verificar o efeito da estrutura."
+      }
+    },
+    {
+      "situacao": "Entender o comportamento do modelo durante a resposta.",
+      "solucao_apresentada": "Ler o Thinking Process no lado Response sempre que houver tempo, como se lê logs em engenharia.",
+      "quando_aplicar": "Quando se deseja diagnosticar decisões do modelo, ganhar intuição e tornar o comportamento mais transparente.",
+      "quando_nao_aplicar": "Quando o custo de tempo é proibitivo ou o Thinking não está disponível.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação acionável e central para uso avançado do playground."
+      }
+    },
+    {
+      "situacao": "Criar um prompt estruturado sem escrevê-lo manualmente do zero.",
+      "solucao_apresentada": "Usar Generate Prompt, descrever a extração desejada e deixar o modelo gerar um prompt estruturado; depois colar, adicionar entrada e testar.",
+      "quando_aplicar": "Quando se quer acelerar a criação de prompts com contexto, instrução e output bem definidos.",
+      "quando_nao_aplicar": "Quando se precisa de controle totalmente manual ou quando o prompt gerado precisa de auditoria rigorosa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma técnica prática e acionável apresentada na aula."
+      }
+    },
+    {
+      "situacao": "Ajustar o esforço de raciocínio do modelo.",
+      "solucao_apresentada": "Usar Effort High como padrão recomendado; evitar Max, que queima mais tokens com ganho estimado de apenas 10% a 15%.",
+      "quando_aplicar": "Quando se busca equilíbrio entre qualidade, custo e tempo.",
+      "quando_nao_aplicar": "Quando a tarefa exige o máximo absoluto de raciocínio e o custo é irrelevante.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão prática com recomendação explícita do instrutor."
+      }
+    },
+    {
+      "situacao": "Usar modelos recentes com raciocínio adaptativo.",
+      "solucao_apresentada": "Habilitar Adaptive Thinking para que o modelo decida se precisa de Chain of Thought mais extenso.",
+      "quando_aplicar": "Quando se usa modelo recente e se deseja deixar o modelo regular o esforço de raciocínio.",
+      "quando_nao_aplicar": "Quando se precisa de comportamento fixo e previsível de Thinking.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma configuração acionável e recomendada para modelos recentes."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Qual modelo selecionar no playground.",
+      "opcao_a": "Opus 4.7",
+      "opcao_b": "Opus 4.6",
+      "criterio_de_escolha": "O instrutor simplesmente escolhe Opus 4.6 para a demonstração, sem detalhar critério comparativo.",
+      "recomendacao_do_instrutor": "Para o exemplo, usar Opus 4.6.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É uma escolha específica do exemplo, não uma regra geral de seleção de modelo."
+      }
+    },
+    {
+      "decisao": "Usar Thinking desabilitado, habilitado ou Adaptive.",
+      "opcao_a": "Thinking desabilitado",
+      "opcao_b": "Thinking habilitado com Budget Tokens ou Adaptive",
+      "criterio_de_escolha": "Necessidade de raciocínio adicional e disponibilidade de modelos recentes com Adaptive.",
+      "recomendacao_do_instrutor": "Modelos mais recentes conseguem, de forma adaptativa, entender se precisam habilitar Chain of Thought; o instrutor apresenta Adaptive como opção.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão de configuração com impacto direto em custo e qualidade."
+      }
+    },
+    {
+      "decisao": "Escolher o nível de Effort.",
+      "opcao_a": "High",
+      "opcao_b": "Max",
+      "criterio_de_escolha": "Equilíbrio entre esforço, custo em tokens e ganho de qualidade. Max queima mais tokens e a diferença estimada é de 10% a 15%.",
+      "recomendacao_do_instrutor": "Recomenda sempre deixar em High; não vê tanto valor em habilitar Max.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação explícita e acionável do instrutor sobre trade-off de custo e qualidade."
+      }
+    },
+    {
+      "decisao": "Manter o limite de resposta em 20 mil tokens ou aumentar.",
+      "opcao_a": "Manter 20 mil",
+      "opcao_b": "Aumentar o limite",
+      "criterio_de_escolha": "Para a demonstração, 20 mil é suficiente.",
+      "recomendacao_do_instrutor": "Deixar em 20 mil no exemplo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "É uma decisão específica do exemplo, sem recomendação geral aprofundada."
+      }
+    },
+    {
+      "decisao": "Deixar o modelo escolher o formato de saída ou definir JSON explicitamente.",
+      "opcao_a": "Sem output definido: texto/tabela e observações do modelo",
+      "opcao_b": "Com output definido: JSON com chaves name, data, DOB, e-mail e contract value",
+      "criterio_de_escolha": "Previsibilidade, acurácia, velocidade e economia de tokens.",
+      "recomendacao_do_instrutor": "Definir explicitamente o output em JSON; no exemplo, isso tornou a resposta muito mais rápida e reduziu de 328 para cerca de 101/103 tokens.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão central com impacto mensurável em tokens, tempo e formato."
+      }
+    },
+    {
+      "decisao": "Escrever o prompt manualmente ou usar Generate Prompt.",
+      "opcao_a": "Prompt manual",
+      "opcao_b": "Generate Prompt / meta prompting",
+      "criterio_de_escolha": "Velocidade para criar prompt estruturado e apoio do próprio modelo.",
+      "recomendacao_do_instrutor": "Usar Generate Prompt para gerar prompt estruturado; o modelo produziu inclusive estrutura JSON.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma técnica acionável recomendada para criação de prompts."
+      }
+    },
+    {
+      "decisao": "Ler ou não o Thinking Process.",
+      "opcao_a": "Não ler",
+      "opcao_b": "Ler sempre que houver tempo",
+      "criterio_de_escolha": "Tempo disponível e necessidade de entender o comportamento do modelo.",
+      "recomendacao_do_instrutor": "Recomenda demais passar muito tempo lendo Thinking, como se lê logs.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação forte e acionável. Posicionar no fim reforça a mensagem."
+      }
+    },
+    {
+      "decisao": "Separar System Prompt e User Prompt.",
+      "opcao_a": "Misturar tudo na entrada do usuário",
+      "opcao_b": "Usar System Prompt para tom/contexto e User Prompt para a fala real",
+      "criterio_de_escolha": "Clareza de instruções persistentes versus solicitação concreta.",
+      "recomendacao_do_instrutor": "Usar System Prompt para definir tom e contexto; User Prompt é o que o usuário realmente fala.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma decisão estrutural fundamental para montar prompts corretamente."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Não ler o Thinking Process.",
+      "por_que_acontece": "Falta de tempo ou desconhecimento de que o Thinking revela o comportamento interno do modelo.",
+      "como_evitar": "Reservar tempo para ler o Thinking, especialmente em testes e diagnósticos.",
+      "como_identificar": "Você não entende por que o modelo escolheu determinado formato ou decisão.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um erro acionável e central. Posicionar no fim reforça a recomendação de leitura do Thinking."
+      }
+    },
+    {
+      "erro": "Usar prompt vago, sem contexto, instrução e output definidos.",
+      "por_que_acontece": "Achar que a solicitação coloquial é suficiente e que o modelo vai adivinhar o formato desejado.",
+      "como_evitar": "Estruturar o prompt com contexto, instrução explícita e output detalhado.",
+      "como_identificar": "O modelo responde em texto/tabela, adiciona observações não pedidas ou consome mais tokens.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o erro central que a aula combate. Altamente acionável."
+      }
+    },
+    {
+      "erro": "Usar Effort Max sem necessidade.",
+      "por_que_acontece": "Suposição de que mais esforço sempre significa qualidade proporcionalmente maior.",
+      "como_evitar": "Preferir High, que já entrega esforço decente; usar Max apenas se custo não importar e a tarefa exigir.",
+      "como_identificar": "Alto consumo de tokens com ganho percebido de apenas 10% a 15%.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um trade-off acionável com recomendação explícita do instrutor."
+      }
+    },
+    {
+      "erro": "Não definir o formato de output.",
+      "por_que_acontece": "Deixar o modelo escolher livremente como responder.",
+      "como_evitar": "Especificar o output exato, como JSON com chaves name, data, DOB, e-mail e contract value.",
+      "como_identificar": "Respostas em texto/tabela, observações extras e maior número de tokens.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro diretamente relacionado à estrutura do prompt e com solução clara."
+      }
+    },
+    {
+      "erro": "Não tratar campos ausentes.",
+      "por_que_acontece": "Não especificar o que fazer quando um dado não existe no texto.",
+      "como_evitar": "Instruir explicitamente: se um campo não existir, retorne NULL.",
+      "como_identificar": "O modelo inventa dados, omite chaves ou retorna formatos inconsistentes.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra acionável para evitar alucinação e inconsistência estrutural."
+      }
+    },
+    {
+      "erro": "Ignorar o ruído conversacional do texto de entrada.",
+      "por_que_acontece": "Não avisar ao modelo que o texto pode conter conversa solta e informações irrelevantes.",
+      "como_evitar": "Incluir no contexto a advertência de que o texto extraído de relatório de clientes pode conter ruído conversacional.",
+      "como_identificar": "O modelo trata frases como 'foi uma semana intensa' como dado relevante ou se distrai na extração.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma armadilha prática com solução explícita no contexto do prompt."
+      }
+    },
+    {
+      "erro": "Não comparar prompt estruturado com prompt não estruturado.",
+      "por_que_acontece": "Achar que a estrutura é teórica e não verificar o impacto real.",
+      "como_evitar": "Executar o mesmo pedido em formato vago e em formato contexto/instrução/output, comparando tokens, tempo e acurácia.",
+      "como_identificar": "Você não sabe se a estrutura realmente melhorou o resultado no seu caso.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação metodológica central: validar empiricamente a estrutura do prompt."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Ler o Thinking Process sempre que possível.",
+      "justificativa": "O Thinking dá visibilidade sobre a inteligência e o comportamento do modelo, tornando o entendimento empírico e transparente.",
+      "exemplos_de_aplicacao": [
+        "Ao testar diferentes prompts no playground",
+        "Ao diagnosticar por que o modelo escolheu texto/tabela em vez de JSON",
+        "Ao comparar o efeito de mudanças no prompt"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra acionável e uma das recomendações mais enfáticas da aula."
+      }
+    },
+    {
+      "principio": "Estruturar o prompt com Contexto, Instrução e Output.",
+      "justificativa": "Essa estrutura reduz ambiguidade, melhora acurácia, diminui tokens e acelera a resposta.",
+      "exemplos_de_aplicacao": [
+        "Definir que o texto vem de relatório de clientes e pode conter ruído",
+        "Listar exatamente os campos a extrair",
+        "Especificar JSON com chaves name, data, DOB, e-mail e contract value"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a regra central da aula. Sem ela, a resposta perde o núcleo acionável."
+      }
+    },
+    {
+      "principio": "Definir explicitamente o formato de saída desejado.",
+      "justificativa": "Sem output definido, o modelo escolhe formato e pode adicionar observações não solicitadas.",
+      "exemplos_de_aplicacao": [
+        "Pedir JSON com chaves específicas",
+        "Pedir retorno NULL para campo ausente"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável que responde diretamente a como evitar respostas imprevisíveis."
+      }
+    },
+    {
+      "principio": "Se um campo não existir, retorne NULL.",
+      "justificativa": "Evita invenção de dados e mantém consistência estrutural.",
+      "exemplos_de_aplicacao": [
+        "Extração de data de nascimento ausente",
+        "Extração de e-mail inexistente no texto"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra binária, verificável e acionável."
+      }
+    },
+    {
+      "principio": "Preferir Effort High em vez de Max por padrão.",
+      "justificativa": "High oferece processo de esforço decente e retorno interessante; Max queima mais tokens com ganho estimado de apenas 10% a 15%.",
+      "exemplos_de_aplicacao": [
+        "Configuração padrão do playground",
+        "Tarefas de extração e análise em que custo importa"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação explícita de trade-off custo-benefício."
+      }
+    },
+    {
+      "principio": "Usar Adaptive Thinking em modelos recentes quando disponível.",
+      "justificativa": "Modelos recentes conseguem decidir de forma adaptativa se precisam habilitar Chain of Thought mais extenso.",
+      "exemplos_de_aplicacao": [
+        "Modelos que suportam Adaptive no playground",
+        "Tarefas em que o esforço de raciocínio pode variar"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma configuração recomendada para modelos recentes."
+      }
+    },
+    {
+      "principio": "Usar System Prompt para tom/contexto e User Prompt para a fala real do usuário.",
+      "justificativa": "Separa instruções persistentes da solicitação concreta, evitando mistura de contextos.",
+      "exemplos_de_aplicacao": [
+        "Definir tom e contexto no System Prompt",
+        "Inserir o pedido de extração no User Prompt"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra estrutural fundamental de montagem de prompts."
+      }
+    },
+    {
+      "principio": "Usar meta prompting / Generate Prompt para criar prompts estruturados.",
+      "justificativa": "O próprio modelo pode gerar um prompt com contexto, instrução e output bem definidos, acelerando a construção.",
+      "exemplos_de_aplicacao": [
+        "Pedir ao modelo para gerar prompt de extração de dados",
+        "Colar o prompt gerado no playground e testar"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma técnica acionável e recomendada na aula."
+      }
+    },
+    {
+      "principio": "Comparar o mesmo prompt em formato estruturado e não estruturado.",
+      "justificativa": "A comparação empírica mostra o impacto real em acurácia, tokens e tempo.",
+      "exemplos_de_aplicacao": [
+        "Executar extração vaga e depois extração com contexto/instrução/output",
+        "Comparar 328 tokens com cerca de 101/103 tokens"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação metodológica final que reforça a validade da estrutura."
+      }
+    },
+    {
+      "principio": "Considerar o ruído conversacional ao definir o contexto.",
+      "justificativa": "Textos extraídos de relatórios podem conter conversa irrelevante; avisar o modelo melhora a extração.",
+      "exemplos_de_aplicacao": [
+        "Incluir a frase 'texto extraído de um relatório de clientes pode conter ruído conversacional'",
+        "Ignorar expressões como 'foi uma semana intensa'"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma regra acionável para melhorar a qualidade da extração."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Sempre, se você tiver tempo, e eu recomendo demais você fazer isso, passe muito tempo lendo Thinking.",
+      "contexto": "Recomendação sobre como usar o lado Response do playground.",
+      "insight": "Reforça que a leitura do raciocínio interno é uma prática recomendada, não opcional.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação estilística que reforça uma regra já capturada em princípios."
+      }
+    },
+    {
+      "frase": "leia o Thinking Process.",
+      "contexto": "Instrução direta sobre o que fazer após executar o modelo.",
+      "insight": "Sintetiza a recomendação de obter visibilidade sobre o comportamento do modelo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase memorável, mas a regra já está nos princípios."
+      }
+    },
+    {
+      "frase": "trabalhar a estrutura do prompt é extremamente crítica.",
+      "contexto": "Conclusão após comparar prompt vago e prompt estruturado.",
+      "insight": "É a tese central da aula: a estrutura do prompt determina qualidade, formato, tokens e velocidade.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de reforço; o conteúdo já está nas regras e conceitos."
+      }
+    },
+    {
+      "frase": "não existe tanto valor de você habilitar de High para Max, tá? Então você diria que o resultado seria a diferença de 10% a 15%.",
+      "contexto": "Discussão sobre o parâmetro Effort.",
+      "insight": "Quantifica o trade-off entre High e Max e justifica a recomendação de High.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação com número de suporte; a decisão já está em trade-offs."
+      }
+    },
+    {
+      "frase": "A resposta foi muito mais rápida.",
+      "contexto": "Comparação entre resposta não estruturada e estruturada.",
+      "insight": "Marca o efeito observável da estrutura do prompt na velocidade.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase ilustrativa; os dados concretos já estão nos exemplos."
+      }
+    },
+    {
+      "frase": "faça o mesmo prompt, abra um outro prompt, e faça essa estrutura que a gente viu aqui, básica, simples, que é a estrutura de contexto, instrução e output, e veja os resultados por você mesmo.",
+      "contexto": "Recomendação final para o aluno testar a estrutura.",
+      "insight": "Encoraja validação empírica da estrutura de prompt em vez de aceitar apenas a teoria.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de encerramento; a recomendação prática já está nos princípios."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que é o System Prompt?",
+      "resposta": "É o campo em que se definem tom e contexto inseridos no sistema. Em aplicativos como ChatGPT ou Claude app, esse prompt normalmente já está embedado e não é visível para o usuário final.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável do usuário com resposta direta e conceitual."
+      }
+    },
+    {
+      "pergunta": "O que é o Effort e qual nível usar?",
+      "resposta": "Effort indica a quantidade de iterações ou 'scores' que o modelo coloca na resposta. Pode ser Low, Medium, High ou Max. O instrutor recomenda High, porque Max queima mais tokens e a diferença estimada é de apenas 10% a 15%.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Resposta direta a uma pergunta prática sobre configuração e recomendação."
+      }
+    },
+    {
+      "pergunta": "Como extrair dados importantes de um texto não estruturado?",
+      "resposta": "Usar prompt estruturado com contexto (informar que o texto pode conter ruído conversacional), instrução (listar os campos a extrair e dizer para retornar NULL se não existirem) e output (definir JSON com chaves name, data, DOB, e-mail e contract value).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É o núcleo acionável da aula, com match direto para queries de extração."
+      }
+    },
+    {
+      "pergunta": "O que fazer quando um campo não existe no texto?",
+      "resposta": "Instruir o modelo a retornar NULL para esse campo, garantindo consistência e evitando invenção de dados.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra binária e acionável, ideal para recuperação direta."
+      }
+    },
+    {
+      "pergunta": "Como comparar o impacto da estrutura do prompt?",
+      "resposta": "Executar o mesmo pedido em formato vago e depois em formato estruturado, comparando output tokens, tempo de resposta, quantidade de Thinking e formato final. No exemplo, a versão estruturada usou cerca de 101/103 tokens contra 328 da versão vaga e foi quase 3x mais rápida.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Resposta metodológica direta e verificável."
+      }
+    },
+    {
+      "pergunta": "Como gerar um prompt estruturado com apoio do modelo?",
+      "resposta": "Usar Generate Prompt, descrever a extração desejada e deixar o modelo gerar o prompt estruturado. No exemplo, o Claude gerou um prompt com estrutura JSON; depois basta colar, adicionar a entrada e testar, podendo usar Evaluate.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Técnica acionável e diretamente aplicável."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Console da Anthropic",
+      "como_se_relaciona": "Ambiente principal onde a aula prática ocorre.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência funcional útil, mas não é regra de conhecimento."
+      }
+    },
+    {
+      "referencia": "Grok",
+      "como_se_relaciona": "Mencionado como exemplo de outro console/playground semelhante.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa superficial, útil apenas para contexto."
+      }
+    },
+    {
+      "referencia": "ChatGPT",
+      "como_se_relaciona": "Mencionado como console semelhante e como aplicativo em que o System Prompt já está embedado e não é visto.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência comparativa externa."
+      }
+    },
+    {
+      "referencia": "Claude app",
+      "como_se_relaciona": "Mencionado como aplicativo em que o System Prompt já está embedado e não é visível ao usuário.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência comparativa externa."
+      }
+    },
+    {
+      "referencia": "Opus 4.6 e Opus 4.7",
+      "como_se_relaciona": "Modelos citados na seleção do playground; o instrutor escolhe Opus 4.6.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dados específicos de ferramenta/modelo."
+      }
+    },
+    {
+      "referencia": "Chain of Thought (CoT)",
+      "como_se_relaciona": "Aparece associado ao Thinking e ao Adaptive Thinking: modelos recentes decidem se precisam habilitar CoT mais extenso.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Conceito externo relevante, mas já coberto em Adaptive Thinking."
+      }
+    },
+    {
+      "referencia": "Generate Prompt / Meta prompting",
+      "como_se_relaciona": "Recurso usado para gerar prompt estruturado automaticamente.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Ferramenta/técnica externa mencionada e demonstrada."
+      }
+    },
+    {
+      "referencia": "Evaluate",
+      "como_se_relaciona": "Recurso do playground citado após gerar prompt, para avaliar comportamento.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência funcional superficial."
+      }
+    },
+    {
+      "referencia": "JSON",
+      "como_se_relaciona": "Formato de output usado no prompt estruturado, com chaves name, data, DOB, e-mail e contract value.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Formato técnico específico usado como exemplo."
+      }
+    },
+    {
+      "referencia": "Engenharia de dados / engenharia de software / logs",
+      "como_se_relaciona": "Usados como analogia para a leitura do Thinking Process.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência analógica externa que ajuda a entender a prática de leitura de Thinking."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Configurar e executar um teste no playground da Anthropic",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Acessar o console da Anthropic autenticado com o usuário.",
+          "resultado_esperado": "Playground aberto."
+        },
+        {
+          "ordem": 2,
+          "acao": "Colapsar a aba esquerda.",
+          "resultado_esperado": "Área de trabalho mais limpa."
+        },
+        {
+          "ordem": 3,
+          "acao": "Selecionar o modelo desejado, no exemplo Opus 4.6.",
+          "resultado_esperado": "Modelo definido para a execução."
+        },
+        {
+          "ordem": 4,
+          "acao": "Definir o máximo de tokens de resposta, no exemplo 20 mil.",
+          "resultado_esperado": "Limite de saída configurado."
+        },
+        {
+          "ordem": 5,
+          "acao": "Configurar Thinking: desabilitar, habilitar, definir Budget Tokens ou usar Adaptive.",
+          "resultado_esperado": "Modo de raciocínio interno definido."
+        },
+        {
+          "ordem": 6,
+          "acao": "Definir Effort, preferencialmente High.",
+          "resultado_esperado": "Nível de esforço configurado."
+        },
+        {
+          "ordem": 7,
+          "acao": "Inserir System Prompt e User Prompt.",
+          "resultado_esperado": "Instruções persistentes e solicitação real separadas."
+        },
+        {
+          "ordem": 8,
+          "acao": "Executar e observar Response, Thinking, output tokens e tempo.",
+          "resultado_esperado": "Comportamento do modelo analisado."
+        }
+      ],
+      "observacoes": "O instrutor destaca que ler o Thinking é tão importante quanto observar a resposta final.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo operacional direto para reproduzir a aula."
+      }
+    },
+    {
+      "nome_do_processo": "Reestruturar prompt e comparar resultados",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Executar uma solicitação vaga de extração.",
+          "resultado_esperado": "Resposta em texto/tabela, possivelmente com observações e maior consumo de tokens."
+        },
+        {
+          "ordem": 2,
+          "acao": "Adicionar contexto explícito sobre a origem do texto e ruído conversacional.",
+          "resultado_esperado": "Modelo ciente de que há informações irrelevantes."
+        },
+        {
+          "ordem": 3,
+          "acao": "Adicionar instrução com campos a extrair e regra de NULL para ausentes.",
+          "resultado_esperado": "Extração mais precisa e consistente."
+        },
+        {
+          "ordem": 4,
+          "acao": "Adicionar output em JSON com chaves definidas.",
+          "resultado_esperado": "Resposta estruturada e previsível."
+        },
+        {
+          "ordem": 5,
+          "acao": "Executar novamente e comparar output tokens, tempo e Thinking.",
+          "resultado_esperado": "Redução de tokens e tempo, com resposta mais rápida."
+        }
+      ],
+      "observacoes": "No exemplo, a comparação foi 328 tokens contra cerca de 101/103 tokens e resposta quase 3x mais rápida.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo central de validação da estrutura de prompt."
+      }
+    },
+    {
+      "nome_do_processo": "Usar Generate Prompt para criar um prompt estruturado",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Acessar o recurso Generate Prompt no playground.",
+          "resultado_esperado": "Campo para descrever o prompt desejado."
+        },
+        {
+          "ordem": 2,
+          "acao": "Descrever a extração desejada, incluindo nome de cliente, data de aniversário, contrato e e-mail de um parágrafo em português.",
+          "resultado_esperado": "Solicitação de geração de prompt."
+        },
+        {
+          "ordem": 3,
+          "acao": "Pedir ao modelo para gerar o prompt.",
+          "resultado_esperado": "Prompt estruturado gerado, inclusive com JSON."
+        },
+        {
+          "ordem": 4,
+          "acao": "Colar o prompt gerado no playground.",
+          "resultado_esperado": "Prompt pronto para uso."
+        },
+        {
+          "ordem": 5,
+          "acao": "Adicionar a entrada de texto e executar.",
+          "resultado_esperado": "Comportamento do prompt gerado observado."
+        },
+        {
+          "ordem": 6,
+          "acao": "Opcionalmente usar Evaluate para avaliar o resultado.",
+          "resultado_esperado": "Avaliação do comportamento do prompt."
+        }
+      ],
+      "observacoes": "O instrutor ressalta que o próprio modelo estruturou o prompt com JSON ao gerar o meta prompt.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável de meta prompting."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Qual é a diferença prática entre Opus 4.6 e Opus 4.7 para as tarefas demonstradas?",
+    "Como o Budget Tokens afeta custo, qualidade e tempo de resposta?",
+    "Como o recurso Evaluate funciona em detalhe?",
+    "Qual é o critério completo para escolher entre Low, Medium, High e Max além do custo?",
+    "Como o Adaptive Thinking decide internamente se precisa habilitar Chain of Thought?",
+    "Quais artigos demonstram que a diferença de High para Max é de 10% a 15%?",
+    "Como medir acurácia de extração de forma sistemática no playground?"
+  ],
+  "resumo_denso": "A aula demonstra, no console/playground da Anthropic, como configurar modelo, limite de tokens de resposta, Thinking Process, Budget Tokens, Adaptive Thinking e Effort (Low/Medium/High/Max). O instrutor escolhe Opus 4.6, mantém 20 mil tokens, recomenda Effort High e explica que Max queima mais tokens com ganho de apenas 10% a 15%. Ele diferencia System Prompt (tom/contexto) de User Prompt (fala real). Em seguida, usa um parágrafo de cliente com ruído conversacional (José Carlos Almeida, nascimento 14/03/1977, e-mail josealmeidaempresa.com.br, contrato de 47 mil anuais, fechado ontem, semana intensa) e pede extração. Sem estrutura, o modelo devolve texto/tabela, observa que 'ontem' não traz data exata e consome 328 tokens. Com prompt estruturado em contexto, instrução e output (JSON com name, data, DOB, e-mail, contract value; NULL para ausente), a resposta fica quase 3x mais rápida e usa cerca de 101/103 tokens, com menos Thinking. Ele recomenda ler o Thinking como se lê logs, usar Adaptive em modelos recentes, testar Generate Prompt/meta prompting, colar o prompt gerado, adicionar entrada e usar Evaluate. Conclusão: a estrutura do prompt é crítica; compare o mesmo prompt em formato não estruturado e estruturado para verificar acurácia, tempo e tokens.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG."
+  }
+}

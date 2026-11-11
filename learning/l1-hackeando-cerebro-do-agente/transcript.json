@@ -1,0 +1,863 @@
+{
+  "metadados": {
+    "titulo_inferido": "Configurando Cursor Directory, Claude.md (pessoal, time e universal) e Agents.md para injeção de contexto persistente em agentes de IA no Cursor",
+    "dominio_principal": "Engenharia de contexto para agentes de IA em ambientes de desenvolvimento (Cursor IDE)",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Familiaridade básica com o Cursor IDE",
+      "Noção do que são agentes de IA e assistentes de código",
+      "Conhecimento elementar de arquivos Markdown",
+      "Contato prévio com conceitos de plugins e MCPs (Model Context Protocol)"
+    ],
+    "objetivo_da_aula": "Ao final, o aluno deve ser capaz de descobrir e instalar plugins/MCPs a partir do Cursor Directory; criar e organizar arquivos de contexto hierárquicos (Edge.mdc no Cursor, Claude.md pessoal, Claude.md compartilhado com o time e Agents.md universal); e manter esses arquivos sempre ativos para que cada sessão de agente injete automaticamente o contexto do repositório e do ambiente antes de iniciar a tarefa (Progressive Disclosure).",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem escopo, roteamento e pré-requisitos do RAG. Sem eles, a recuperação e o matching com queries falham."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Cursor Directory (Cursor.Directory)",
+      "definicao": "Um diretório online/repositório que reúne plugins, MCPs (Model Context Protocols) e instruções específicas para o Cursor IDE. Funciona como uma vitrine curada onde o desenvolvedor encontra extensões prontas para adicionar ao seu ambiente Cursor, ampliando as capacidades do agente de IA com integrações de terceiros.",
+      "importancia": "É o ponto de descoberta recomendado pelo instrutor para explorar o ecossistema do Cursor sem precisar construir integrações do zero. Resolve o problema de 'não saber o que existe disponível' e acelera a configuração do ambiente.",
+      "relacoes": [
+        "Plugins",
+        "MCPs",
+        "Cursor IDE",
+        "Supabase",
+        "FrontEnd"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender a recomendação central da aula. Deve ir no início para orientar o modelo sobre o que é e para que serve."
+      }
+    },
+    {
+      "conceito": "Plugins no Cursor Directory",
+      "definicao": "Componentes prontos listados no Cursor Directory que podem ser adicionados ao Cursor com um clique. Ao adicionar um plugin (por exemplo, Supabase ou FrontEnd), o desenvolvedor passa a ter acesso imediato àquela integração dentro do seu ambiente Cursor, sem configuração manual complexa.",
+      "importancia": "Demonstra a praticidade do ecossistema: a instalação é feita por adição direta no diretório, e a informação do plugin já vem descrita na própria página. Resolve o atrito de setup de integrações.",
+      "relacoes": [
+        "Cursor Directory",
+        "Supabase",
+        "FrontEnd",
+        "MCPs"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Detalhe operacional sobre como plugins funcionam. Enriquece o entendimento, mas a resposta principal não depende disso."
+      }
+    },
+    {
+      "conceito": "Edge.mdc (arquivo de Rules do Cursor)",
+      "definicao": "Documento no formato .mdc localizado na aba 'Rules' do Cursor IDE. Contém informações específicas e instruções que alimentam o Cursor sobre como ele deve se comportar no contexto daquele repositório/ambiente. É o equivalente, no Cursor, ao Claude.md no Claude.",
+      "importancia": "É o mecanismo pelo qual o Cursor recebe contexto persistente e regras específicas do projeto. Sem ele, o agente do Cursor inicia cada sessão sem conhecer as convenções do repositório.",
+      "relacoes": [
+        "Cursor IDE",
+        "Rules",
+        "Claude.md",
+        "Agents.md"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de um dos arquivos centrais do fluxo. Precisa estar no início para orientar o modelo sobre a arquitetura de contexto."
+      }
+    },
+    {
+      "conceito": "Claude.md (transcrito como 'CloudMD')",
+      "definicao": "Documento Markdown que alimenta o Claude com informações pessoais e contexto do desenvolvedor. No fluxo apresentado, existe em duas camadas: (1) um Claude.md pessoal, com informações individuais e coisas importantes do desenvolvedor; (2) um Claude.md compartilhado com o time, mais 'narrowed' (enxuto e específico), explicativo sobre o que cada pessoa deve fazer. O instrutor refere-se a ele como 'CloudMD' na transcrição, mas o termo correto é Claude.md.",
+      "importancia": "É o veículo de injeção de contexto pessoal e de time no Claude. Ao iniciar uma sessão, o Claude usa esse arquivo, injeta as informações no contexto e trabalha com mais contexto antes de o desenvolvedor começar a tarefa.",
+      "relacoes": [
+        "Claude",
+        "Edge.mdc",
+        "Agents.md",
+        "Progressive Disclosure"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição central do fluxo de contexto. Sem ela, o modelo não entende qual arquivo alimenta o Claude e como ele se diferencia do Edge.mdc e do Agents.md."
+      }
+    },
+    {
+      "conceito": "Claude.md compartilhado com o time (versão 'narrowed')",
+      "definicao": "Versão do Claude.md destinada ao time, descrita pelo instrutor como 'bem mais narrowed' — ou seja, mais enxuta, focada e explicativa sobre o que cada membro deve fazer. Diferencia-se do Claude.md pessoal por ser voltada a diretrizes compartilhadas, não a informações individuais.",
+      "importancia": "Permite padronizar o comportamento do Claude para todo o time sem misturar informações pessoais. Resolve o problema de consistência de contexto entre membros.",
+      "relacoes": [
+        "Claude.md pessoal",
+        "Agents.md",
+        "Claude"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "É uma das camadas da arquitetura de contexto. Sua distinção em relação ao Claude.md pessoal é essencial para a resposta correta sobre organização."
+      }
+    },
+    {
+      "conceito": "Agents.md",
+      "definicao": "Documento Markdown universal, que 'vai servir para todo mundo'. Funciona como camada de contexto compartilhada por todos os agentes/desenvolvedores, complementando o Edge.mdc (Cursor), o Claude.md pessoal e o Claude.md de time. Ajuda no processo de configuração geral do ambiente.",
+      "importancia": "É a camada mais ampla da hierarquia de contexto, garantindo que qualquer agente que leia o repositório tenha as diretrizes universais. Resolve o problema de duplicação de instruções entre arquivos específicos.",
+      "relacoes": [
+        "Edge.mdc",
+        "Claude.md pessoal",
+        "Claude.md de time",
+        "Cursor",
+        "Claude"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Camada universal da arquitetura de contexto. Precisa ser compreendida para que a hierarquia completa faça sentido."
+      }
+    },
+    {
+      "conceito": "Hierarquia de arquivos de contexto (Edge.mdc → Claude.md pessoal → Claude.md de time → Agents.md)",
+      "definicao": "Estrutura em camadas de arquivos que alimentam agentes de IA: (1) Edge.mdc no Cursor, com informações específicas do Cursor; (2) Claude.md pessoal, com informações individuais; (3) Claude.md compartilhado com o time, mais enxuto e explicativo; (4) Agents.md universal, que serve para todos. Existe um 'link entre eles' — os arquivos se referenciam e se complementam. A ideia é manter esse conjunto sempre ativo.",
+      "importancia": "Resolve o problema de contexto fragmentado entre ferramentas (Cursor vs. Claude) e entre níveis (pessoal vs. time vs. universal). Permite que cada sessão de agente, ao iniciar, injete automaticamente o contexto apropriado do repositório e do ambiente.",
+      "relacoes": [
+        "Edge.mdc",
+        "Claude.md pessoal",
+        "Claude.md de time",
+        "Agents.md",
+        "Injeção de contexto por sessão"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a arquitetura central ensinada na aula. Sem essa informação, a resposta sobre 'como organizar os arquivos de contexto' fica errada ou incompleta."
+      }
+    },
+    {
+      "conceito": "Injeção de contexto por sessão (session-start context injection)",
+      "definicao": "Mecanismo pelo qual, toda vez que uma sessão de agente é iniciada (pelo menos no Claude, no caso apresentado), o arquivo Claude.md é lido e seu conteúdo é injetado dentro do contexto do modelo. Isso faz com que o agente já comece a trabalhar com o contexto do repositório e do ambiente, antes mesmo de o usuário formular a primeira instrução.",
+      "importancia": "É o que dá sentido prático a manter os arquivos de contexto sempre ativos. Resolve o problema de o agente 'esquecer' convenções do projeto a cada nova sessão.",
+      "relacoes": [
+        "Claude.md",
+        "Agents.md",
+        "Progressive Disclosure",
+        "Contexto de repositório"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente à pergunta 'por que manter os arquivos sempre ativos?'. É o núcleo acionável da aula."
+      }
+    },
+    {
+      "conceito": "Progressive Disclosure (transcrito como 'Progress Disclosure')",
+      "definicao": "Técnica/etapa que o desenvolvedor inicia após o agente já estar contextualizado pelos arquivos de configuração (Claude.md, Agents.md etc.). O instrutor menciona que o Claude.md ajuda o agente a 'trabalhar e dar mais contexto antes de você começar, literalmente, a fazer o Progress Disclosure'. Ou seja, a divulgação progressiva de informação ao agente acontece depois da injeção inicial de contexto.",
+      "importancia": "Estabelece a ordem correta do fluxo: primeiro contexto persistente (Claude.md etc.), depois revelação progressiva de detalhes. Resolve o problema de o agente começar a tarefa sem base contextual.",
+      "relacoes": [
+        "Claude.md",
+        "Injeção de contexto por sessão",
+        "Contexto de repositório"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito citado como etapa seguinte ao setup. É essencial para entender a ordem do fluxo, embora não seja o foco detalhado da aula."
+      }
+    }
+  ],
+  "analogias": [],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Adicionar o plugin Supabase a partir do Cursor Directory. O instrutor mostra que, ao entrar no Cursor.Directory, há uma lista de 'plugins populares' e que o Supabase está entre eles; basta adicionar para passar a ter acesso ao Supabase dentro do Cursor.",
+      "conceito_ilustrado": "Plugins no Cursor Directory e instalação por adição direta",
+      "contexto": "Exploração do Cursor Directory para ampliar as capacidades do Cursor com integrações de terceiros",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo de um plugin específico. Enriquece a resposta, mas não é necessário para responder 'o que é o Cursor Directory'."
+      }
+    },
+    {
+      "exemplo": "Adicionar o plugin FrontEnd a partir do Cursor Directory, seguindo o mesmo padrão do Supabase — o instrutor mostra que 'você pode ir adicionando esses caras aqui' e que 'aqui já tem toda a informação' na própria página do plugin.",
+      "conceito_ilustrado": "Plugins no Cursor Directory e disponibilidade de informação no próprio diretório",
+      "contexto": "Exploração do Cursor Directory para integrações de front-end",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Segundo exemplo do mesmo padrão. Reforça a ilustração, mas não acrescenta regra nova."
+      }
+    },
+    {
+      "exemplo": "Abrir o Cursor e, dentro da aba 'Rules', encontrar o arquivo Edge.mdc, que explica exatamente as informações específicas do Cursor. O instrutor mostra na tela: 'eu tenho dentro de Rules, eu tenho um Edge.mdc'.",
+      "conceito_ilustrado": "Edge.mdc como arquivo de Rules do Cursor",
+      "contexto": "Demonstração ao vivo da localização e função do Edge.mdc no Cursor IDE",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Demonstração visual. Ajuda a localizar o arquivo, mas a definição já cobre o conceito."
+      }
+    },
+    {
+      "exemplo": "Dentro do Claude, ter o documento Claude.md pessoal que alimenta as informações pessoais e algumas coisas importantes do desenvolvedor; e ter também o Claude.md compartilhado com o time, 'bem mais narrowed, explicativo sobre o que você tem que fazer'.",
+      "conceito_ilustrado": "Claude.md pessoal vs. Claude.md compartilhado com o time",
+      "contexto": "Organização em camadas do contexto no Claude",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo concreto das duas camadas. Ilustra, mas a definição dos conceitos já cobre o essencial."
+      }
+    },
+    {
+      "exemplo": "O instrutor exibe na tela, em uma aba do Cursor, dois ambientes lado a lado: 'a gente tem um Cloud e a gente tem um Cursor' — ou seja, a coexistência do Claude e do Cursor como ferramentas complementares, cada uma com seu arquivo de contexto (Claude.md e Edge.mdc).",
+      "conceito_ilustrado": "Coexistência Cursor + Claude e seus respectivos arquivos de contexto",
+      "contexto": "Demonstração da arquitetura de contexto em duas ferramentas",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Ilustração da coexistência das ferramentas. Ajuda a visualizar, mas não é regra acionável."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "O desenvolvedor quer descobrir plugins, MCPs e instruções prontas específicas para o Cursor, mas não sabe onde procurar.",
+      "solucao_apresentada": "Explorar o Cursor Directory (Cursor.Directory), que reúne plugins populares (ex.: Supabase, FrontEnd), MCPs e instruções. Ao entrar, o desenvolvedor vê a lista e pode adicionar os plugins diretamente.",
+      "quando_aplicar": "Quando se está configurando o ambiente Cursor pela primeira vez ou se deseja ampliar capacidades com integrações prontas sem desenvolver do zero.",
+      "quando_nao_aplicar": "Quando a integração desejada é altamente customizada e não existe no diretório; nesse caso, será necessário criar a integração manualmente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando quero plugins para o Cursor'. Núcleo do conhecimento acionável da aula."
+      }
+    },
+    {
+      "situacao": "O agente do Cursor inicia uma sessão sem conhecer as convenções e informações específicas do repositório, gerando respostas genéricas ou incorretas.",
+      "solucao_apresentada": "Criar um arquivo Edge.mdc dentro da aba 'Rules' do Cursor, contendo as informações específicas e instruções do ambiente. Esse documento 'alimenta o Cursor' e é usado a cada sessão.",
+      "quando_aplicar": "Sempre que se deseja que o Cursor tenha contexto persistente do repositório e do ambiente em todas as sessões.",
+      "quando_nao_aplicar": "Em projetos descartáveis ou de uso único, onde o custo de manter o Edge.mdc não compensa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como dar contexto ao Cursor'. Conhecimento acionável essencial."
+      }
+    },
+    {
+      "situacao": "O desenvolvedor quer que o Claude tenha contexto das suas informações pessoais e preferências em cada sessão.",
+      "solucao_apresentada": "Criar um Claude.md pessoal que alimenta as informações pessoais e algumas coisas importantes. A cada início de sessão, o Claude usa esse arquivo, injeta no contexto e trabalha com mais contexto.",
+      "quando_aplicar": "Uso individual do Claude para desenvolvimento, quando preferências e contexto pessoais importam.",
+      "quando_nao_aplicar": "Em contextos onde informações pessoais não devem influenciar o comportamento do agente (ex.: ambientes compartilhados sem separação de camadas).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde 'como dar contexto pessoal ao Claude'. Acionável e central."
+      }
+    },
+    {
+      "situacao": "O time precisa padronizar o contexto e as diretrizes do Claude entre seus membros, sem misturar informações pessoais de cada um.",
+      "solucao_apresentada": "Criar um Claude.md compartilhado com o time, 'bem mais narrowed, explicativo sobre o que você tem que fazer' — ou seja, enxuto, focado em diretrizes compartilhadas.",
+      "quando_aplicar": "Times que usam Claude de forma colaborativa e precisam de comportamento consistente entre membros.",
+      "quando_nao_aplicar": "Times muito pequenos ou com contextos totalmente distintos por membro, onde a padronização traria pouco benefício.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde 'como padronizar contexto no time'. Acionável e essencial para o caso de uso colaborativo."
+      }
+    },
+    {
+      "situacao": "Existem múltiplos agentes/ferramentas (Cursor, Claude) e múltiplos níveis (pessoal, time, universal) que precisam compartilhar diretrizes comuns.",
+      "solucao_apresentada": "Criar um Agents.md universal, que 'vai servir para todo mundo', complementando os arquivos específicos. Manter um link entre os arquivos para que se complementem.",
+      "quando_aplicar": "Quando se usa mais de uma ferramenta de agente e/ou se trabalha em time, e se quer uma base comum de instruções.",
+      "quando_nao_aplicar": "Em setups individuais com uma única ferramenta, onde um único arquivo de contexto já basta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde 'como compartilhar diretrizes entre agentes/ferramentas'. Acionável e central na arquitetura ensinada."
+      }
+    },
+    {
+      "situacao": "O agente inicia uma nova sessão e precisa saber automaticamente o contexto do repositório e do ambiente antes de começar a tarefa.",
+      "solucao_apresentada": "Manter os arquivos de contexto (Edge.mdc, Claude.md, Agents.md) sempre ativos, de modo que, a cada início de sessão — pelo menos no Claude —, o Claude.md seja usado e injetado no contexto, dando mais contexto antes do Progressive Disclosure.",
+      "quando_aplicar": "Sempre que se deseja consistência de contexto entre sessões e redução de retrabalho de explicação.",
+      "quando_nao_aplicar": "Em sessões exploratórias descartáveis, onde o custo de setup de contexto supera o benefício.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'por que manter os arquivos sempre ativos'. Núcleo acionável da aula."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Onde colocar as informações de contexto: no Cursor (Edge.mdc) ou no Claude (Claude.md)?",
+      "opcao_a": "Edge.mdc, dentro da aba Rules do Cursor, com informações específicas do Cursor e do repositório.",
+      "opcao_b": "Claude.md, alimentando o Claude com informações pessoais e de time.",
+      "criterio_de_escolha": "A ferramenta que será usada na sessão. Se for Cursor, o Edge.mdc é o canal; se for Claude, o Claude.md é o canal. O instrutor mantém os dois ativos e linkados entre si.",
+      "recomendacao_do_instrutor": "Manter ambos sempre ativos e linkados, para que cada ferramenta tenha seu contexto específico e complementar. A ideia é 'manter esse cara sempre ativo, pra que você possa ter a configuração de todo o seu repositório e ambiente integrado'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão central sobre arquitetura de contexto. Sem ela, a resposta sobre 'onde colocar o quê' fica ambígua."
+      }
+    },
+    {
+      "decisao": "Como distribuir o Claude.md entre pessoal e time?",
+      "opcao_a": "Um único Claude.md com tudo (informações pessoais + diretrizes de time).",
+      "opcao_b": "Dois arquivos: um Claude.md pessoal (informações individuais) e um Claude.md compartilhado com o time (mais narrowed, explicativo sobre o que fazer).",
+      "criterio_de_escolha": "Necessidade de separar informações individuais de diretrizes compartilhadas. O instrutor adota a opção B.",
+      "recomendacao_do_instrutor": "Ter os dois: o pessoal para informações individuais e o compartilhado para diretrizes de time, sendo o de time 'bem mais narrowed, explicativo sobre o que você tem que fazer'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão de organização de contexto. Responde 'como separar pessoal de time'. Acionável."
+      }
+    },
+    {
+      "decisao": "Como acomodar múltiplos agentes e múltiplos níveis de contexto?",
+      "opcao_a": "Um único arquivo monolítico servindo a todos.",
+      "opcao_b": "Hierarquia de arquivos: Edge.mdc (Cursor) + Claude.md pessoal + Claude.md de time + Agents.md universal, com links entre eles.",
+      "criterio_de_escolha": "Escopo de aplicação: específico do Cursor → Edge.mdc; pessoal → Claude.md pessoal; time → Claude.md de time; universal → Agents.md.",
+      "recomendacao_do_instrutor": "Adotar a hierarquia (opção B), mantendo todos os arquivos ativos e linkados, para que 'todo o seu repositório e ambiente' fiquem integrados e cada sessão injete o contexto correto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão arquitetural central. Sem ela, o aluno não sabe como distribuir as instruções entre os arquivos."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Não manter os arquivos de contexto (Edge.mdc, Claude.md, Agents.md) ativos, deixando o agente iniciar sessões sem contexto do repositório e do ambiente.",
+      "por_que_acontece": "Falta de hábito de configurar o ambiente ou desconhecimento de que esses arquivos são lidos automaticamente a cada sessão.",
+      "como_evitar": "Manter 'esse cara sempre ativo' — ou seja, os arquivos sempre presentes e linkados no repositório/ambiente, para que a cada início de sessão o contexto seja injetado.",
+      "como_identificar": "O agente faz perguntas básicas sobre o projeto que já deveria conhecer, ou produz respostas genéricas que ignoram convenções do repositório.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro altamente acionável e prevenível. Posicionar no fim para reforço e para responder 'o que dá errado se eu não fizer'."
+      }
+    },
+    {
+      "erro": "Misturar informações pessoais e diretrizes de time em um único Claude.md, sem separação de camadas.",
+      "por_que_acontece": "Tendência a centralizar tudo em um só arquivo por simplicidade inicial.",
+      "como_evitar": "Separar em Claude.md pessoal (informações individuais) e Claude.md de time ('bem mais narrowed, explicativo sobre o que você tem que fazer').",
+      "como_identificar": "O time recebe comportamento inconsistente do Claude, ou informações pessoais de um membro vazam para o contexto do time.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro de organização que compromete a arquitetura de contexto. Acionável e prevenível."
+      }
+    },
+    {
+      "erro": "Começar o Progressive Disclosure antes de o agente estar contextualizado pelos arquivos de configuração.",
+      "por_que_acontece": "Pressa em iniciar a tarefa, pulando a etapa de injeção de contexto inicial.",
+      "como_evitar": "Garantir que o Claude.md (e demais arquivos) sejam lidos e injetados no contexto primeiro; só então iniciar o Progressive Disclosure.",
+      "como_identificar": "O agente começa a tarefa sem demonstrar conhecimento do repositório/ambiente, exigindo correções posteriores.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro de sequência no fluxo. Acionável e diretamente ligado à ordem correta ensinada."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Manter os arquivos de contexto (Edge.mdc, Claude.md pessoal, Claude.md de time, Agents.md) sempre ativos no repositório/ambiente.",
+      "justificativa": "Porque a cada início de sessão o agente (pelo menos o Claude) lê e injeta o conteúdo do arquivo no contexto. Se o arquivo não estiver ativo, a injeção não acontece e o agente perde o contexto do repositório e do ambiente.",
+      "exemplos_de_aplicacao": [
+        "Manter o Claude.md no repositório para que toda sessão do Claude comece contextualizada.",
+        "Manter o Edge.mdc na aba Rules do Cursor para que o Cursor tenha as informações específicas do ambiente.",
+        "Manter o Agents.md para que qualquer agente/ferramenta tenha as diretrizes universais."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra central e acionável da aula. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Estruturar o contexto em camadas hierárquicas com links entre os arquivos.",
+      "justificativa": "Porque diferentes ferramentas (Cursor, Claude) e diferentes escopos (pessoal, time, universal) exigem arquivos distintos que se complementam. O instrutor menciona explicitamente que 'a gente tem um link entre eles'.",
+      "exemplos_de_aplicacao": [
+        "Edge.mdc (Cursor) linkado ao Claude.md pessoal e ao Agents.md.",
+        "Claude.md de time linkado ao Claude.md pessoal e ao Agents.md.",
+        "Agents.md como camada universal referenciada pelos demais."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra arquitetural acionável. Define como organizar os arquivos. Essencial para a resposta."
+      }
+    },
+    {
+      "principio": "Usar o Cursor Directory como ponto de partida para descobrir plugins, MCPs e instruções específicas para o Cursor.",
+      "justificativa": "Porque o diretório reúne 'muita coisa legal' — plugins populares (Supabase, FrontEnd), MCPs e instruções — de forma curada e pronta para adicionar, reduzindo o esforço de descoberta e configuração.",
+      "exemplos_de_aplicacao": [
+        "Adicionar o plugin Supabase diretamente pelo Cursor Directory.",
+        "Adicionar o plugin FrontEnd seguindo o mesmo padrão.",
+        "Explorar MCPs e instruções listados no diretório."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Recomendação explícita do instrutor. Acionável e central para o objetivo da aula."
+      }
+    },
+    {
+      "principio": "Realizar o Progressive Disclosure somente após a injeção de contexto pelos arquivos de configuração.",
+      "justificativa": "Porque o Claude.md 'vai ajudar a trabalhar e te dar mais contexto, né? Antes de você começar, literalmente, a fazer o Progress Disclosure'. A ordem correta é: contexto persistente primeiro, revelação progressiva depois.",
+      "exemplos_de_aplicacao": [
+        "Iniciar a sessão, deixar o Claude.md ser injetado e só então começar a detalhar a tarefa ao agente.",
+        "Não começar a tarefa antes de confirmar que o agente tem o contexto do repositório."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra de sequenciamento acionável. Define a ordem correta do fluxo. Essencial."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "O que eu recomendo de fato é explorar o que a gente chama de Cursor Directory.",
+      "contexto": "Instrutor dando a recomendação principal sobre onde começar a explorar o ecossistema do Cursor.",
+      "insight": "Marca o Cursor Directory como ponto de entrada recomendado — recomendação explícita e acionável.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação estilística que reforça a recomendação já capturada em princípios. Não acrescenta fato novo."
+      }
+    },
+    {
+      "frase": "A ideia é você manter esse cara sempre ativo, pra que você possa ter a configuração de todo o seu repositório e ambiente integrado.",
+      "contexto": "Explicação sobre por que manter os arquivos de contexto ativos.",
+      "insight": "Sintetiza o princípio central: arquivos sempre ativos = repositório e ambiente integrados ao agente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça princípio já capturado. Enriquece, mas não é necessária para a resposta."
+      }
+    },
+    {
+      "frase": "Toda vez que uma sessão iniciar, pelo menos no Claude, nesse caso, ele vai usar o Claude.md, vai injetar isso dentro do contexto dele.",
+      "contexto": "Explicação do mecanismo de injeção de contexto por sessão.",
+      "insight": "Descreve o mecanismo concreto de injeção automática, associando-o ao início de sessão e ao Claude.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça o conceito já definido. Ilustrativa."
+      }
+    },
+    {
+      "frase": "Vai ajudar a trabalhar e te dar mais contexto, né? Antes de você começar, literalmente, a fazer o Progress Disclosure.",
+      "contexto": "Explicação da função do Claude.md em relação ao Progressive Disclosure.",
+      "insight": "Estabelece a relação temporal: contexto persistente antes do Progressive Disclosure.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça princípio já capturado. Estilística."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Onde encontro plugins e MCPs prontos para o Cursor?",
+      "resposta": "No Cursor Directory (Cursor.Directory), que reúne plugins populares (ex.: Supabase, FrontEnd), MCPs e instruções específicas para o Cursor. Basta entrar e adicionar o que interessa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável do usuário com resposta direta e acionável. Formato ideal para RAG."
+      }
+    },
+    {
+      "pergunta": "Como dou contexto específico do meu repositório ao Cursor?",
+      "resposta": "Criando um arquivo Edge.mdc dentro da aba 'Rules' do Cursor, contendo as informações específicas e instruções do ambiente. Esse documento alimenta o Cursor e é usado nas sessões.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável com resposta direta. Núcleo acionável."
+      }
+    },
+    {
+      "pergunta": "Como dou contexto pessoal ao Claude?",
+      "resposta": "Criando um Claude.md pessoal com suas informações e coisas importantes. A cada início de sessão, o Claude lê esse arquivo, injeta no contexto e trabalha com mais contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável com resposta direta. Núcleo acionável."
+      }
+    },
+    {
+      "pergunta": "Como padronizar o contexto do Claude para o time?",
+      "resposta": "Criando um Claude.md compartilhado com o time, 'bem mais narrowed, explicativo sobre o que você tem que fazer' — enxuto e focado em diretrizes compartilhadas, separado do Claude.md pessoal.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável com resposta direta. Acionável."
+      }
+    },
+    {
+      "pergunta": "O que é o Agents.md e para que serve?",
+      "resposta": "É um documento universal que 'vai servir para todo mundo', complementando o Edge.mdc (Cursor), o Claude.md pessoal e o Claude.md de time. Ajuda no processo de configuração e serve como camada comum de diretrizes.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável sobre um dos arquivos centrais. Resposta direta e acionável."
+      }
+    },
+    {
+      "pergunta": "Por que manter os arquivos de contexto sempre ativos?",
+      "resposta": "Porque a cada início de sessão o agente (pelo menos o Claude) lê o arquivo (ex.: Claude.md) e injeta o conteúdo no contexto. Isso garante que o repositório e o ambiente estejam integrados e que o agente trabalhe com mais contexto antes do Progressive Disclosure.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável que conecta mecanismo e benefício. Núcleo acionável."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Cursor.Directory (Cursor Directory)",
+      "como_se_relaciona": "É o diretório/repositório recomendado pelo instrutor para descobrir plugins, MCPs e instruções específicas para o Cursor. Ponto de partida da exploração.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa acionável (URL/ferramenta), útil para expansão, mas a resposta principal pode ser dada sem detalhá-la."
+      }
+    },
+    {
+      "referencia": "Supabase",
+      "como_se_relaciona": "Exemplo de plugin popular disponível no Cursor Directory; ao adicioná-lo, o desenvolvedor passa a ter acesso ao Supabase dentro do Cursor.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa usada como exemplo. Útil para ilustrar, mas não essencial."
+      }
+    },
+    {
+      "referencia": "FrontEnd (plugin)",
+      "como_se_relaciona": "Segundo exemplo de plugin popular no Cursor Directory, mostrando que o padrão de adição se repete.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa usada como exemplo. Ilustrativa."
+      }
+    },
+    {
+      "referencia": "Cursor IDE",
+      "como_se_relaciona": "Ferramenta principal do fluxo. Possui a aba 'Rules' onde fica o Edge.mdc. Coexiste com o Claude no ambiente do instrutor.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Ferramenta central mencionada. O nome é relevante para roteamento, mas a resposta pode ser dada com a definição já capturada."
+      }
+    },
+    {
+      "referencia": "Claude (Anthropic)",
+      "como_se_relaciona": "Ferramenta que usa o Claude.md para injeção de contexto por sessão. Coexiste com o Cursor no ambiente do instrutor.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Ferramenta central mencionada. Relevante para roteamento, mas a resposta pode ser dada com as definições já capturadas."
+      }
+    },
+    {
+      "referencia": "MCPs (Model Context Protocols)",
+      "como_se_relaciona": "Categoria de itens disponíveis no Cursor Directory, ao lado de plugins e instruções.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa citada de passagem. Útil para expansão de vocabulário, não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Edge.mdc (formato de arquivo do Cursor)",
+      "como_se_relaciona": "Formato de arquivo usado na aba Rules do Cursor para alimentar o Cursor com informações específicas.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Detalhe de formato relevante, mas a resposta pode ser dada com a definição já capturada."
+      }
+    },
+    {
+      "referencia": "Progressive Disclosure (transcrito como 'Progress Disclosure')",
+      "como_se_relaciona": "Técnica/etapa que ocorre após a injeção de contexto pelos arquivos de configuração. O instrutor a menciona como o que vem depois do contexto inicial.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Conceito citado de passagem, sem aprofundamento. Útil para expansão, mas não é o foco da aula."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Descoberta e instalação de plugins via Cursor Directory",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Entrar no Cursor.Directory",
+          "resultado_esperado": "Acesso à listagem de plugins populares, MCPs e instruções específicas para o Cursor"
+        },
+        {
+          "ordem": 2,
+          "acao": "Escolher um plugin (ex.: Supabase ou FrontEnd) e clicar para adicionar",
+          "resultado_esperado": "Plugin adicionado ao ambiente Cursor"
+        },
+        {
+          "ordem": 3,
+          "acao": "Utilizar o plugin no Cursor",
+          "resultado_esperado": "Acesso imediato à integração (ex.: Supabase, FrontEnd) dentro do Cursor"
+        }
+      ],
+      "observacoes": "O instrutor destaca que 'aqui já tem toda a informação' na própria página do plugin, o que reduz a necessidade de documentação externa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável passo a passo. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Configuração do contexto no Cursor (Edge.mdc)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Abrir o Cursor",
+          "resultado_esperado": "Cursor IDE aberto no repositório"
+        },
+        {
+          "ordem": 2,
+          "acao": "Acessar a aba 'Rules'",
+          "resultado_esperado": "Visualização dos arquivos de regras do Cursor"
+        },
+        {
+          "ordem": 3,
+          "acao": "Criar/editar o arquivo Edge.mdc com as informações específicas do ambiente",
+          "resultado_esperado": "Documento que alimenta o Cursor com contexto do repositório e do ambiente"
+        }
+      ],
+      "observacoes": "O instrutor mostra na tela: 'eu tenho dentro de Rules, eu tenho um Edge.mdc'. O arquivo explica as informações específicas do Cursor.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável. Define como configurar o Edge.mdc. Essencial."
+      }
+    },
+    {
+      "nome_do_processo": "Configuração do contexto no Claude (Claude.md pessoal e de time)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Criar o Claude.md pessoal com informações individuais e coisas importantes",
+          "resultado_esperado": "Arquivo que alimenta o Claude com contexto pessoal"
+        },
+        {
+          "ordem": 2,
+          "acao": "Criar o Claude.md compartilhado com o time, mais 'narrowed' e explicativo sobre o que fazer",
+          "resultado_esperado": "Arquivo que alimenta o Claude com diretrizes de time"
+        },
+        {
+          "ordem": 3,
+          "acao": "Manter ambos ativos e linkados",
+          "resultado_esperado": "Contexto pessoal e de time disponíveis a cada sessão"
+        }
+      ],
+      "observacoes": "O instrutor enfatiza a separação de camadas: pessoal vs. time. O Claude.md de time é 'bem mais narrowed, explicativo sobre o que você tem que fazer'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável de configuração de contexto no Claude. Essencial."
+      }
+    },
+    {
+      "nome_do_processo": "Configuração do contexto universal (Agents.md) e integração da hierarquia",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Criar o Agents.md com diretrizes universais que 'vão servir para todo mundo'",
+          "resultado_esperado": "Camada comum de contexto para todos os agentes/ferramentas"
+        },
+        {
+          "ordem": 2,
+          "acao": "Estabelecer links entre Edge.mdc, Claude.md pessoal, Claude.md de time e Agents.md",
+          "resultado_esperado": "Hierarquia integrada e complementar de arquivos de contexto"
+        },
+        {
+          "ordem": 3,
+          "acao": "Manter todos os arquivos sempre ativos no repositório/ambiente",
+          "resultado_esperado": "Configuração do repositório e ambiente integrada para todas as sessões"
+        }
+      ],
+      "observacoes": "O instrutor destaca que 'a gente tem um link entre eles' e que a ideia é 'manter esse cara sempre ativo, pra que você possa ter a configuração de todo o seu repositório e ambiente integrado'.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo de integração da arquitetura de contexto. Essencial para a visão completa."
+      }
+    },
+    {
+      "nome_do_processo": "Injeção de contexto por sessão e início do Progressive Disclosure",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Iniciar uma sessão no agente (ex.: Claude)",
+          "resultado_esperado": "Sessão iniciada"
+        },
+        {
+          "ordem": 2,
+          "acao": "O agente lê o arquivo de contexto (ex.: Claude.md) e injeta o conteúdo no seu contexto",
+          "resultado_esperado": "Agente contextualizado com informações do repositório e do ambiente"
+        },
+        {
+          "ordem": 3,
+          "acao": "O agente trabalha com mais contexto",
+          "resultado_esperado": "Respostas mais alinhadas ao projeto"
+        },
+        {
+          "ordem": 4,
+          "acao": "Iniciar o Progressive Disclosure",
+          "resultado_esperado": "Revelação progressiva de detalhes da tarefa ao agente, já contextualizado"
+        }
+      ],
+      "observacoes": "O instrutor descreve o mecanismo: 'toda vez que uma sessão iniciar, pelo menos no Claude, nesse caso, ele vai usar o Claude.md, vai injetar isso dentro do contexto dele. E vai ajudar a trabalhar e te dar mais contexto antes de você começar, literalmente, a fazer o Progress Disclosure.'",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo central de funcionamento do contexto por sessão. Essencial para a resposta sobre 'por que manter ativo'."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "O que exatamente é o 'Progress Disclosure' (provável 'Progressive Disclosure') e como aplicá-lo na prática? A aula apenas menciona a etapa, sem detalhar o procedimento.",
+    "Como é feito, tecnicamente, o 'link entre eles' (Edge.mdc, Claude.md pessoal, Claude.md de time e Agents.md)? A aula afirma que existe um link, mas não mostra o mecanismo.",
+    "Qual é a sintaxe/conteúdo esperado dentro de um Edge.mdc e de um Claude.md? A aula mostra que existem, mas não detalha o formato interno.",
+    "O Agents.md é lido automaticamente por quais ferramentas? A aula diz que 'vai servir para todo mundo', mas não especifica o mecanismo de leitura por Cursor, Claude ou outros agentes.",
+    "Como resolver conflitos entre instruções do Claude.md pessoal e do Claude.md de time? A aula separa as camadas, mas não aborda precedência.",
+    "O instrutor menciona 'Ripple' na abertura ('dentro do Ripple na vida real') — não fica claro se é uma ferramenta distinta, um erro de transcrição para 'Cursor', ou outro conceito. A aula não retoma o termo."
+  ],
+  "resumo_denso": "A aula ensina, na prática, como configurar contexto persistente para agentes de IA no Cursor e no Claude. O ponto de partida recomendado é o Cursor Directory (Cursor.Directory), um diretório que reúne plugins populares (como Supabase e FrontEnd), MCPs e instruções específicas para o Cursor — basta entrar e adicionar o que interessa. A arquitetura de contexto é organizada em camadas: (1) Edge.mdc, na aba Rules do Cursor, com informações específicas do ambiente; (2) Claude.md pessoal, com informações individuais e coisas importantes; (3) Claude.md compartilhado com o time, 'bem mais narrowed, explicativo sobre o que você tem que fazer'; e (4) Agents.md universal, que 'vai servir para todo mundo'. Existe um link entre esses arquivos, e a ideia central é mantê-los sempre ativos, para que a configuração do repositório e do ambiente fique integrada. Toda vez que uma sessão inicia — pelo menos no Claude —, o Claude.md é lido e injetado no contexto do modelo, dando mais contexto antes de o desenvolvedor começar o Progressive Disclosure. O fluxo completo é: descobrir plugins no Cursor Directory → configurar Edge.mdc no Cursor → configurar Claude.md pessoal e de time → configurar Agents.md universal → manter todos ativos e linkados → iniciar sessão → injeção automática de contexto → só então iniciar o Progressive Disclosure. Erros a evitar: não manter os arquivos ativos, misturar pessoal e time em um único Claude.md, e começar o Progressive Disclosure antes da injeção de contexto.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG para orientar o modelo sobre o escopo completo da aula."
+  }
+}

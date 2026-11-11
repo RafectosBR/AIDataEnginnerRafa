@@ -1,0 +1,720 @@
+{
+  "metadados": {
+    "titulo_inferido": "A Ilusão da Instrução Perfeita: Da Engenharia de Prompt à Engenharia de Contexto em 2026",
+    "dominio_principal": "Engenharia de Contexto / LLMs / Arquitetura de Sistemas com IA",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de LLMs (Large Language Models)",
+      "Familiaridade com o conceito de prompt engineering",
+      "Noções de Retrieval Augmented Generation (RAG)"
+    ],
+    "objetivo_da_aula": "Compreender por que a engenharia de prompt deixou de ser uma profissão e se tornou uma skill, entender o conceito de engenharia de contexto e seus cinco componentes vitais, e reconhecer os fenômenos de context rot e Lost in the Middle como problemas centrais a serem mitigados em sistemas com LLMs.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Ilusão da Instrução Perfeita",
+      "definicao": "Crença, predominante em 2023 no início das LLMs, de que a resposta correta estava totalmente atrelada à palavra certa no prompt — ou seja, que existiria uma 'frase mágica' (role play, chain of thought, instruções rebuscadas, 'aja como especialista', 'pense passo a passo', 'you must' em caixa alta) capaz de garantir a qualidade da resposta. Em 2026, essa crença é considerada equivocada: a instrução isolada não sustenta a qualidade; o que sustenta é a engenharia de contexto.",
+      "importancia": "Desfaz o modelo mental obsoleto que ainda orienta muitos profissionais. Sem entender que a 'instrução perfeita' é uma ilusão, o profissional continua investindo em hiper-prompts em vez de projetar sistemas de contexto.",
+      "relacoes": [
+        "Engenharia de Prompt",
+        "Engenharia de Contexto",
+        "Prompt Engineering como skill vs. profissão",
+        "Context Rot",
+        "Lost in the Middle"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema central da aula. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Engenharia de Prompt (Prompt Engineering)",
+      "definicao": "Prática de estruturar instruções textuais para LLMs. Em 2023, era tratada como profissão construída sobre fricção: cada desenvolvedor buscava a 'frase mágica' porque o restante do contexto estava errado — não havia contexto, o modelo era 'capado'. Em 2026, deixou de ser uma profissão e passou a ser uma skill: continua extremamente importante estruturar instruções, mas a engenharia de contexto 'come no café da manhã' a engenharia de prompt.",
+      "importancia": "Reposiciona a habilidade de escrever prompts no lugar correto: necessária, mas insuficiente. Evita que profissionais tratem prompt engineering como fim, quando é meio.",
+      "relacoes": [
+        "Ilusão da Instrução Perfeita",
+        "Engenharia de Contexto",
+        "Profissão construída sobre fricção"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição nuclear que ancora a transição histórica 2023→2026. Essencial para orientar a resposta."
+      }
+    },
+    {
+      "conceito": "Engenharia de Contexto (Context Engineering)",
+      "definicao": "Disciplina que encapsula todo o LLM em si: em vez de buscar a frase mágica, o profissional desenha instruções estruturadas, fornece contexto, retrieval, recall, sistemas, ferramentas, saídas de esquema e proteção — literalmente um 'bubble wrap' (embalagem protetora) em torno do modelo. Envolve cinco componentes vitais: (1) Instruções bem configuradas e organizadas; (2) Retrieval — buscas relevantes, trazendo a informação na hora certa e no contexto certo; (3) Memória — estado persistente, o que o modelo lembra entre sessões ou apenas na sessão atual; (4) Ferramentas — ações para o mundo externo, toolings e níveis de permissionamento; (5) Saída de schema validável — garantia de que o dado de saída está estruturado e validado.",
+      "importancia": "É o paradigma que substitui a busca pela instrução perfeita. Endereça diretamente a qualidade do consumo do sistema em geral. O trabalho mudou de 'escrever texto' para 'projetar sistemas'.",
+      "relacoes": [
+        "Ilusão da Instrução Perfeita",
+        "Engenharia de Prompt",
+        "LLMS OS",
+        "Progressive Disclosure",
+        "Retrieval",
+        "Memória",
+        "Ferramentas (Toolings)",
+        "Schema de Saída",
+        "Prompt Injection (direta e indireta)"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição do conceito central da aula, com seus cinco componentes. Deve ir no início para orientar toda a resposta."
+      }
+    },
+    {
+      "conceito": "Context Rot (Apodrecimento do Contexto)",
+      "definicao": "Fenômeno de declínio de qualidade do LLM ao longo de uma sessão à medida que mais conteúdo é inserido no contexto (stuffing). A queda de qualidade entre o início e o fim de uma sessão de 100 tokens é de aproximadamente 39%. Quanto mais informação é empilhada no contexto, mais o modelo degrada seu desempenho.",
+      "importancia": "Explica por que 'enfiar tudo' no contexto não funciona e por que a engenharia de contexto precisa gerenciar o que entra, quando entra e quanto entra. É a justificativa quantitativa para o abandono dos hiper-prompts.",
+      "relacoes": [
+        "Lost in the Middle",
+        "Needle in a Haystack",
+        "Progressive Disclosure",
+        "Engenharia de Contexto"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de fenômeno crítico com dado quantitativo (39%). Essencial para justificar estratégias de mitigação."
+      }
+    },
+    {
+      "conceito": "Lost in the Middle / Needle in a Haystack",
+      "definicao": "Problema conhecido em LLMs em que informações posicionadas no meio de um contexto longo são perdidas ou ignoradas pelo modelo (Needle in a Haystack: a 'agulha' no 'palheiro' de contexto). É um problema extremamente conhecido, mensurável, e cujo grande desafio é como tratar e trabalhar esse tipo de contexto.",
+      "importancia": "É a base técnica que justifica o posicionamento estratégico de informações no contexto (início/fim vs. meio) e o uso de técnicas como Progressive Disclosure. Sem esse conceito, não se entende por que a ordem do contexto importa.",
+      "relacoes": [
+        "Context Rot",
+        "Progressive Disclosure",
+        "Engenharia de Contexto",
+        "Posicionamento de contexto (início/fim vs. meio)"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de problema nuclear que orienta toda a estratégia de posicionamento no RAG. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Progressive Disclosure",
+      "definicao": "Conceito extremamente importante (a ser detalhado nas próximas aulas) que consiste em revelar informação de forma progressiva ao modelo, em vez de fazer stuffing de tudo no contexto de uma vez. É a estratégia de mitigação para Context Rot e Lost in the Middle.",
+      "importancia": "É a resposta prática aos problemas de degradação de contexto. Sem Progressive Disclosure, o sistema sofre com context rot e perda de informação no meio.",
+      "relacoes": [
+        "Context Rot",
+        "Lost in the Middle",
+        "Engenharia de Contexto",
+        "Retrieval"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificacao_classificacao": "Conceito central de mitigação, mencionado como extremamente importante. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "conceito": "LLMS OS (Sistema Operacional de LLM)",
+      "definicao": "Conceito a ser abordado no módulo que trata a LLM como um sistema operacional, com camadas de instruções, retrieval, memória, ferramentas e validação de saída — em oposição ao uso da LLM 'crua', sem rounding, sem bubble wrap, sem embalagem com outras coisas.",
+      "importancia": "Fornece o modelo arquitetural para projetar sistemas com LLMs. É o que permite passar de 'usar LLM' para 'projetar sistemas'.",
+      "relacoes": [
+        "Engenharia de Contexto",
+        "Ferramentas (Toolings)",
+        "Memória",
+        "Schema de Saída"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Conceito mencionado como tópico futuro do módulo, sem definição aprofundada nesta aula. Enriquecedor, mas não essencial para a resposta imediata."
+      }
+    },
+    {
+      "conceito": "Prompt Injection (Direta e Indireta)",
+      "definicao": "Técnicas de injeção de prompt — direta e indireta — que serão abordadas no módulo, incluindo quais são as técnicas e como resolvê-las. Faz parte do componente de 'proteção' da engenharia de contexto.",
+      "importancia": "É um dos componentes de proteção do bubble wrap em torno da LLM. Sem entender injeção direta e indireta, o sistema fica vulnerável.",
+      "relacoes": [
+        "Engenharia de Contexto",
+        "Proteção",
+        "Ferramentas (Toolings)"
+      ],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Tópico anunciado para aulas futuras, sem detalhamento nesta transcrição. Contexto enriquecedor."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "A engenharia de contexto 'come no café da manhã' a engenharia de prompt.",
+      "conceito_explicado": "Superioridade e abrangência da engenharia de contexto em relação à engenharia de prompt.",
+      "dominio_fonte": "Culinária / alimentação",
+      "insight_central": "A engenharia de contexto não é complementar à engenharia de prompt — ela a engloba e a supera em importância, assim como uma refeição principal supera um lanche.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta."
+      }
+    },
+    {
+      "analogia": "Bubble wrap (embalagem protetora) em torno da LLM.",
+      "conceito_explicado": "A LLM crua não tem rounding, não é embalada com várias outras coisas. A engenharia de contexto constrói essa embalagem protetora: instruções estruturadas, contexto, retrieval, recall, sistemas, ferramentas, saídas de esquema, proteção.",
+      "dominio_fonte": "Logística / embalagem de produtos",
+      "insight_central": "A LLM precisa de uma camada protetora e estruturante ao seu redor para funcionar bem — assim como um produto frágil precisa de bubble wrap para chegar intacto. A qualidade não está no modelo nu, mas no sistema que o envolve.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia ilustrativa do conceito de engenharia de contexto. Enriquecedora, mas não essencial."
+      }
+    },
+    {
+      "analogia": "Profissão construída sobre fricção (a engenharia de prompt em 2023).",
+      "conceito_explicado": "Por que a engenharia de prompt surgiu como profissão: cada desenvolvedor precisava de uma 'frase mágica' porque o restante do contexto estava errado — não havia contexto, o modelo era capado. A fricção gerou a profissão.",
+      "dominio_fonte": "Economia / mercado de trabalho",
+      "insight_central": "Profissões podem nascer de deficiências estruturais (fricção). Quando a deficiência é resolvida (contexto bem projetado), a profissão deixa de existir e vira skill. A frase só funcionava porque o resto do contexto estava errado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia explicativa da transição histórica. Enriquecedora, não essencial."
+      }
+    },
+    {
+      "analogia": "Needle in a Haystack (agulha no palheiro).",
+      "conceito_explicado": "Lost in the Middle — a dificuldade de encontrar informação relevante quando ela está perdida no meio de um contexto longo.",
+      "dominio_fonte": "Expressão popular / busca",
+      "insight_central": "Informação relevante no meio de muito contexto é como uma agulha no palheiro: o modelo não a encontra. O problema não é a informação existir, mas onde ela está posicionada.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia que dá nome ao problema técnico. Enriquecedora, mas a definição técnica é o que importa para o RAG."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Frases mágicas de prompt usadas em 2023: 'Aja como especialista', 'Pense passo a passo', 'You must' em caixa alta, 'Nunca faça isso', role play, chain of thought, técnicas de instruções rebuscadas e avançadas.",
+      "conceito_ilustrado": "Ilusão da Instrução Perfeita e engenharia de prompt como profissão construída sobre fricção.",
+      "contexto": "Início das LLMs (2023), quando não havia contexto estruturado e acreditava-se que a palavra certa determinava a resposta certa.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo do paradigma antigo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Queda de qualidade de aproximadamente 39% entre o início e o fim de uma sessão de 100 tokens — o fenômeno do context rot.",
+      "conceito_ilustrado": "Context Rot (apodrecimento do contexto).",
+      "contexto": "Sessões de LLM em que se faz stuffing de informações no contexto.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Dado quantitativo verificável e acionável que justifica estratégias de mitigação. Núcleo do conhecimento."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Profissional formado no paradigma de 2023 que continua tentando resolver problemas de qualidade de LLM com hiper-prompts ('aja como especialista', 'pense passo a passo', 'you must' em caixa alta, 'nunca faça isso').",
+      "solucao_apresentada": "Migrar para engenharia de contexto: desenhar instruções estruturadas, fornecer contexto, retrieval, recall, sistemas, ferramentas, saídas de esquema e proteção — o bubble wrap em torno da LLM.",
+      "quando_aplicar": "Sempre que o objetivo for qualidade consistente e escalável em sistemas com LLMs em 2026.",
+      "quando_nao_aplicar": "Não se aplica a contextos em que se quer apenas uma resposta pontual e descartável, sem sistema em torno — mas mesmo nesses casos, a instrução isolada é insuficiente para qualidade robusta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Sessões longas de LLM em que se faz stuffing de muitas informações no contexto, resultando em degradação de qualidade (context rot) e perda de informações no meio (Lost in the Middle).",
+      "solucao_apresentada": "Gerenciar o contexto com engenharia de contexto: tratar memória e contexto, usar Progressive Disclosure, posicionar informações estrategicamente (início/fim), usar retrieval para trazer a informação na hora certa e no contexto certo.",
+      "quando_aplicar": "Sempre que o contexto for longo ou quando o sistema precisar manter qualidade ao longo de múltiplos turnos ou sessões.",
+      "quando_nao_aplicar": "Não se aplica a interações curtas e triviais em que o contexto é naturalmente pequeno.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando o contexto cresce'. Conhecimento acionável central."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Continuar tratando engenharia de prompt como profissão ou reposicioná-la como skill dentro da engenharia de contexto.",
+      "opcao_a": "Manter o foco em hiper-prompts e frases mágicas (paradigma de 2023).",
+      "opcao_b": "Projetar sistemas de contexto com instruções estruturadas, retrieval, memória, ferramentas e schema de saída (paradigma de 2026).",
+      "criterio_de_escolha": "Qualidade consistente e escalável do sistema em geral. A frase mágica só funcionava porque o resto do contexto estava errado.",
+      "recomendacao_do_instrutor": "Reposicionar prompt engineering como skill e adotar engenharia de contexto. A profissão de engenheiro de prompt morreu; a skill permanece. A engenharia de contexto 'come no café da manhã' a engenharia de prompt.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão e recomendação central da aula. Núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Como lidar com o acúmulo de informação no contexto (stuffing vs. gerenciamento).",
+      "opcao_a": "Fazer stuffing de tudo no contexto, acreditando que mais informação é melhor.",
+      "opcao_b": "Gerenciar o contexto com Progressive Disclosure, retrieval no momento certo e posicionamento estratégico.",
+      "criterio_de_escolha": "O contexto sofre degradação (context rot ~39% de queda em 100 tokens) e perde informações no meio (Lost in the Middle).",
+      "recomendacao_do_instrutor": "Adotar Progressive Disclosure e engenharia de contexto. O grande desafio é como tratar e trabalhar esse tipo de contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão com critério quantitativo e recomendação clara. Núcleo acionável."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Acreditar na ilusão da instrução perfeita — buscar a 'frase mágica' que resolve tudo (role play, chain of thought, 'aja como especialista', 'pense passo a passo', 'you must' em caixa alta).",
+      "por_que_acontece": "Em 2023, no rise das LLMs, isso de fato funcionava porque o restante do contexto estava errado — não havia contexto, o modelo era capado. A indústria publicou cursos, conferências e cargos, consolidando o equívoco.",
+      "como_evitar": "Entender que a instrução isolada é insuficiente e migrar para engenharia de contexto: instruções estruturadas + retrieval + memória + ferramentas + schema de saída + proteção.",
+      "como_identificar": "Sintoma: o profissional continua tentando resolver problemas de qualidade apenas reescrevendo o prompt, sem projetar o sistema de contexto ao redor. Sinal de que ainda opera no paradigma de 2023.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro central da aula e como evitá-lo. Altamente acionável. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Fazer stuffing de informações no contexto, empilhando tudo e acreditando que mais contexto é melhor.",
+      "por_que_acontece": "Falta de conhecimento sobre context rot e Lost in the Middle. A crença ingênua de que o modelo 'vê tudo' no contexto.",
+      "como_evitar": "Usar engenharia de contexto: Progressive Disclosure, retrieval no momento certo, posicionamento estratégico (início/fim), tratamento de memória e contexto.",
+      "como_identificar": "Sintoma: queda de qualidade de aproximadamente 39% entre o início e o fim de uma sessão de 100 tokens; informações relevantes ignoradas quando posicionadas no meio do contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro com dado quantitativo e sintomas claros. Altamente acionável. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Usar a LLM 'crua', sem rounding, sem bubble wrap, sem embalagem com outras coisas (sem instruções estruturadas, sem retrieval, sem memória, sem ferramentas, sem schema de saída, sem proteção).",
+      "por_que_acontece": "Herança do paradigma de 2023, em que se acreditava que a LLM sozinha, com a frase certa, resolveria tudo.",
+      "como_evitar": "Projetar o sistema operacional da LLM (LLMS OS): encapsular o modelo com todos os cinco componentes da engenharia de contexto.",
+      "como_identificar": "Sintoma: o sistema depende exclusivamente do texto do prompt e não tem camadas de retrieval, memória, ferramentas, validação de saída ou proteção.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro estrutural que a engenharia de contexto resolve. Acionável. Posicionar no fim."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "A qualidade da resposta não está atrelada à palavra certa, mas ao sistema de contexto projetado ao redor do modelo.",
+      "justificativa": "Em 2023 acreditava-se que a resposta certa estava totalmente atrelada à palavra certa — e de fato estava, porque não havia contexto. Em 2026 sabe-se que a engenharia de contexto 'come no café da manhã' a engenharia de prompt.",
+      "exemplos_de_aplicacao": [
+        "Substituir hiper-prompts por instruções estruturadas + retrieval + memória + ferramentas + schema de saída.",
+        "Projetar o bubble wrap em torno da LLM em vez de buscar a frase mágica."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio central da aula. Regra acionável que deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Prompt engineering é uma skill, não uma profissão.",
+      "justificativa": "A profissão de engenheiro de prompt morreu; a habilidade de estruturar instruções permanece extremamente importante, mas insuficiente isoladamente. A indústria publicou cursos, conferências e cargos em 2023, mas o trabalho mudou de escrever texto para projetar sistemas.",
+      "exemplos_de_aplicacao": [
+        "Continuar estruturando instruções bem configuradas e organizadas (componente 1 da engenharia de contexto), sem tratá-las como solução completa.",
+        "Reposicionar o profissional de 'escritor de prompts' para 'projetista de sistemas de contexto'."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável e reposicionamento profissional. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "O trabalho mudou de escrever texto para projetar sistemas.",
+      "justificativa": "Em 2023 o foco era a frase; em 2026 o foco é o desenho de instruções estruturadas, contexto, retrieval, recall, sistemas, ferramentas, saídas de esquema e proteção.",
+      "exemplos_de_aplicacao": [
+        "Projetar LLMS OS com camadas de contexto.",
+        "Desenhar schemas de saída validáveis.",
+        "Definir níveis de permissionamento para toolings."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio que define a mudança de paradigma. Acionável e orientador. Início do contexto."
+      }
+    },
+    {
+      "principio": "Os cinco componentes vitais da engenharia de contexto são: instruções, retrieval, memória, ferramentas e schema de saída validável.",
+      "justificativa": "Esses cinco componentes, em conjunto, entregam a qualidade do consumo do sistema em geral e encapsulam todo o LLM em si.",
+      "exemplos_de_aplicacao": [
+        "Instruções extremamente bem configuradas e organizadas para detalhar o que o modelo precisa.",
+        "Retrieval: buscas relevantes, trazendo a informação na hora certa e no contexto certo.",
+        "Memória: estado persistente, entre sessões ou apenas na sessão atual.",
+        "Ferramentas: ações para o mundo externo, toolings e níveis de permissionamento.",
+        "Saída de schema validável: garantir que o dado de saída está estruturado e validado."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra estruturante com lista acionável de componentes. Núcleo do conhecimento. Início."
+      }
+    },
+    {
+      "principio": "É preciso gerenciar o contexto para evitar context rot e Lost in the Middle.",
+      "justificativa": "A queda de qualidade entre o início e o fim de uma sessão de 100 tokens é de aproximadamente 39%. Quanto mais stuffing, mais degradação. Informações no meio do contexto são perdidas (Needle in a Haystack).",
+      "exemplos_de_aplicacao": [
+        "Usar Progressive Disclosure para revelar informação progressivamente.",
+        "Posicionar informações críticas no início ou no fim do contexto.",
+        "Usar retrieval para trazer informação no momento certo, em vez de empilhar tudo."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio de mitigação com base quantitativa. Acionável e central. Início do contexto."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Em 2026 a gente sabe que isso literalmente é bullshit, tá? Obviamente estou sendo um pouco enfático aqui, não é bullshit, é extremamente importante estruturar, mas a engenharia de contexto come no café da manhã.",
+      "contexto": "Discussão sobre a ilusão da instrução perfeita e as técnicas de prompt de 2023 (role play, chain of thought, instruções rebuscadas).",
+      "insight": "Captura o tom enfático e a mensagem central: estruturar instruções importa, mas a engenharia de contexto é superior e a engloba.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "A profissão que morreu é a engenharia de prompt. [...] Porque literalmente a engenharia de prompt não é mais uma profissão, e é mais uma skill.",
+      "contexto": "Transição do paradigma de 2023 para 2026.",
+      "insight": "Sintetiza o reposicionamento profissional: prompt engineering deixa de ser profissão e passa a ser skill.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação memorável, mas o fato-chave correspondente já está nos princípios."
+      }
+    },
+    {
+      "frase": "O conceito de prompt engineering, ele é literalmente uma profissão construída sobre fricção.",
+      "contexto": "Explicação de por que a engenharia de prompt surgiu como profissão em 2023.",
+      "insight": "Revela a causa raiz do surgimento da profissão: a ausência de contexto (fricção) forçava a busca pela frase mágica.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase explicativa e memorável. Enriquecedora, mas não essencial."
+      }
+    },
+    {
+      "frase": "A frase só funcionava porque o resto do contexto estava errado.",
+      "contexto": "Explicação de por que as frases mágicas funcionavam em 2023.",
+      "insight": "Condensa a tese central sobre a ilusão da instrução perfeita: o sucesso da frase era sintoma da ausência de contexto, não mérito da frase.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase de efeito que ilustra o princípio. Enriquecedora, não essencial."
+      }
+    },
+    {
+      "frase": "Em 2026 o trabalho mudou de escrever texto para projetar sistemas.",
+      "contexto": "Transição do foco da engenharia de prompt para a engenharia de contexto.",
+      "insight": "Sintetiza a mudança de paradigma profissional: de escritor de prompts para projetista de sistemas.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase de síntese. O fato-chave correspondente está nos princípios."
+      }
+    },
+    {
+      "frase": "Literalmente para que você faça um bubble wrap. E esse é o contexto.",
+      "contexto": "Explicação da engenharia de contexto como embalagem protetora da LLM.",
+      "insight": "A metáfora do bubble wrap como síntese visual do que é engenharia de contexto.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que reforça a analogia. Enriquecedora, não essencial."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que é a ilusão da instrução perfeita?",
+      "resposta": "É a crença, predominante em 2023 no início das LLMs, de que a resposta certa estava totalmente atrelada à palavra certa — e de fato estava, porque não havia contexto. Role play, chain of thought, técnicas de instruções rebuscadas, 'aja como especialista', 'pense passo a passo', 'you must' em caixa alta funcionavam muito bem. Em 2026, sabe-se que isso é insuficiente: estruturar instruções é extremamente importante, mas a engenharia de contexto 'come no café da manhã' a engenharia de prompt.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta centrais da aula. Match direto com queries. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "Por que a engenharia de prompt deixou de ser uma profissão?",
+      "resposta": "Porque era uma profissão construída sobre fricção: cada desenvolvedor precisava de uma frase mágica porque o restante do contexto estava errado — não havia contexto, o modelo era capado. A indústria publicou cursos, conferências e cargos, mas o trabalho mudou de escrever texto para projetar sistemas. Em 2026, engenharia de prompt não é mais uma profissão, é mais uma skill.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta acionáveis sobre a transição profissional. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "O que é engenharia de contexto e quais são seus componentes vitais?",
+      "resposta": "Engenharia de contexto é a disciplina que encapsula todo o LLM em si: em vez de buscar a frase mágica, você desenha instruções estruturadas, dá contexto, retrieval, recall, sistemas, ferramentas, saídas de esquema e proteção — um bubble wrap em torno do modelo. Os cinco componentes vitais são: (1) Instruções extremamente bem configuradas e organizadas; (2) Retrieval — buscas relevantes na hora certa e no contexto certo; (3) Memória — estado persistente, entre sessões ou apenas na sessão atual; (4) Ferramentas — ações para o mundo externo, toolings e níveis de permissionamento; (5) Saída de schema validável — garantia de que o dado de saída está estruturado e validado.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta central com resposta estruturada em lista. Match direto com queries. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "O que é context rot e qual seu impacto?",
+      "resposta": "Context rot é o apodrecimento, esquecimento e declínio de qualidade do LLM ao longo de uma sessão à medida que se faz stuffing de coisas no contexto. A queda de qualidade entre o início e o fim de uma sessão de 100 tokens é de aproximadamente 39%. Quanto mais se empilha informação no contexto, mais ele degrada. É um problema conhecido, mensurável, e o grande desafio é como tratar e trabalhar esse tipo de contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta com dado quantitativo (39%) e definição acionável. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "O que é Lost in the Middle / Needle in a Haystack?",
+      "resposta": "É um problema extremamente conhecido em que informações posicionadas no meio de um contexto longo são perdidas ou ignoradas pelo modelo — como uma agulha no palheiro. É mensurável, e o grande desafio é como tratar e trabalhar esse tipo de contexto. A estratégia de mitigação inclui Progressive Disclosure e posicionamento estratégico de informações no contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre problema nuclear que orienta o posicionamento no RAG. Núcleo duro."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "LLMS OS (Sistema Operacional de LLM)",
+      "como_se_relaciona": "Conceito a ser abordado no módulo, que trata a LLM como sistema operacional com camadas de contexto, ferramentas, memória e validação de saída.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa útil para expansão, mas não para resposta direta nesta aula."
+      }
+    },
+    {
+      "referencia": "Progressive Disclosure",
+      "como_se_relaciona": "Conceito extremamente importante a ser detalhado nas próximas aulas, que mitiga context rot e Lost in the Middle.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa com peso conceitual, mas sem detalhamento nesta transcrição."
+      }
+    },
+    {
+      "referencia": "Padronizações entre diferentes ferramentas e produtos",
+      "como_se_relaciona": "Tópico a ser abordado no módulo, mencionado como muito pertinente.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa mencionada sem detalhamento. Expansão futura."
+      }
+    },
+    {
+      "referencia": "Injeção direta e indireta de prompt (indirect e undirect prompt injection)",
+      "como_se_relaciona": "Tópico a ser abordado no módulo, incluindo técnicas e como resolver. Faz parte do componente de proteção da engenharia de contexto.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa a tópico futuro. Útil para expansão, não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Estruturas e tags (próxima aula)",
+      "como_se_relaciona": "Primeira aula do módulo, que aprofunda estruturas e configurações de instruções.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência ao próximo tópico. Expansão futura."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Transição paradigmática da engenharia de prompt para a engenharia de contexto (2023 → 2026)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Em 2023, no rise das LLMs, acreditava-se que a resposta certa estava totalmente atrelada à palavra certa.",
+          "resultado_esperado": "Busca pela 'frase mágica': role play, chain of thought, 'aja como especialista', 'pense passo a passo', 'you must' em caixa alta."
+        },
+        {
+          "ordem": 2,
+          "acao": "A indústria publica cursos, conferências e cargos de engenheiro de prompt.",
+          "resultado_esperado": "Consolidação da engenharia de prompt como profissão construída sobre fricção (ausência de contexto)."
+        },
+        {
+          "ordem": 3,
+          "acao": "Em 2026, reconhece-se que a frase só funcionava porque o resto do contexto estava errado.",
+          "resultado_esperado": "Desconstrução da ilusão da instrução perfeita."
+        },
+        {
+          "ordem": 4,
+          "acao": "O trabalho muda de escrever texto para projetar sistemas.",
+          "resultado_esperado": "Surgimento da engenharia de contexto: instruções estruturadas, retrieval, memória, ferramentas, schema de saída e proteção (bubble wrap)."
+        },
+        {
+          "ordem": 5,
+          "acao": "Engenharia de prompt deixa de ser profissão e passa a ser skill.",
+          "resultado_esperado": "Reposicionamento profissional: o engenheiro de prompt se torna projetista de sistemas de contexto."
+        }
+      ],
+      "observacoes": "A transição é marcada pela constatação quantitativa do context rot (~39% de queda em 100 tokens) e pelo reconhecimento do Lost in the Middle como problemas a serem mitigados com Progressive Disclosure.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo histórico e conceitual que estrutura toda a aula. Sequência acionável. Início do contexto."
+      }
+    },
+    {
+      "nome_do_processo": "Aplicação dos cinco componentes da engenharia de contexto (bubble wrap)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Configurar instruções extremamente bem organizadas e detalhadas.",
+          "resultado_esperado": "O modelo entende exatamente o que precisa fazer."
+        },
+        {
+          "ordem": 2,
+          "acao": "Implementar retrieval: buscas relevantes que tragam a informação na hora certa e no contexto certo.",
+          "resultado_esperado": "Informação correta disponível no momento correto, sem stuffing."
+        },
+        {
+          "ordem": 3,
+          "acao": "Definir memória: estado persistente (entre sessões ou apenas na sessão atual) e seus tipos.",
+          "resultado_esperado": "Continuidade e personalização controladas, sem acúmulo indiscriminado."
+        },
+        {
+          "ordem": 4,
+          "acao": "Definir ferramentas: ações para o mundo externo, toolings e níveis de permissionamento.",
+          "resultado_esperado": "O modelo executa ações externas com segurança e permissões adequadas."
+        },
+        {
+          "ordem": 5,
+          "acao": "Definir schema de saída validável: garantir que o dado de saída esteja estruturado e validado.",
+          "resultado_esperado": "Saídas consistentes e verificáveis, reduzindo erros de formato e alucinação estrutural."
+        }
+      ],
+      "observacoes": "Esses cinco componentes encapsulam todo o LLM e entregam a qualidade do consumo do sistema em geral. São o cerne da engenharia de contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável com os cinco componentes vitais. Sequência que orienta a implementação. Início."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Quais são os tipos de memória e suas características? (será abordado em outros módulos)",
+    "Como exatamente funciona o conceito de Progressive Disclosure? (será detalhado nas próximas aulas)",
+    "O que é LLMS OS e como implementá-lo? (será abordado no módulo)",
+    "Quais são as padronizações entre diferentes ferramentas e produtos? (será abordado no módulo)",
+    "Quais são as técnicas de injeção direta e indireta de prompt e como resolvê-las? (será abordado no módulo)",
+    "Quais são as estruturas e tags para instruções? (próxima aula)"
+  ],
+  "resumo_denso": "A aula desconstrói a ilusão da instrução perfeita: em 2023, no início das LLMs, acreditava-se que a resposta certa dependia da palavra certa (role play, chain of thought, 'aja como especialista', 'pense passo a passo'), e isso funcionava porque o contexto era inexistente — a frase só funcionava porque o resto do contexto estava errado. A engenharia de prompt foi uma profissão construída sobre fricção, com cursos, conferências e cargos. Em 2026, ela deixou de ser profissão e passou a ser skill: estruturar instruções é importante, mas a engenharia de contexto 'come no café da manhã' a engenharia de prompt. O trabalho mudou de escrever texto para projetar sistemas. Engenharia de contexto encapsula o LLM em um bubble wrap com cinco componentes vitais: instruções bem configuradas, retrieval (buscas relevantes na hora e contexto certos), memória (estado persistente entre sessões ou na sessão), ferramentas (ações externas, toolings, permissionamento) e saída de schema validável. Dois problemas centrais: context rot (queda de ~39% de qualidade entre início e fim de uma sessão de 100 tokens por stuffing) e Lost in the Middle / Needle in a Haystack (perda de informações no meio do contexto). A mitigação passa por Progressive Disclosure. A aula anuncia tópicos futuros: LLMS OS, padronizações entre ferramentas, injeção direta e indireta de prompt, e estruturas e tags.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG."
+  }
+}

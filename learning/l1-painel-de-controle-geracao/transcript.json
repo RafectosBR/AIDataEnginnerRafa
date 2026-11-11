@@ -1,0 +1,826 @@
+{
+  "metadados": {
+    "titulo_inferido": "O Painel de Controle dos LLMs: Dominando Temperatura, Top-K, Top-P e Output para Resultados Previsíveis",
+    "dominio_principal": "Engenharia de LLM / Prompt Engineering / Arquitetura de Sistemas com IA",
+    "nivel": "intermediario",
+    "prerequisitos": [
+      "Conhecimento básico de como LLMs geram tokens",
+      "Familiaridade com conceitos de probabilidade e amostragem",
+      "Noções de APIs de LLM (OpenAI, Anthropic, etc.)",
+      "Entendimento de que LLMs são modelos estatísticos"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a entender por que LLMs não são determinísticos por natureza, quais são os três fatores fundamentais dessa não-determinação (amostragem, paralelismo, dynamic batching), e como usar os parâmetros de configuração (temperatura, top-k, top-p, max tokens, frequency penalty, presence penalty) e modos de saída (streaming, batch, JSON mode) para controlar e direcionar o comportamento do modelo conforme a necessidade do caso de uso.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Não-determinismo de LLMs",
+      "definicao": "LLMs não são determinísticos por natureza. A mesma entrada (mesmo prompt, mesmo modelo, mesmos parâmetros) não gera garantidamente a mesma saída. Isso ocorre porque a geração é baseada em uma base matemática e estatística: o modelo roda um dado em cada token, e cada token novo é um sorteio probabilístico condicionado a todos os tokens anteriores. Isso não é um bug, é uma feature por design.",
+      "importancia": "Entender isso é fundamental para projetar sistemas com LLMs. Se você assume determinismo, seus testes vão falhar, seus evals vão dar falsos positivos, e você não vai conseguir projetar tolerância semântica. A engenharia séria de LLM trata variabilidade como característica de sistema, não como bug.",
+      "relacoes": ["Amostragem (sampling)", "Paralelismo em GPU", "Dynamic batching", "Temperatura", "Top-K", "Top-P"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender todo o restante da aula. Deve ir no início para orientar o modelo sobre o paradigma fundamental."
+      }
+    },
+    {
+      "conceito": "Amostragem (Sampling)",
+      "definicao": "O modelo escolhe o próximo token via sorteio probabilístico, não pelo mais provável. Por exemplo, se as probabilidades são azul=60%, claro=20%, lindo=12%, cinco sorteios da mesma curva produzem cinco saídas diferentes em cinco chamadas. O modelo não pega deterministicamente o token de maior probabilidade; ele sorteia com base na distribuição.",
+      "importancia": "É o primeiro dos três fatores que causam não-determinismo. Mesmo com a mesma distribuição de probabilidades, o sorteio produz resultados diferentes. Isso explica por que a mesma pergunta gera respostas diferentes.",
+      "relacoes": ["Não-determinismo de LLMs", "Temperatura", "Top-K", "Top-P"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explicação crítica de um dos três pilares do não-determinismo. Essencial para entender o mecanismo."
+      }
+    },
+    {
+      "conceito": "Paralelismo em GPU (Soma de floats não associativa)",
+      "definicao": "A soma de floats em GPU não é associativa. (A + B) + C é diferente de A + (B + C). Dependendo de como a informação entra na GPU, o cálculo probabilístico é feito de forma paralela, e nem sempre a ordem de soma é a mesma. Por exemplo: 0+1+0+2+0+3 é diferente de 0+1+0+2+0+3 (com ordem diferente). Mesmo input, mesma seed, ordem de soma diferente, arredondamento cascateia. Isso é imutável a nível de hardware.",
+      "importancia": "É o segundo fator de não-determinismo. Mesmo que a amostragem fosse fixa, o hardware introduz variação. Não há como controlar isso via software.",
+      "relacoes": ["Não-determinismo de LLMs", "Dynamic batching"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explicação crítica de um dos três pilares do não-determinismo. Essencial para entender por que nem mesmo seed fixa garante determinismo."
+      }
+    },
+    {
+      "conceito": "Dynamic Batching",
+      "definicao": "OpenAI e Anthropic agrupam requests em grandes batches. Enquanto os batches vão chegando, eles são agrupados. Nem sempre esse agrupamento segue uma sequência determinística. A mesma pergunta pode ser processada junto com outras sete, e o compute em ordem diferente gera token diferente. Os hedges (cabeças de atenção) computam isso de forma diferente de entregar o batch.",
+      "importancia": "É o terceiro fator de não-determinismo. Está totalmente fora do controle do desenvolvedor. Mesmo que você fixe todos os parâmetros, o batch dinâmico introduz variação.",
+      "relacoes": ["Não-determinismo de LLMs", "Paralelismo em GPU"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explicação crítica de um dos três pilares do não-determinismo. Essencial para entender por que o determinismo é uma aspiração, não uma garantia."
+      }
+    },
+    {
+      "conceito": "Temperatura",
+      "definicao": "A temperatura é um dial que controla o quão criativo ou quão restrito o modelo vai ser. Ela rechapela a curva de distribuição de probabilidade. Com temperatura 0, o modelo responde de forma determinística (ex: 'A capital do Brasil é Brasília'). Com 0.5, já há um pouco mais de variabilidade (ex: 'A capital do Brasil é Brasília, fundada em 1960'). Com 1.0, mais criatividade (ex: 'Brasília, capital projetada por Niemeyer, símbolo modernista do Brasil'). Com 1.5, muita criatividade (ex: 'Brasília, o manifesto de concreto rasgando o cerrado'). Com 2.0, caos criativo total (ex: 'Concreto sonha, cerrado canta, Niemeyer dança no horizonte'). O padrão da OpenAI é 0.7.",
+      "importancia": "É o primeiro e mais importante dial que você pode mexer. Dependendo do caso de uso, você escolhe a temperatura: para extração de SQL, use 0.5 (previsível); para copy criativa, use 1.3-1.4. A temperatura influencia diretamente como a resposta é gerada.",
+      "relacoes": ["Amostragem (Sampling)", "Top-K", "Top-P", "Curva de distribuição de probabilidade"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro central e acionável. Responde diretamente 'como controlar a criatividade do modelo'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Top-K",
+      "definicao": "Top-K é um corte por ranking. Mantém apenas os K tokens mais prováveis, independentemente da forma da curva. Por exemplo, com Top-K=3, ele sempre pega os 3 tokens mais prováveis (ex: azul, claro e lindo), não importa se a curva é plana ou pontiaguda. É simples e previsível, mas ignora a forma da distribuição.",
+      "importancia": "É uma técnica de amostragem que garante variedade fixa. Útil quando você precisa de um número fixo de opções. No entanto, é menos adaptativo que o Top-P.",
+      "relacoes": ["Top-P", "Temperatura", "Curva de distribuição de probabilidade"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro acionável. Responde diretamente 'como limitar os tokens considerados'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Top-P (Nucleus Sampling)",
+      "definicao": "Top-P mantém os tokens até atingir uma porcentagem de probabilidade total. Por exemplo, se P=0.9, ele se adapta à forma da curva: pega 1 token quando há um vencedor claro, pega 5 quando a curva é plana. É o padrão da OpenAI e Anthropic. É mais adaptativo que o Top-K, mas mais difícil de explicar probabilisticamente.",
+      "importancia": "É a técnica de amostragem moderna e padrão. Adapta-se à forma da distribuição, o que a torna superior em curvas chatadas. Saber por que o Top-P ganha em curvas chatadas te coloca acima da maioria dos desenvolvedores.",
+      "relacoes": ["Top-K", "Temperatura", "Curva de distribuição de probabilidade", "OpenAI", "Anthropic"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro padrão moderno e acionável. Responde diretamente 'qual técnica de amostragem usar'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Max Tokens",
+      "definicao": "Max Tokens é o teto de saída. Controla o custo e evita respostas infinitas. É importante configurar em todas as saídas de soluções customizadas, porque dependendo da temperatura e do Top-P, você pode retornar muitas variações ou muito mais texto do que previu.",
+      "importancia": "Controla custo e evita respostas infinitas. É uma configuração obrigatória em soluções customizadas.",
+      "relacoes": ["Temperatura", "Top-P", "Custo de API"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro acionável e obrigatório. Responde diretamente 'como controlar custo e tamanho da saída'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Frequency Penalty",
+      "definicao": "Frequency Penalty penaliza tokens que já apareceram, com base na frequência. Se você tem uma frequência de saída de 0.8 e a resposta tem 'dados, dados, dados', ele vai variar o vocabulário para 'dados, registros e informações'. Ou seja, 'pare de repetir a mesma palavra'.",
+      "importancia": "Melhora a diversidade lexical da resposta. Evita repetições viciosas.",
+      "relacoes": ["Presence Penalty"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro acionável. Responde diretamente 'como evitar repetição de palavras'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Presence Penalty",
+      "definicao": "Presence Penalty penaliza um token só por ter aparecido uma vez. É suficiente para forçar mudança de tópico. Por exemplo, se você pede 5 ideias de produto, cada uma muda de tópico. Se ele vier repetido, não vai permitir. Ou seja, 'mude de assunto'.",
+      "importancia": "Força diversidade temática. Evita que o modelo fique preso ao mesmo tópico.",
+      "relacoes": ["Frequency Penalty"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Parâmetro acionável. Responde diretamente 'como forçar mudança de tópico'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Modos de Saída (Streaming, Batch, JSON Mode, Freeform)",
+      "definicao": "Existem quatro formas de saída: (1) Streaming: tokens chegam em tempo real, char by char, como em chats e copilot; (2) Batch: stream=false, espera tudo e depois cospe o resultado, usado em ETL, scoring, pipelines assíncronos; (3) JSON Mode: saída estruturada, sempre parseável, recomendado para pipelines de dados e agentes encadeados; (4) Freeform: saída de chat normal, do jeito que a gente usa.",
+      "importancia": "Escolher o modo de saída correto é essencial para eficiência, custo e integração com sistemas downstream. JSON Mode é especialmente recomendado para pipelines de dados porque padroniza a resposta, torna mais rápido, mais eficiente e mais barato.",
+      "relacoes": ["Max Tokens", "Pipelines de dados", "Agentes encadeados"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão arquitetural acionável. Responde diretamente 'como estruturar a saída do modelo'. Núcleo duro."
+      }
+    },
+    {
+      "conceito": "Curva de Distribuição de Probabilidade",
+      "definicao": "É a representação da probabilidade de cada token possível ser o próximo. A forma da curva pode ser pontiaguda (um token com probabilidade muito alta, cauda some) ou plana (vários tokens com probabilidades próximas, cauda saudável). A temperatura, Top-K e Top-P modificam essa curva.",
+      "importancia": "Entender a forma da curva é essencial para escolher a técnica de amostragem correta. Top-K ignora a forma; Top-P adapta-se a ela.",
+      "relacoes": ["Temperatura", "Top-K", "Top-P"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender como os parâmetros de amostragem funcionam. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Determinismo como Aspiração vs. Garantia",
+      "definicao": "Determinismo é uma aspiração, mas não é uma garantia. Você pode tentar trazer um resultado final mais perto do que você espera, ou exatamente como você espera, dependendo de como você encapsula tudo (guardrails, regras, evals, test-driven development, spec-driven development). Mas, por via de regra, a mesma entrada não quer dizer sempre a mesma saída.",
+      "importancia": "Define a mentalidade correta para engenharia de LLM: projetar tolerância semântica, não exatidão sintática. Se seus testes de saída byte-idênticos vão flacar, seus evals que comparam strings vão dar falsos positivos.",
+      "relacoes": ["Não-determinismo de LLMs", "Guardrails", "Evals", "Test-driven development"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Princípio filosófico central da aula. Orienta toda a postura de engenharia. Deve ir no início."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "O céu é... (exemplo de curva de distribuição)",
+      "conceito_explicado": "Efeito da temperatura e Top-P na distribuição de probabilidade dos próximos tokens",
+      "dominio_fonte": "Linguagem natural / observação cotidiana",
+      "insight_central": "Com T=0.2, 'azul' tem 92% e 'claro' 4% — um vencedor absoluto, a cauda some. Com T=0.7, 'azul' tem 60% e 'claro' 20% — um vencedor com cauda saudável. Com T=1.0 (ou Top-P alto), 'azul', 'claro', 'lindo', 'verde' e 'preto' ficam praticamente uniformes — possibilita extrapolação. Uma única configuração muda completamente o comportamento do LLM.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia é enriquecedora mas não essencial. Pode ir no meio sem prejuízo à resposta."
+      }
+    },
+    {
+      "analogia": "Escreva uma descrição de produto para um café especial (duas gerações diferentes)",
+      "conceito_explicado": "Não-determinismo: mesmo prompt, mesmas configurações (temperatura 0.7, top_p 1.0, GPT-4.0), respostas diferentes",
+      "dominio_fonte": "Marketing / copywriting",
+      "insight_central": "Geração 1: 'café especial de origem única, com notas de chocolate amargo e cereja, torra média, corpo encorpado, finalização suave, ideal para coados expressos.' Geração 2: 'Descubra um café que conta uma história. Grãos selecionados a 1400, doçura natural de frutas tropicais, acidez vibrante, cada xícara é uma viagem ao terroir colombiano.' Mesma entrada, mesma configuração, saída diferente. Isso é o momento 'ahá' que prova que LLMs não são determinísticos.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo poderoso, mas não é fato-chave. Enriquece o entendimento."
+      }
+    },
+    {
+      "analogia": "A capital do Brasil é... (exemplo de temperatura)",
+      "conceito_explicado": "Efeito da temperatura na criatividade da resposta",
+      "dominio_fonte": "Conhecimento geral / geografia",
+      "insight_central": "T=0: 'A capital do Brasil é Brasília.' T=0.5: 'A capital do Brasil é Brasília, fundada em 1960.' T=1.0: 'Brasília, capital projetada por Niemeyer, símbolo modernista do Brasil.' T=1.5: 'Brasília, o manifesto de concreto rasgando o cerrado.' T=2.0: 'Concreto sonha, cerrado canta, Niemeyer dança no horizonte.' Mostra como a temperatura escala a criatividade de forma dramática.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Ajuda a entender a temperatura, mas não é essencial para a resposta."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Mesmo prompt, duas respostas diferentes para descrição de café especial",
+      "conceito_ilustrado": "Não-determinismo de LLMs",
+      "contexto": "Usando GPT-4.0, temperatura 0.7, top_p 1.0, mesmo prompt 'escreva uma descrição de produto para um café especial', em duas chamadas separadas por alguns segundos",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Céu é azul/claro/lindo/verde/preto com diferentes temperaturas",
+      "conceito_ilustrado": "Efeito da temperatura na curva de distribuição",
+      "contexto": "Prompt 'o céu é', com T=0.2 (92% azul, 4% claro), T=0.7 (60% azul, 20% claro, 12% lindo), T=1.0 (distribuição quase uniforme entre azul, claro, lindo, verde, preto)",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Demonstra visualmente o efeito da temperatura."
+      }
+    },
+    {
+      "exemplo": "Top-K=3 vs Top-P=0.9 no prompt 'o céu é'",
+      "conceito_ilustrado": "Diferença entre Top-K e Top-P",
+      "contexto": "Top-K=3 sempre pega 3 tokens (azul, claro, lindo). Top-P=0.9 adapta-se à curva: pega 1 token quando há vencedor claro, pega 5 quando a curva é plana.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Demonstra a diferença prática entre as duas técnicas."
+      }
+    },
+    {
+      "exemplo": "Frequency Penalty 0.8 transformando 'dados, dados, dados' em 'dados, registros e informações'",
+      "conceito_ilustrado": "Frequency Penalty",
+      "contexto": "Resposta com repetição excessiva da palavra 'dados'",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Demonstra o efeito prático do parâmetro."
+      }
+    },
+    {
+      "exemplo": "Presence Penalty forçando 5 ideias de produto a mudarem de tópico",
+      "conceito_ilustrado": "Presence Penalty",
+      "contexto": "Pedido de 5 ideias de produto, cada uma deve mudar de tópico",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Demonstra o efeito prático do parâmetro."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Extração de SQL",
+      "solucao_apresentada": "Usar temperatura 0.5 (baixa) para que o modelo seja previsível e não criativo com os SQLs gerados.",
+      "quando_aplicar": "Quando você precisa de saída estruturada e previsível, como queries SQL, extração de dados, classificação.",
+      "quando_nao_aplicar": "Quando você precisa de criatividade, como copywriting, brainstorming, narrativa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando preciso de SQL previsível'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Copy criativa para post ou conteúdo",
+      "solucao_apresentada": "Usar temperatura 1.3-1.4 para prover mais criatividade ao modelo na escolha dos tokens.",
+      "quando_aplicar": "Quando você precisa de criatividade, variação lexical, originalidade.",
+      "quando_nao_aplicar": "Quando você precisa de precisão factual ou extração estruturada.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando preciso de criatividade'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Pipelines de dados e ETL",
+      "solucao_apresentada": "Usar stream=false e JSON mode de saída estruturada, sempre parseável, para que o downstream pegue a informação padronizada. Isso torna o processo mais rápido, mais eficiente e mais barato.",
+      "quando_aplicar": "Quando você tem vários agentes encadeados ou um pipeline assíncrono que precisa de saída padronizada.",
+      "quando_nao_aplicar": "Quando você precisa de interação em tempo real com o usuário (use streaming).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como estruturar saída para pipelines'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Chat em tempo real com usuário",
+      "solucao_apresentada": "Usar streaming (tokens chegam char by char) para melhor UX, como em chats e copilot.",
+      "quando_aplicar": "Quando a experiência do usuário exige feedback imediato.",
+      "quando_nao_aplicar": "Quando você precisa processar a resposta inteira antes de agir (use batch).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como configurar saída para chat'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Testes e evals de LLM",
+      "solucao_apresentada": "Não usar testes byte-idênticos nem comparação de strings, porque vão dar falsos positivos. Projetar tolerância semântica, não exatidão sintática. Usar guardrails, regras, evals, test-driven development e spec-driven development.",
+      "quando_aplicar": "Sempre que estiver testando ou avaliando saídas de LLM.",
+      "quando_nao_aplicar": "Nunca — essa é uma regra geral para engenharia de LLM.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como testar LLMs corretamente'. Núcleo do conhecimento acionável."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Top-K vs Top-P",
+      "opcao_a": "Top-K: corte por ranking, mantém K tokens mais prováveis, ignora a forma da curva. Simples e previsível.",
+      "opcao_b": "Top-P: mantém tokens até atingir porcentagem de probabilidade total, adapta-se à forma da curva. Padrão moderno (OpenAI, Anthropic).",
+      "criterio_de_escolha": "Use Top-P 0.9 como default. Use Top-K apenas quando precisar garantir variedade fixa.",
+      "recomendacao_do_instrutor": "Top-P é o padrão moderno e superior em curvas chatadas. Top-K é intuitivo, mas inferior. Saber por que o Top-P ganha em curvas chatadas te coloca acima da maioria dos devs.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão técnica central. Recomendação clara do instrutor. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "decisao": "Temperatura baixa vs alta",
+      "opcao_a": "Temperatura baixa (0-0.5): determinístico, previsível, ideal para extração, SQL, classificação.",
+      "opcao_b": "Temperatura alta (1.0-2.0): criativo, variado, ideal para copy, brainstorming, narrativa.",
+      "criterio_de_escolha": "Depende do caso de uso: se precisa de previsibilidade, baixa; se precisa de criatividade, alta.",
+      "recomendacao_do_instrutor": "Para extração de SQL, use 0.5. Para copy criativa, use 1.3-1.4. O padrão da OpenAI é 0.7.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão central e acionável. Recomendação clara do instrutor. Núcleo duro."
+      }
+    },
+    {
+      "decisao": "Streaming vs Batch vs JSON Mode vs Freeform",
+      "opcao_a": "Streaming: tokens em tempo real, melhor UX para chat.",
+      "opcao_b": "Batch: stream=false, espera tudo, melhor para ETL, scoring, pipelines assíncronos.",
+      "criterio_de_escolha": "Use streaming para interação em tempo real. Use batch para processamento em lote. Use JSON mode para pipelines de dados e agentes encadeados. Use freeform para chat normal.",
+      "recomendacao_do_instrutor": "Sempre recomendo JSON mode para pipelines de dados. É mais rápido, mais eficiente e mais barato porque você está constraining as informações.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão arquitetural central. Recomendação clara do instrutor. Núcleo duro."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Acreditar que LLMs são determinísticos",
+      "por_que_acontece": "Falta de entendimento sobre amostragem, paralelismo e dynamic batching. As pessoas assumem que mesma entrada = mesma saída, como em funções matemáticas tradicionais.",
+      "como_evitar": "Entender os três fatores de não-determinismo (amostragem, paralelismo, dynamic batching) e aceitar que determinismo é uma aspiração, não uma garantia.",
+      "como_identificar": "Seus testes byte-idênticos falham. Seus evals que comparam strings dão falsos positivos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro fundamental e altamente acionável. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Não configurar Max Tokens",
+      "por_que_acontece": "Desconhecimento ou negligência. As pessoas usam o default e não percebem que podem ter respostas infinitas ou custos inesperados.",
+      "como_evitar": "Sempre configurar Max Tokens em todas as saídas de soluções customizadas. Controla o custo e evita respostas infinitas.",
+      "como_identificar": "Respostas muito longas, custos inesperados na API.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro acionável com impacto direto em custo. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Usar Top-K quando Top-P seria superior",
+      "por_que_acontece": "Top-K é mais intuitivo e fácil de entender. As pessoas não sabem que Top-P se adapta melhor a curvas chatadas.",
+      "como_evitar": "Usar Top-P 0.9 como default. Usar Top-K apenas quando precisar garantir variedade fixa.",
+      "como_identificar": "Respostas com variedade limitada ou inadequada para a forma da distribuição.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro técnico acionável. Posicionar no fim para reforço."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "LLMs não são determinísticos. A mesma entrada não garante a mesma saída.",
+      "justificativa": "A geração é baseada em sorteio probabilístico (amostragem), soma de floats não associativa em GPU (paralelismo) e agrupamento dinâmico de requests (dynamic batching).",
+      "exemplos_de_aplicacao": [
+        "Não usar testes byte-idênticos",
+        "Não usar evals que comparam strings",
+        "Projetar tolerância semântica em vez de exatidão sintática"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio fundamental que orienta toda a engenharia de LLM. Deve ir no início."
+      }
+    },
+    {
+      "principio": "Determinismo é uma aspiração, não uma garantia.",
+      "justificativa": "Mesmo com seed fixa, os três fatores de não-determinismo (amostragem, paralelismo, dynamic batching) introduzem variação. Você pode tentar trazer o resultado mais perto do esperado com guardrails, regras, evals, mas não há garantia.",
+      "exemplos_de_aplicacao": [
+        "Usar guardrails para restringir saídas",
+        "Usar evals para validar semanticamente",
+        "Aceitar que variação é característica do sistema"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio filosófico central. Deve orientar a postura de engenharia desde o início."
+      }
+    },
+    {
+      "principio": "Trate variabilidade como característica de sistema, não como bug.",
+      "justificativa": "A variabilidade é inerente aos LLMs. Projetar tolerância semântica é mais produtivo do que tentar eliminar a variação.",
+      "exemplos_de_aplicacao": [
+        "Projetar sistemas que aceitam variação semântica",
+        "Usar guardrails e evals em vez de testes de exatidão sintática",
+        "Adotar test-driven development e spec-driven development"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio de engenharia central. Deve orientar o design do sistema desde o início."
+      }
+    },
+    {
+      "principio": "Use Top-P 0.9 como default. Use Top-K apenas quando precisar de variedade fixa.",
+      "justificativa": "Top-P adapta-se à forma da curva de distribuição, o que o torna superior em curvas chatadas. Top-K ignora a forma da curva e é mais limitado.",
+      "exemplos_de_aplicacao": [
+        "Configurar top_p=0.9 em APIs da OpenAI e Anthropic",
+        "Usar top_k apenas quando precisar de um número fixo de tokens considerados"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável e recomendação clara do instrutor. Núcleo duro."
+      }
+    },
+    {
+      "principio": "Sempre configure Max Tokens em soluções customizadas.",
+      "justificativa": "Controla o custo e evita respostas infinitas. Dependendo da temperatura e do Top-P, você pode retornar muito mais texto do que previu.",
+      "exemplos_de_aplicacao": [
+        "Configurar max_tokens em todas as chamadas de API customizadas",
+        "Monitorar custos de API"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável e obrigatória. Núcleo duro."
+      }
+    },
+    {
+      "principio": "Para pipelines de dados, use JSON mode de saída estruturada.",
+      "justificativa": "Padroniza a resposta, torna o processo mais rápido, mais eficiente e mais barato ao longo prazo, porque você está fazendo um constraining das informações.",
+      "exemplos_de_aplicacao": [
+        "Pipelines com múltiplos agentes encadeados",
+        "Processos de ETL e scoring",
+        "Integração com sistemas downstream"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Recomendação acionável e clara do instrutor. Núcleo duro."
+      }
+    },
+    {
+      "principio": "Frequency Penalty: pare de repetir a mesma palavra. Presence Penalty: mude de assunto.",
+      "justificativa": "Frequency Penalty penaliza tokens que já apareceram com base na frequência. Presence Penalty penaliza um token só por ter aparecido uma vez, forçando mudança de tópico.",
+      "exemplos_de_aplicacao": [
+        "Frequency Penalty 0.8: 'dados, dados, dados' vira 'dados, registros e informações'",
+        "Presence Penalty: 5 ideias de produto, cada uma muda de tópico"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável e mnemônica clara. Núcleo duro."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Isso não é bug, é feature.",
+      "contexto": "Explicando que a variabilidade de LLMs é intencional e permite escolher entre determinismo e criatividade.",
+      "insight": "Muda o paradigma mental: em vez de tentar consertar a variabilidade, você a usa como ferramenta.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Determinismo é uma aspiração, mas não é uma garantia.",
+      "contexto": "Após explicar os três fatores de não-determinismo (amostragem, paralelismo, dynamic batching).",
+      "insight": "Sintetiza a postura correta de engenharia: buscar previsibilidade, mas aceitar a variabilidade inerente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação memorável, mas não essencial. Enriquece a resposta."
+      }
+    },
+    {
+      "frase": "Se seus testes de saída byte-idênticos vão flacar, seus evals que comparam strings vão dar falsos positivos.",
+      "contexto": "Explicando as consequências práticas de não entender o não-determinismo.",
+      "insight": "Alerta prático e acionável sobre como testar LLMs corretamente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação com valor prático, mas não é fato-chave isolado."
+      }
+    },
+    {
+      "frase": "A engenharia séria de LLM trata variabilidade como característica de sistema, não como bug.",
+      "contexto": "Encerrando a explicação sobre os três fatores de não-determinismo.",
+      "insight": "Define o mindset profissional para engenharia de LLM.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação de enriquecimento. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Saber por que o Top-P ganha em curvas chatadas te coloca acima da maioria.",
+      "contexto": "Explicando a superioridade do Top-P sobre o Top-K.",
+      "insight": "Destaca um diferencial de conhecimento técnico avançado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação motivacional. Não é essencial para a resposta."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Por que LLMs não são determinísticos?",
+      "resposta": "Porque a geração é baseada em uma base matemática e estatística. Existem três fatores: (1) Amostragem (sampling): o modelo escolhe o próximo token via sorteio probabilístico, não pelo mais provável. (2) Paralelismo: soma de floats em GPU não é associativa, então a ordem de soma afeta o resultado. (3) Dynamic batching: OpenAI e Anthropic agrupam requests em batches, e o agrupamento não é determinístico.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta central da aula com resposta direta e acionável. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "O que é temperatura e como ela afeta a saída?",
+      "resposta": "Temperatura é um dial que controla o quão criativo ou quão restrito o modelo vai ser. Ela rechapela a curva de distribuição de probabilidade. T=0: determinístico ('A capital do Brasil é Brasília'). T=0.5: um pouco de variabilidade ('Brasília, fundada em 1960'). T=1.0: criativo ('Brasília, capital projetada por Niemeyer'). T=1.5: muito criativo ('Brasília, o manifesto de concreto rasgando o cerrado'). T=2.0: caos criativo total. O padrão da OpenAI é 0.7.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta provável do usuário com resposta direta e acionável. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "Qual a diferença entre Top-K e Top-P?",
+      "resposta": "Top-K é um corte por ranking: mantém os K tokens mais prováveis, independentemente da forma da curva. Top-P mantém os tokens até atingir uma porcentagem de probabilidade total, adaptando-se à forma da curva. Top-P é o padrão moderno (OpenAI, Anthropic) e superior em curvas chatadas. Use Top-P 0.9 como default e Top-K apenas quando precisar de variedade fixa.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta técnica central com resposta acionável e recomendação clara. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "O que é Max Tokens e por que configurar?",
+      "resposta": "Max Tokens é o teto de saída. Controla o custo e evita respostas infinitas. É importante configurar em todas as saídas de soluções customizadas, porque dependendo da temperatura e do Top-P, você pode retornar muitas variações ou muito mais texto do que previu.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática com resposta acionável e obrigatória. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "Qual a diferença entre Frequency Penalty e Presence Penalty?",
+      "resposta": "Frequency Penalty penaliza tokens que já apareceram com base na frequência: 'pare de repetir a mesma palavra'. Presence Penalty penaliza um token só por ter aparecido uma vez: 'mude de assunto'. Frequency Penalty atua na repetição lexical; Presence Penalty atua na diversidade temática.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta técnica com resposta acionável e mnemônica clara. Núcleo duro."
+      }
+    },
+    {
+      "pergunta": "Como escolher o modo de saída (streaming, batch, JSON mode, freeform)?",
+      "resposta": "Streaming para chat em tempo real (UX char by char). Batch (stream=false) para ETL, scoring, pipelines assíncronos. JSON mode para pipelines de dados e agentes encadeados (sempre parseável, mais rápido, mais eficiente e mais barato). Freeform para chat normal.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta arquitetural com resposta acionável. Núcleo duro."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "OpenAI",
+      "como_se_relaciona": "Provedor de LLM que usa temperatura padrão 0.7 e Top-P 0.9 como default. Também usa dynamic batching.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa útil para contextualizar, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Anthropic",
+      "como_se_relaciona": "Provedor de LLM que usa Top-P 0.9 como default e dynamic batching.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa útil para contextualizar, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "GPT-4.0",
+      "como_se_relaciona": "Modelo usado nos exemplos de não-determinismo (mesmo prompt, respostas diferentes).",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa útil para contextualizar, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Cloud Desktop / Chat.pt / Codex / Grok / Gemini",
+      "como_se_relaciona": "Outros provedores de LLM que têm configurações padrão que podem ser ajustadas.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa útil para contextualizar, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Multired / Matriz de atenção (hedges)",
+      "como_se_relaciona": "Mencionado como mecanismo interno do transformer que computa a atenção de forma diferente dependendo do batch.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência técnica externa. Útil para expansão, mas não para resposta direta."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Geração de um token por vez",
+      "passos": [
+        {"ordem": 1, "acao": "O modelo recebe o contexto (tokens anteriores)", "resultado_esperado": "Representação interna do contexto"},
+        {"ordem": 2, "acao": "O modelo calcula a distribuição de probabilidade para o próximo token", "resultado_esperado": "Curva de probabilidade sobre o vocabulário"},
+        {"ordem": 3, "acao": "O modelo aplica temperatura, Top-K e/ou Top-P para modular a curva", "resultado_esperado": "Curva modificada"},
+        {"ordem": 4, "acao": "O modelo realiza um sorteio probabilístico (sampling)", "resultado_esperado": "Token selecionado"},
+        {"ordem": 5, "acao": "O token selecionado é adicionado ao contexto", "resultado_esperado": "Novo contexto com um token a mais"},
+        {"ordem": 6, "acao": "O processo se repete até atingir Max Tokens ou token de parada", "resultado_esperado": "Resposta completa"}
+      ],
+      "observacoes": "Cada token novo depende de todos os tokens anteriores. O sorteio é influenciado pelas configurações de temperatura, Top-K e Top-P.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo fundamental de geração. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Escolha da técnica de amostragem",
+      "passos": [
+        {"ordem": 1, "acao": "Definir se precisa de variedade fixa ou adaptativa", "resultado_esperado": "Decisão entre Top-K e Top-P"},
+        {"ordem": 2, "acao": "Se variedade fixa: usar Top-K (ex: K=3)", "resultado_esperado": "Sempre pega os K tokens mais prováveis"},
+        {"ordem": 3, "acao": "Se variedade adaptativa: usar Top-P (ex: P=0.9)", "resultado_esperado": "Pega tokens até atingir 90% de probabilidade total"},
+        {"ordem": 4, "acao": "Ajustar temperatura para controlar criatividade", "resultado_esperado": "Curva mais pontiaguda ou mais plana"}
+      ],
+      "observacoes": "Top-P é o padrão moderno (OpenAI, Anthropic). Top-K é intuitivo, mas inferior.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo de decisão acionável. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Configuração de saída para pipelines de dados",
+      "passos": [
+        {"ordem": 1, "acao": "Definir stream=false para processamento em lote", "resultado_esperado": "Resposta completa após processamento"},
+        {"ordem": 2, "acao": "Ativar JSON mode para saída estruturada", "resultado_esperado": "Resposta sempre parseável"},
+        {"ordem": 3, "acao": "Configurar Max Tokens para controlar custo", "resultado_esperado": "Teto de saída definido"},
+        {"ordem": 4, "acao": "Integrar com sistemas downstream", "resultado_esperado": "Pipeline eficiente e padronizado"}
+      ],
+      "observacoes": "JSON mode torna o processo mais rápido, mais eficiente e mais barato ao longo prazo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo arquitetural acionável. Deve ser recuperado e posicionado no início."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como exatamente o dynamic batching da OpenAI e Anthropic funciona internamente?",
+    "Qual é a diferença técnica entre os hedges (cabeças de atenção) que causam variação no batch?",
+    "Como implementar guardrails e evals na prática para mitigar o não-determinismo?",
+    "Quais são os valores recomendados de Top-K e Top-P para diferentes casos de uso além dos mencionados?",
+    "Como o paralelismo em GPU afeta exatamente o cálculo probabilístico em nível de hardware?",
+    "Existe alguma técnica para forçar determinismo total em LLMs? Se sim, quais os trade-offs?"
+  ],
+  "resumo_denso": "A aula explica por que LLMs não são determinísticos e como controlar seu comportamento através de parâmetros de configuração. Três fatores causam não-determinismo: (1) Amostragem (sampling): o próximo token é escolhido por sorteio probabilístico, não pelo mais provável. (2) Paralelismo: soma de floats em GPU não é associativa, então a ordem de soma afeta o resultado. (3) Dynamic batching: OpenAI e Anthropic agrupam requests em batches de forma não determinística. Determinismo é uma aspiração, não uma garantia. Os principais parâmetros de controle são: Temperatura (controla criatividade: 0=determinístico, 0.7=padrão OpenAI, 1.5=muito criativo, 2.0=caos), Top-K (corte por ranking, mantém K tokens mais prováveis, ignora a forma da curva), Top-P (mantém tokens até atingir porcentagem de probabilidade total, adapta-se à forma da curva, padrão moderno), Max Tokens (teto de saída, controla custo), Frequency Penalty (penaliza repetição de palavras), Presence Penalty (penaliza repetição de tópicos). Modos de saída: streaming (chat em tempo real), batch (ETL, pipelines assíncronos), JSON mode (pipelines de dados, agentes encadeados), freeform (chat normal). Recomenda-se usar Top-P 0.9 como default, configurar Max Tokens sempre, e usar JSON mode para pipelines de dados.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG."
+  }
+}

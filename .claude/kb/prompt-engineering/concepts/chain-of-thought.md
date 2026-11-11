@@ -86,6 +86,10 @@ Data: {data}"""
 - Simple lookups or classifications (adds unnecessary tokens)
 - When latency is critical and accuracy is already high
 - For tasks with single-step answers (e.g., sentiment: positive/negative)
+- Reasoning models with native thinking mode (Opus, Sonnet 4.6, ChatGPT/Codex, Kimi, Grok,
+  Gemini thinking) -- the model already allocates internal reasoning tokens; injecting manual
+  CoT adds noise instead of helping. See KB `llm-internals`: [Reasoning Models e Chain of Thought](../../llm-internals/concepts/reasoning-models-e-chain-of-thought.md)
+  and KB `context-engineering`: [Estrutura XML e Anti-Patterns de Instrução](../../context-engineering/concepts/estrutura-xml-e-anti-patterns-de-instrucao.md)
 
 ## Self-Consistency Extension
 

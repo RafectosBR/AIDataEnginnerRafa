@@ -3,7 +3,9 @@
   "nodes": [
     { "id": "1", "label": "Formação AI Data Engineer", "parentId": null },
     { "id": "2", "label": "Layer 0 -- Mindset: manifesto e identidade AI Native Engineer (clique pra abrir)", "parentId": "1", "linkTo": "mindset" },
-    { "id": "3", "label": "Layer 1 -- Fundamentos: tokens, agentes, multiagentes, ferramentas (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." },
+    { "id": "3", "label": "Layer 1 -- Fundamentos: 2 módulos processados até agora", "parentId": "1", "notas": "Layer 1 cresceu para mais de um módulo -- cada módulo agora é um submapa próprio, linkado nos filhos deste nó (não há link direto neste nó porque ele representa a Layer inteira, não um módulo só)." },
+    { "id": "6", "label": "Módulo: Fundamentos de GenAI / GNI Fundamentals -- tokens, embeddings, atenção, geração, agentes (quase completo: A0, A2-A11) (clique pra abrir)", "parentId": "3", "linkTo": "llm-internals" },
+    { "id": "7", "label": "Módulo: De Prompt Engineering a Context Engineering -- os 5 componentes, Context Rot, XML, playground/Effort, LLM como OS, Progressive Disclosure, Agents.md (em construção: A0-A5) (clique pra abrir)", "parentId": "3", "linkTo": "context-engineering" },
     { "id": "4", "label": "Layer 2 -- Workshops: prática guiada nas tecnologias principais (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." },
     { "id": "5", "label": "Layer 3 -- Bootcamps: construção autônoma até produção (ainda não processado)", "parentId": "1", "notas": "A construir conforme as aulas forem processadas." }
   ]

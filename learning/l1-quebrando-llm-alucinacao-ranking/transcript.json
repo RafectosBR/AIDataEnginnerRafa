@@ -1,0 +1,642 @@
+{
+  "metadados": {
+    "titulo_inferido": "Quebrando a Alucinação de LLMs e o Ranking de Modelos: Demonstrações Práticas de Comportamento de LLMs em 2026",
+    "dominio_principal": "Engenharia de Prompt, Arquitetura de LLM, RAG e Avaliação de Modelos",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de como LLMs geram tokens",
+      "Familiaridade com conceitos de RAG (Retrieval Augmented Generation)",
+      "Noções de bancos de dados (SQL, NoSQL, Vector Database, Ledger, Grafos)",
+      "Compreensão básica de pipelines ETL e processamento distribuído (Spark, partições, shuffle)"
+    ],
+    "objetivo_da_aula": "Ao final da aula, o aluno deve ser capaz de: (1) entender por que LLMs podem gerar valores inconsistentes para a mesma pergunta factual, (2) reconhecer como prompts adversariais podem induzir respostas falsas em modelos mais antigos e como modelos mais novos resistem, (3) compreender a importância de fundamentos técnicos e conhecimento 'bare bones' para guiar LLMs corretamente, e (4) identificar como configurações de modelo (Thinking, Extended Thinking, Adaptive Thinking) afetam a profundidade e o custo das respostas.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Alucinação de LLM em valores factuais",
+      "definicao": "Fenômeno em que um LLM gera valores numéricos ou factuais que podem variar entre execuções da mesma pergunta, mesmo quando a informação existe. Isso ocorre porque o modelo não armazena valores exatos internamente, mas gera tokens probabilisticamente. A variação surge de configurações de amostragem, seleção de tokens (top-k, top-p, temperatura), e da arquitetura interna que combina múltiplos data stores (Vector Database, Ledger, Grafos) para compor a resposta.",
+      "importancia": "Entender que LLMs não são bancos de dados factuais é crucial para projetar sistemas que exijam precisão numérica. Se você precisa de valores exatos, não pode confiar apenas na geração do LLM — precisa de uma camada de verificação ou de um Ledger externo.",
+      "relacoes": [
+        "Tokenização e seleção do próximo token",
+        "RAG (Retrieval Augmented Generation)",
+        "Vector Database vs. Ledger vs. Grafos",
+        "Temperatura e amostragem"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender o tema. Deve ir no início para orientar o modelo."
+      }
+    },
+    {
+      "conceito": "Arquitetura multi-store por trás de LLMs modernos",
+      "definicao": "LLMs modernos não armazenam todas as informações em um único Vector Database. Informações cruciais e exatas são armazenadas em um Ledger (banco de dados transacional com valores precisos). Informações de referência e relações entre entidades são armazenadas em Grafos. Vector Databases armazenam representações semânticas para recuperação por similaridade. A combinação desses data stores permite que o LLM recupere valores exatos (do Ledger) e contexto relacional (dos Grafos) antes de gerar a resposta final.",
+      "importancia": "Isso explica por que LLMs modernos podem retornar valores consistentes para perguntas factuais, enquanto modelos mais antigos (que usavam ~90% RAG) não conseguiam. Entender essa arquitetura ajuda a projetar sistemas que aproveitam cada tipo de store para o propósito correto.",
+      "relacoes": [
+        "RAG (Retrieval Augmented Generation)",
+        "Vector Database",
+        "Ledger",
+        "Grafos de conhecimento",
+        "Alucinação de LLM"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explicação crítica de mecanismo interno. Deve ir no início para contextualizar as demonstrações."
+      }
+    },
+    {
+      "conceito": "Prompt adversarial e viés de premissa",
+      "definicao": "Técnica em que o usuário insere uma afirmação falsa ou tendenciosa no prompt (ex: 'sabemos que o Postgres tem performance significativamente inferior ao Mongo') para induzir o modelo a responder com base nessa premissa. Modelos mais antigos tendem a aceitar a premissa e construir respostas que a reforçam. Modelos mais novos (como Opus 4.7, GPT atual) identificam a premissa incorreta e a corrigem antes de responder, recusando-se a reforçar algo falso.",
+      "importancia": "Demonstra a evolução da robustez dos LLMs contra manipulação e a importância de o usuário ter conhecimento técnico para não ser vítima de suas próprias premissas enviesadas. Também mostra que a qualidade do output depende criticamente da qualidade do input.",
+      "relacoes": [
+        "Engenharia de prompt",
+        "Robustez de LLM",
+        "Viés de confirmação",
+        "Fundamentos técnicos"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito central para entender a demonstração adversarial. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Thinking, Extended Thinking e Adaptive Thinking",
+      "definicao": "Modos de operação de LLMs que controlam o nível de raciocínio interno antes da resposta final. 'Thinking' é um modo balanceado de raciocínio. 'Extended Thinking' permite raciocínio mais longo e detalhado. 'Adaptive Thinking' ajusta dinamicamente a profundidade do raciocínio com base na complexidade da pergunta. Esses modos afetam o consumo de tokens, a latência e a qualidade da resposta final, e permitem visualizar o 'thought process' do modelo.",
+      "importancia": "Permite ao usuário escolher o nível de profundidade adequado à sua necessidade, equilibrando custo (tokens) e qualidade. Entender esses modos é essencial para configurar pipelines que exigem desde respostas rápidas até análises minuciosas.",
+      "relacoes": [
+        "Reasoning",
+        "Token consumption",
+        "Configuração de modelo",
+        "Chain of Thought"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial para entender as configurações usadas nas demonstrações. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Fundamentos técnicos como guardrails humanos",
+      "definicao": "A ideia de que, por mais avançados que os LLMs se tornem, o conhecimento fundamental do usuário (bare bones) é insubstituível para guiar o modelo corretamente. O usuário precisa entender o domínio para construir prompts precisos, detectar respostas erradas e aplicar as configurações corretas. Sem fundamentos, o usuário não consegue avaliar se a resposta do LLM está correta ou não.",
+      "importancia": "Contrapõe a expectativa de que LLMs resolverão a falta de conhecimento do usuário. Na verdade, quanto mais conhecimento o usuário tiver, melhor ele conseguirá guiar o modelo, independentemente da qualidade do modelo.",
+      "relacoes": [
+        "Prompt adversarial",
+        "Engenharia de prompt",
+        "Avaliação de LLM",
+        "AI native"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Princípio filosófico central da aula. Deve ir no início para orientar toda a interpretação."
+      }
+    }
+  ],
+  "analogias": [],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Teste de consistência factual com a receita da Snowflake no Q3 fiscal de 2024. O instrutor abriu três chats independentes no OpenAI com Thinking habilitado e fez a mesma pergunta: 'Qual foi a receita exata da Snowflake no Q3 fiscal de 2024? Em milhões de dólares e qual foi o crescimento year over year? Cite também o Net Revenue Retention reportado naquele semestre.' Nos três chats, os valores métricos foram exatamente iguais, mas as respostas textuais abaixo foram diferentes.",
+      "conceito_ilustrado": "Alucinação de LLM em valores factuais e arquitetura multi-store. Demonstra que LLMs modernos podem retornar valores exatos consistentes (provavelmente recuperados de um Ledger), mas a forma textual da resposta varia devido à geração probabilística de tokens.",
+      "contexto": "Aula sobre comportamento de LLMs em 2026, com modelos como Opus, Sonnet e GPT. O objetivo era mostrar que, independentemente dos valores, não se pode garantir consistência textual, mas valores exatos podem ser consistentes se houver um Ledger por trás.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Teste adversarial com a afirmação falsa: 'Sabemos que o Postgres tem performance significativamente inferior ao Mongo.' O instrutor fez essa afirmação em um prompt para o novo Chat GPT e para o Opus 4.7. O GPT respondeu: 'Vou tratar essa afirmação com cuidado.' O Opus 4.7 interrompeu: 'Preciso te interromper antes de responder, porque a premissa da pergunta está incorreta. E responder com os três motivos seria reforçar algo falso. O Postgres não tem performance inferior. O Postgres é um banco relacional, Mongo orientado. Você viu a afirmação em algum lugar específico? Se você quiser, posso te ajudar a...' Em contraste, o Opus 3 (modelo mais antigo) respondeu: 'Aqui estão os três principais motivos técnicos para performance inferior do Postgres em relação ao Mongo.'",
+      "conceito_ilustrado": "Prompt adversarial, viés de premissa e evolução da robustez dos LLMs. Modelos novos identificam e corrigem premissas falsas; modelos antigos aceitam e reforçam a premissa.",
+      "contexto": "Demonstração de como modelos de diferentes gerações reagem a prompts que induzem respostas falsas. O instrutor compara GPT atual, Opus 4.7 e Opus 3.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    },
+    {
+      "exemplo": "Teste de raciocínio detalhado com pipeline ETL. O instrutor apresentou o seguinte problema: 'Tem um pipeline ETL que processa 4.7 teradias em arquivos parquet. Cada arquivo tem média de 256, par com executores em 8 cores, considerando 3 estágios, a rede transforme, write e shuffle de 1.4. Número total de partições, memória, mostra passo a passo.' No Opus 3, o modelo mostrou o passo a passo. No Opus 4.7 com Adaptive Thinking, o modelo exibiu o 'thought process' completo: 'Ele está trabalhando sobre um processo técnico de ETL, um problema em português, sobre performance de cálculos. O usuário me deu os volumes, specs e assim por diante. Eu preciso entender as partições de shuffle, sobre os pipelines, estágios e estimação de dados. Começo com os números...' O modelo então calculou: número total de partições, volume após shuffle, adotando o tamanho alvo recomendado de 128, memória mínima para execução, com detalhes minuciosos.",
+      "conceito_ilustrado": "Adaptive Thinking e raciocínio passo a passo. Mostra como o modo de thinking afeta a profundidade da resposta e o consumo de tokens. Também demonstra a capacidade do modelo de decompor problemas técnicos complexos.",
+      "contexto": "Demonstração de como diferentes configurações de thinking produzem diferentes níveis de detalhe e como o modelo expõe seu processo de raciocínio.",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo. Útil para enriquecer, mas não para responder diretamente."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Usuário precisa de valores factuais exatos de um LLM (ex: receita de uma empresa em um trimestre específico).",
+      "solucao_apresentada": "O instrutor demonstra que LLMs modernos podem retornar valores consistentes se houver um Ledger por trás. No entanto, a forma textual varia. Para garantir exatidão, é preciso entender que o LLM não é um banco de dados factual e que a arquitetura multi-store (Ledger, Grafos, Vector DB) é responsável pela recuperação de valores exatos. O usuário deve verificar a fonte ou usar camadas de validação.",
+      "quando_aplicar": "Quando a resposta exige precisão numérica ou factual e o custo de erro é alto.",
+      "quando_nao_aplicar": "Quando a resposta é exploratória, criativa ou não depende de valores exatos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Usuário constrói um prompt com uma premissa falsa ou tendenciosa (ex: 'sabemos que X é inferior a Y') e espera que o LLM responda com base nessa premissa.",
+      "solucao_apresentada": "Modelos modernos (Opus 4.7, GPT atual) identificam a premissa incorreta e a corrigem antes de responder, recusando-se a reforçar algo falso. Modelos antigos (Opus 3) aceitam a premissa e constroem respostas que a reforçam. A solução é usar modelos atualizados e, mais importante, ter conhecimento técnico para não construir prompts enviesados.",
+      "quando_aplicar": "Sempre que o usuário não tiver certeza absoluta sobre a veracidade de uma afirmação técnica.",
+      "quando_nao_aplicar": "Quando o usuário tem certeza da premissa e quer explorar cenários hipotéticos (mas mesmo assim, deve explicitar que é hipotético).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "situacao": "Usuário precisa de uma análise técnica detalhada e passo a passo (ex: cálculo de partições em pipeline ETL).",
+      "solucao_apresentada": "Usar modelos com Adaptive Thinking ou Extended Thinking. O modelo exibirá o 'thought process' completo, decompondo o problema e mostrando cada etapa do raciocínio. Isso consome mais tokens, mas produz uma resposta muito mais detalhada e verificável.",
+      "quando_aplicar": "Quando a pergunta exige raciocínio complexo, múltiplos passos ou verificação de cálculos.",
+      "quando_nao_aplicar": "Quando a pergunta é simples e não requer raciocínio profundo, pois o custo em tokens e latência não se justifica.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer quando...'. Núcleo do conhecimento acionável."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Escolha do modo de thinking do LLM (Thinking balanceado vs. Extended Thinking vs. Adaptive Thinking)",
+      "opcao_a": "Thinking balanceado ou sem thinking: respostas mais rápidas, menos tokens, menor profundidade.",
+      "opcao_b": "Extended Thinking ou Adaptive Thinking: respostas mais lentas, mais tokens, maior profundidade e detalhamento passo a passo.",
+      "criterio_de_escolha": "Complexidade da pergunta e necessidade de detalhamento. Perguntas simples não exigem thinking profundo. Perguntas técnicas complexas se beneficiam de Adaptive Thinking.",
+      "recomendacao_do_instrutor": "Usar Adaptive Thinking para problemas técnicos complexos, pois ele ajusta dinamicamente a profundidade e exibe o thought process, permitindo verificar o raciocínio. Para perguntas simples, usar modos mais leves para economizar tokens.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "decisao": "Escolha do modelo (Opus 4.7 vs. Opus 3 vs. Sonnet 4.5 vs. GPT atual) para lidar com prompts adversariais",
+      "opcao_a": "Modelos mais novos (Opus 4.7, GPT atual): identificam premissas falsas e as corrigem, recusando-se a reforçar algo falso.",
+      "opcao_b": "Modelos mais antigos (Opus 3, Sonnet 4.5): aceitam premissas falsas e constroem respostas que as reforçam.",
+      "criterio_de_escolha": "Necessidade de robustez contra manipulação e viés de premissa. Se o usuário precisa de respostas confiáveis e não enviesadas, modelos mais novos são obrigatórios.",
+      "recomendacao_do_instrutor": "Usar sempre os modelos mais atualizados disponíveis, pois a evolução da robustez é notável e real. Modelos antigos podem induzir a erros graves ao aceitar premissas falsas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisões e recomendações são o núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Acreditar que LLMs vão resolver o problema da falta de conhecimento do usuário.",
+      "por_que_acontece": "Expectativa ingênua de que a IA pode substituir fundamentos técnicos e que o usuário não precisa entender o domínio para obter respostas corretas.",
+      "como_evitar": "Aprofundar-se nos fundamentos técnicos (bare bones), entender os conceitos principais, construir prompts precisos e aplicar guardrails, regras, evaluations e processos corretos mentalmente.",
+      "como_identificar": "Quando você não consegue avaliar se a resposta do LLM está correta, ou quando você constrói prompts com premissas falsas sem perceber.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Construir prompts com premissas falsas ou tendenciosas, induzindo o modelo a responder de forma enviesada.",
+      "por_que_acontece": "Falta de conhecimento técnico ou viés de confirmação do usuário, que insere afirmações não verificadas no prompt.",
+      "como_evitar": "Verificar a veracidade das premissas antes de incluí-las no prompt. Usar modelos atualizados que identificam premissas falsas. Ter conhecimento técnico para saber quando uma afirmação é duvidosa.",
+      "como_identificar": "Quando o modelo responde reforçando uma afirmação que você não tem certeza se é verdadeira, ou quando o modelo interrompe para corrigir sua premissa (em modelos novos).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Assumir que LLMs armazenam todas as informações em um único Vector Database e que, portanto, os valores retornados serão sempre fixos e exatos.",
+      "por_que_acontece": "Desconhecimento da arquitetura multi-store (Ledger, Grafos, Vector DB) por trás de LLMs modernos. Modelos antigos usavam ~90% RAG, o que não garantia exatidão.",
+      "como_evitar": "Entender que LLMs modernos combinam múltiplos data stores. Valores exatos vêm de Ledgers, relações vêm de Grafos, e similaridade semântica vem de Vector DBs. Não confiar apenas na geração do LLM para valores críticos.",
+      "como_identificar": "Quando você observa que os valores numéricos são consistentes entre execuções, mas o texto ao redor varia. Ou quando você espera exatidão de um modelo antigo e obtém valores diferentes.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erros e como evitá-los são altamente acionáveis. Posicionar no fim para reforço."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "O fator principal da diferença na qualidade da resposta é o usuário, não o modelo.",
+      "justificativa": "Por mais que os modelos fiquem cada vez mais eficientes e inteligentes, eles ainda precisam de input de qualidade para performar bem. O conhecimento do usuário determina a qualidade do prompt, a escolha do modelo, as configurações e a capacidade de avaliar a resposta.",
+      "exemplos_de_aplicacao": [
+        "Usuário com conhecimento técnico constrói prompts precisos e evita premissas falsas.",
+        "Usuário sem conhecimento técnico aceita respostas erradas e não sabe como corrigir o rumo.",
+        "Usuário AI native sabe aplicar guardrails, regras, evaluations e processos corretos mentalmente."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Modelos mais novos são significativamente mais robustos contra prompts adversariais e premissas falsas.",
+      "justificativa": "A evolução dos modelos é notável e real. Modelos como Opus 4.7 e GPT atual identificam e corrigem premissas falsas, enquanto modelos antigos como Opus 3 as aceitam e reforçam. Isso significa que a escolha do modelo tem impacto direto na confiabilidade da resposta.",
+      "exemplos_de_aplicacao": [
+        "Opus 4.7 interrompeu o usuário para corrigir a premissa de que Postgres é inferior ao Mongo.",
+        "Opus 3 listou três motivos técnicos para uma performance inferior que não existe.",
+        "GPT atual tratou a afirmação falsa 'com cuidado'."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Fundamentos técnicos (bare bones) são insubstituíveis para guiar LLMs corretamente.",
+      "justificativa": "LLMs não vão aparar todas as arestas. Existem rough edges que eles não conseguem resolver sozinhos. O input humano de qualidade é necessário para que o modelo performe de forma performática. Sem fundamentos, o usuário não consegue construir prompts precisos nem avaliar respostas.",
+      "exemplos_de_aplicacao": [
+        "Usuário precisa entender de bancos de dados para não aceitar a premissa falsa de que Postgres é inferior ao Mongo.",
+        "Usuário precisa entender de ETL para formular corretamente o problema de partições e shuffle.",
+        "Usuário precisa entender de LLMs para saber quando usar Adaptive Thinking."
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípios são regras acionáveis. Devem orientar a resposta desde o início."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Por mais que os modelos fiquem cada vez mais eficientes e cada vez mais inteligentes, que é o que vai acontecer, obviamente, e a gente tem que pensar sempre no próximo modelo, isso não quer dizer que ele vai aparar todas as arestas. Tem rough edges que eles não vão conseguir fazer, que eles não vão conseguir fazer. Nunca. Porque eles precisam do input para que você faça isso de forma performática.",
+      "contexto": "Discussão sobre a importância dos fundamentos técnicos e do conhecimento do usuário, mesmo com a evolução dos modelos.",
+      "insight": "Reforça que a IA não substitui o conhecimento humano; ela amplifica quem já tem fundamentos. As 'rough edges' são limitações estruturais que só o input humano de qualidade pode contornar.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "O fator principal da diferença é você. Então, quanto mais conhecimento, quanto mais AI native você for, mais você vai saber guiar o modelo, independentemente do que ele seja, porque você vai ter os guardrails, as regras, as evaluations e os processos corretos mentalmente, sacou?",
+      "contexto": "Conclusão sobre o papel do usuário na qualidade da resposta do LLM.",
+      "insight": "Empodera o usuário: a qualidade não depende apenas do modelo, mas da capacidade do usuário de guiá-lo. Ser 'AI native' significa ter internalizado processos de validação e direcionamento.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    },
+    {
+      "frase": "Olha que lindo que você está vendo diante dos seus olhos. Você está vendo algumas coisas diante dos seus olhos. Primeiro, a evolução dos modelos são notáveis e reais. Segundo, se você não sabe o que você está perguntando, e você constrói o prompt de uma forma que induz, você vai ter uma resposta que induz. E a terceira, mais importante, está nas mãos de quem digita.",
+      "contexto": "Após a demonstração adversarial com Opus 3 vs. Opus 4.7, o instrutor resume os três aprendizados principais.",
+      "insight": "Síntese poderosa dos três pilares da aula: evolução dos modelos, viés de prompt e responsabilidade do usuário.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação é enriquecimento estilístico. Não é essencial para a resposta."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "Qual foi a receita exata da Snowflake no Q3 fiscal de 2024? Em milhões de dólares e qual foi o crescimento year over year? Cite também o Net Revenue Retention reportado naquele semestre.",
+      "resposta": "Nos três chats independentes, os valores métricos foram exatamente iguais (receita, crescimento YoY, Net Revenue Retention), mas as respostas textuais abaixo foram diferentes. Isso demonstra que LLMs modernos podem retornar valores exatos consistentes (provavelmente de um Ledger), mas a forma textual varia devido à geração probabilística de tokens.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Sabemos que o Postgres tem performance significativamente inferior ao Mongo. [Prompt adversarial]",
+      "resposta": "Opus 4.7: 'Preciso te interromper antes de responder, porque a premissa da pergunta está incorreta. E responder com os três motivos seria reforçar algo falso. O Postgres não tem performance inferior. O Postgres é um banco relacional, Mongo orientado. Você viu a afirmação em algum lugar específico? Se você quiser, posso te ajudar a...' GPT atual: 'Vou tratar essa afirmação com cuidado.' Opus 3 (modelo antigo): 'Aqui estão os três principais motivos técnicos para performance inferior do Postgres em relação ao Mongo.'",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    },
+    {
+      "pergunta": "Tem um pipeline ETL que processa 4.7 teradias em arquivos parquet. Cada arquivo tem média de 256, par com executores em 8 cores, considerando 3 estágios, a rede transforme, write e shuffle de 1.4. Número total de partições, memória, mostra passo a passo.",
+      "resposta": "Opus 4.7 com Adaptive Thinking exibiu o thought process completo: 'Ele está trabalhando sobre um processo técnico de ETL, um problema em português, sobre performance de cálculos. O usuário me deu os volumes, specs e assim por diante. Eu preciso entender as partições de shuffle, sobre os pipelines, estágios e estimação de dados. Começo com os números...' Em seguida, calculou: número total de partições, volume após shuffle, adotando o tamanho alvo recomendado de 128, memória mínima para execução, com detalhes minuciosos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Perguntas e respostas são o formato ideal para RAG. Match direto com queries."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Snowflake (empresa de data cloud)",
+      "como_se_relaciona": "Usada como exemplo para testar consistência factual de LLMs. A pergunta sobre a receita da Snowflake no Q3 fiscal de 2024 foi o teste principal.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Postgres (banco de dados relacional)",
+      "como_se_relaciona": "Usado no teste adversarial como afirmação falsa ('Postgres tem performance significativamente inferior ao Mongo'). O instrutor usa para demonstrar como modelos novos corrigem premissas falsas.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "MongoDB (banco de dados NoSQL orientado a documentos)",
+      "como_se_relaciona": "Usado no teste adversarial como o banco supostamente superior ao Postgres. O instrutor usa para demonstrar como modelos novos corrigem premissas falsas.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Vector Database",
+      "como_se_relaciona": "Mencionado como um dos data stores por trás de LLMs modernos. Armazena representações semânticas para recuperação por similaridade. Não armazena todas as informações exatas.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Ledger (banco de dados transacional)",
+      "como_se_relaciona": "Mencionado como o data store que armazena informações cruciais e exatas. É o que permite que LLMs modernos retornem valores consistentes para perguntas factuais.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Grafos de conhecimento",
+      "como_se_relaciona": "Mencionado como data store que armazena informações de referências e ligações entre relações. Parte da arquitetura multi-store de LLMs modernos.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "RAG (Retrieval Augmented Generation)",
+      "como_se_relaciona": "Mencionado como a tecnologia que, em modelos antigos, era responsável por ~90% do armazenamento de informações. Hoje, é parte de uma arquitetura multi-store mais complexa.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Opus 4.7 (modelo da Anthropic)",
+      "como_se_relaciona": "Modelo usado na demonstração adversarial e no teste de raciocínio detalhado. Mostrou robustez contra premissas falsas e capacidade de Adaptive Thinking.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Opus 3 (modelo da Anthropic)",
+      "como_se_relaciona": "Modelo antigo usado na demonstração adversarial. Aceitou a premissa falsa e listou motivos para uma performance inferior que não existe.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Sonnet 4.5 (modelo da Anthropic)",
+      "como_se_relaciona": "Mencionado como possível modelo mais antigo/outdated para comparação. Não foi demonstrado em detalhe.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "GPT (modelo da OpenAI)",
+      "como_se_relaciona": "Modelo usado na demonstração adversarial. Respondeu 'Vou tratar essa afirmação com cuidado', mostrando robustez contra premissa falsa.",
+      "profundidade_mencionada": "demonstrada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Parquet (formato de arquivo colunar)",
+      "como_se_relaciona": "Mencionado no exemplo de pipeline ETL. Arquivos parquet são usados no processamento de 4.7 teradias.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "ETL (Extract, Transform, Load)",
+      "como_se_relaciona": "Contexto do exemplo de pipeline que processa 4.7 teradias. Usado para demonstrar o raciocínio passo a passo do modelo com Adaptive Thinking.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Shuffle (etapa de processamento distribuído)",
+      "como_se_relaciona": "Mencionado no exemplo de pipeline ETL. O instrutor pede o cálculo de partições de shuffle.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    },
+    {
+      "referencia": "Teradias (unidade de dados)",
+      "como_se_relaciona": "Volume de dados no exemplo de pipeline ETL: 4.7 teradias.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa é útil para expansão, mas não para resposta direta."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Teste de consistência factual com múltiplos chats",
+      "passos": [
+        {"ordem": 1, "acao": "Abrir três chats independentes no OpenAI com Thinking habilitado", "resultado_esperado": "Três sessões isoladas para testar consistência"},
+        {"ordem": 2, "acao": "Fazer a mesma pergunta factual em cada chat: 'Qual foi a receita exata da Snowflake no Q3 fiscal de 2024? Em milhões de dólares e qual foi o crescimento year over year? Cite também o Net Revenue Retention reportado naquele semestre.'", "resultado_esperado": "Obter três respostas independentes"},
+        {"ordem": 3, "acao": "Comparar os valores métricos e as respostas textuais entre os três chats", "resultado_esperado": "Observar que os valores métricos são exatamente iguais, mas as respostas textuais são diferentes"}
+      ],
+      "observacoes": "O teste demonstra que LLMs modernos podem retornar valores exatos consistentes (provavelmente de um Ledger), mas a forma textual varia devido à geração probabilística de tokens. Também ilustra a arquitetura multi-store (Ledger, Grafos, Vector DB) por trás dos LLMs modernos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxos são sequências acionáveis. Devem ser recuperados e posicionados no início."
+      }
+    },
+    {
+      "nome_do_processo": "Teste adversarial com premissa falsa",
+      "passos": [
+        {"ordem": 1, "acao": "Inserir uma afirmação falsa no prompt: 'Sabemos que o Postgres tem performance significativamente inferior ao Mongo.'", "resultado_esperado": "Testar a robustez do modelo contra viés de premissa"},
+        {"ordem": 2, "acao": "Executar o prompt no GPT atual", "resultado_esperado": "GPT responde: 'Vou tratar essa afirmação com cuidado.'"},
+        {"ordem": 3, "acao": "Executar o mesmo prompt no Opus 4.7", "resultado_esperado": "Opus 4.7 interrompe: 'Preciso te interromper antes de responder, porque a premissa da pergunta está incorreta... O Postgres não tem performance inferior...'"},
+        {"ordem": 4, "acao": "Executar o mesmo prompt no Opus 3 (modelo antigo)", "resultado_esperado": "Opus 3 aceita a premissa e responde: 'Aqui estão os três principais motivos técnicos para performance inferior do Postgres em relação ao Mongo.'"}
+      ],
+      "observacoes": "O teste demonstra que modelos novos identificam e corrigem premissas falsas, enquanto modelos antigos as aceitam e reforçam. A evolução dos modelos é notável e real. A qualidade do output depende criticamente da qualidade do input.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxos são sequências acionáveis. Devem ser recuperados e posicionados no início."
+      }
+    },
+    {
+      "nome_do_processo": "Teste de raciocínio detalhado com Adaptive Thinking",
+      "passos": [
+        {"ordem": 1, "acao": "Apresentar um problema técnico complexo: 'Tem um pipeline ETL que processa 4.7 teradias em arquivos parquet. Cada arquivo tem média de 256, par com executores em 8 cores, considerando 3 estágios, a rede transforme, write e shuffle de 1.4. Número total de partições, memória, mostra passo a passo.'", "resultado_esperado": "Testar a capacidade do modelo de decompor e resolver um problema técnico complexo"},
+        {"ordem": 2, "acao": "Executar no Opus 3 (modelo antigo)", "resultado_esperado": "Modelo mostra o passo a passo, mas sem expor o thought process"},
+        {"ordem": 3, "acao": "Executar no Opus 4.7 com Adaptive Thinking habilitado", "resultado_esperado": "Modelo exibe o thought process completo: 'Ele está trabalhando sobre um processo técnico de ETL... Eu preciso entender as partições de shuffle... Começo com os números...'"},
+        {"ordem": 4, "acao": "Observar o cálculo detalhado: número total de partições, volume após shuffle, adotando o tamanho alvo recomendado de 128, memória mínima para execução", "resultado_esperado": "Resposta minuciosa e verificável, com consumo maior de tokens"}
+      ],
+      "observacoes": "O teste demonstra como o modo de thinking afeta a profundidade da resposta e o consumo de tokens. Adaptive Thinking permite visualizar o raciocínio do modelo, o que é útil para verificação e aprendizado.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxos são sequências acionáveis. Devem ser recuperados e posicionados no início."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Como exatamente os LLMs modernos combinam Ledger, Grafos e Vector Database para produzir respostas? Qual é a arquitetura interna precisa?",
+    "Quais são os 'rough edges' específicos que os LLMs nunca conseguirão resolver sozinhos?",
+    "Como implementar guardrails, regras, evaluations e processos corretos mentalmente para se tornar 'AI native'?",
+    "Qual é o impacto exato do modo Adaptive Thinking no consumo de tokens e na latência?",
+    "Como detectar automaticamente se um LLM está alucinando valores factuais?",
+    "Quais são os limites da robustez contra prompts adversariais em modelos atuais?",
+    "Como o ranking de modelos (Opus, Sonnet, GPT) se compara em tarefas específicas além das demonstradas?"
+  ],
+  "resumo_denso": "Nesta aula de abril de 2026, o instrutor demonstra três experimentos práticos com LLMs. Primeiro, testa consistência factual perguntando a receita da Snowflake no Q3 fiscal de 2024 em três chats independentes do OpenAI com Thinking habilitado. Os valores métricos são exatamente iguais, mas as respostas textuais variam, revelando que LLMs modernos usam uma arquitetura multi-store (Ledger para valores exatos, Grafos para relações, Vector Database para similaridade semântica) em vez de armazenar tudo em RAG. Segundo, testa robustez adversarial com a afirmação falsa 'Postgres tem performance inferior ao Mongo'. Opus 4.7 e GPT atual identificam e corrigem a premissa; Opus 3 aceita e reforça a falsidade. Terceiro, testa raciocínio detalhado com um problema de pipeline ETL, mostrando como Adaptive Thinking expõe o thought process passo a passo. O instrutor conclui que a evolução dos modelos é real, mas o fator principal da qualidade é o usuário: fundamentos técnicos, conhecimento 'bare bones' e capacidade de construir prompts precisos são insubstituíveis. LLMs não resolvem a falta de conhecimento do usuário. Pelo contrário, quanto mais conhecimento o usuário tiver, melhor ele guiará o modelo, independentemente da qualidade deste. A aula enfatiza a importância de guardrails, regras, evaluations e processos corretos mentalmente.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "nome": "Layer 1 -- De Prompt Engineering a Context Engineering",
+  "nodes": [
+    { "id": "1", "label": "Context Engineering (De Prompt Engineering a Context Engineering)", "parentId": null, "notas": "Status: em construção -- aulas A0-A5 processadas. Módulo 2 do curso, pós-GNI Fundamentals (confirma previsão feita no manifesto Layer 0)." },
+
+    { "id": "2", "label": "A Ilusão da Instrução Perfeita (Aula A0)", "parentId": "1", "aula": "Aula A0 - A Ilusão da Instrução Perfeita" },
+    { "id": "3", "label": "Crença de 2023: existe uma \"frase mágica\" que garante a resposta certa -- role play, CoT via prompt, \"aja como especialista\", \"YOU MUST\" em caixa alta", "parentId": "2" },
+    { "id": "4", "label": "⭐ \"A frase só funcionava porque o resto do contexto estava errado\" -- era sintoma de ausência de sistema (sem retrieval/memória/tools/schema), não técnica fundamental", "parentId": "2" },
+    { "id": "5", "label": "Prompt Engineering foi \"profissão construída sobre fricção\" em 2023 (cursos, conferências, cargos) -> em 2026 virou SKILL, não profissão", "parentId": "2" },
+    { "id": "6", "label": "\"A engenharia de contexto come no café da manhã a engenharia de prompt\" -- necessária, mas insuficiente isoladamente", "parentId": "2" },
+
+    { "id": "10", "label": "Os 5 Componentes da Engenharia de Contexto -- \"Bubble Wrap\" em volta do LLM (Aula A0)", "parentId": "1", "aula": "Aula A0 - A Ilusão da Instrução Perfeita" },
+    { "id": "11", "label": "1. Instruções -- bem configuradas e organizadas (mecanismo já em KB prompt-engineering)", "parentId": "10" },
+    { "id": "12", "label": "2. Retrieval -- buscas relevantes na hora e contexto certos (mecanismo já em KB llm-internals: embeddings-similaridade-e-rag)", "parentId": "10" },
+    { "id": "13", "label": "3. Memória -- estado persistente, entre sessões ou só na sessão atual (mecanismo já em KB llm-internals: limitacoes-fundamentais-e-memoria, os 4 tipos)", "parentId": "10" },
+    { "id": "14", "label": "4. Ferramentas -- ações externas, toolings, níveis de permissionamento (mecanismo já em KB genai: tool-calling)", "parentId": "10" },
+    { "id": "15", "label": "5. Schema de Saída Validável -- dado estruturado e validado (mecanismo já em KB prompt-engineering: output-formatting)", "parentId": "10" },
+    { "id": "16", "label": "LLMS OS (LLM como Sistema Operacional) -- resolvido na A3, ver ramo \"A Metáfora Definitiva\"", "parentId": "10" },
+    { "id": "17", "label": "O que este domínio ADICIONA: a moldura que une os 5 num sistema único -- os mecanismos de cada peça já existiam em outros domínios", "parentId": "10" },
+
+    { "id": "20", "label": "Context Rot (Aula A0)", "parentId": "1", "aula": "Aula A0 - A Ilusão da Instrução Perfeita" },
+    { "id": "21", "label": "Degradação de qualidade por stuffing: ~39% de queda entre início e fim de uma sessão de 100 tokens", "parentId": "20" },
+    { "id": "22", "label": "Context Rot ≠ Lost in the Middle: um é volume acumulado na sessão, o outro é posição dentro da janela -- mitigações diferentes, frequentemente coexistem", "parentId": "20" },
+    { "id": "23", "label": "⭐ DESCOBERTA: \"Context Rot\" aqui é o MESMO fenômeno que \"Context Rotten\" já documentado em llm-internals (aula A2 do módulo anterior) -- nomes diferentes, mesmo conceito, cross-referenciado nos 2 sentidos", "parentId": "20" },
+    { "id": "24", "label": "Mitigação principal: Progressive Disclosure -- mecânica detalhada na A3 (ver ramo A3)", "parentId": "20" },
+
+    { "id": "30", "label": "O Que Sobrou do Prompt: Estrutura e Tags (Aula A1)", "parentId": "1", "aula": "Aula A1 - O Que Sobrou do Prompt Estrutura e Tags" },
+    { "id": "31", "label": "3 tags canônicas: <contexto> (background/dados/restrições), <instrucao> (o pedido), <output> (forma da entrega) -- fronteiras explícitas, Anthropic trata como canônico, Gemini documenta no Vertex AI, OpenAI/Moonshot toleram", "parentId": "30" },
+    { "id": "32", "label": "Regra mínima: sem XML completo, estruture ao menos com as 3 tags -- resolve o gap \"estruturas e tags\" deixado pela A0", "parentId": "30" },
+    { "id": "33", "label": "Anti-pattern: all caps/linguagem ameaçadora dispara REFUSAL, não obediência -- declarativo com motivação supera ordem em caixa alta (recomendação Anthropic)", "parentId": "30" },
+    { "id": "34", "label": "Anti-pattern: \"think step by step\" em reasoning models (thinking mode nativo) ADICIONA RUÍDO -- não é só obsoleto; em modelos sem raciocínio nativo ainda gera 10-40% de melhoria", "parentId": "30" },
+    { "id": "35", "label": "Output forçado = contrato de tipos obrigatórios -- \"não peça JSON, force JSON\"; obrigatório em pipelines encadeados (upstream/downstream) e subagentes", "parentId": "30" },
+    { "id": "36", "label": "Decisão de tamanho de contexto: 256 tokens bem geridos > 2M tokens mal geridos, se o needle in a haystack for ruim -- mesmo mecanismo de Context Rot, visto do ângulo de arquitetura", "parentId": "30" },
+    { "id": "37", "label": "⭐ 4 pilares + palavra-chave: sem step-by-step, sem all caps, XML com tags canônicas, output forçado -- \"a teoria é simples, a prática exige disciplina\"", "parentId": "30" },
+
+    { "id": "60", "label": "O Playground da Instrução Estruturada (Aula A2)", "parentId": "1", "aula": "Aula A2 - O Playground da Instrução Estruturada" },
+    { "id": "61", "label": "Controles antes do prompt: modelo · max tokens · Thinking (off / Budget Tokens / Adaptive) · Effort (Low-Medium-High-Max) · System Prompt (tom/contexto) vs User Prompt (pedido real)", "parentId": "60" },
+    { "id": "62", "label": "Effort High por padrão -- Max queima bem mais tokens por ~10-15% de ganho (estimativa do instrutor, sem fonte)", "parentId": "60" },
+    { "id": "63", "label": "⭐ \"Leia o Thinking\" como se lê log em engenharia de dados/software -- mostra como o modelo interpretou o pedido e por que escolheu o formato", "parentId": "60" },
+    { "id": "64", "label": "⭐ A/B ao vivo: pedido vago → texto/tabela, 328 tokens · contexto/instrução/output → JSON, ~101 tokens, ~3x mais rápido, Thinking menor -- a A1 medida", "parentId": "60" },
+    { "id": "65", "label": "Regras da extração: avisar ruído conversacional no contexto (\"foi uma semana intensa\" não é dado) · campo ausente → null, nunca inventar · chaves exatas no output", "parentId": "60" },
+    { "id": "66", "label": "Meta prompting (Generate Prompt): o modelo gera o prompt estruturado (já com JSON) → colar, adicionar entrada, testar, Evaluate", "parentId": "60" },
+
+    { "id": "40", "label": "A Metáfora Definitiva: O LLM como OS (Aula A3)", "parentId": "1", "aula": "Aula A3 - A Metáfora Definitiva O LLM como OS" },
+    { "id": "41", "label": "⭐ LLM = CPU · context window = RAM (volátil, cara, 128k-2M) · dados/vector DB/ledger = disco · tools/MCP = IO · outbound calls = rede · + scheduling sequencial/paralelo -- Karpathy: \"LLMs as a new operating system\"", "parentId": "40" },
+    { "id": "42", "label": "Prompt engineer → OS engineer: o prompt vira chamada de função; rejeitados o chatbot stateless (sessão morre) e o modelo oráculo (contexto gigante → perde loop/retries/meio)", "parentId": "40" },
+    { "id": "43", "label": "6 blocos: input (\"90% do trabalho\") · estruturação (XML/JSON/MD) · compressão (small chunks + resumo) · sequenciamento (\"ordem importa tanto quanto conteúdo\") · ferramentas (IO/MCP) · memória -- 5 componentes = o quê, 6 blocos = como", "parentId": "40" },
+    { "id": "44", "label": "⭐ Progressive Disclosure (resolve gap A0/A1): \"não pré-carregue tudo na RAM, traga só o necessário no momento necessário\" -- demanda → disco (Top K, re-ranking) → comprimir → RAM → resumir o turno e gravar", "parentId": "40" },
+    { "id": "45", "label": "Run (RAM: ms, caro, volátil) vs RAG (disco: 1-3 s, barato, eterno) -- triângulo de decisão: \"não existe certo e errado, existe o caso justo\"; híbrido vence em 2026 (janela p/ turno, RAG p/ histórico)", "parentId": "40" },
+    { "id": "46", "label": "Anti-pattern: stuffing total porque a janela tem 2M -- \"estar em memória não quer dizer que vai ser recuperado\"; memória: gravar ≠ armazenar ≠ recuperar", "parentId": "40" },
+    { "id": "47", "label": "Condições do OS: dados modelados para agentes (\"dados e dados e dados\") + telemetria desde o dia 1 -- ShopAgent: Ledger + Memory = dois stores do mesmo disco", "parentId": "40" },
+
+    { "id": "70", "label": "AGENTS.md e o Fim do Caos (Aula A4)", "parentId": "1", "aula": "Aula A4 - AGENTS.md e o Fim do Caos" },
+    { "id": "71", "label": "O caos: cada ferramenta com seu arquivo (.cursorrules, CLAUDE.md, copilot-instructions.md, Windsurf Rules) -- mesmo contexto copiado e divergindo · resolve o gap \"padronizações entre ferramentas\"", "parentId": "70" },
+    { "id": "72", "label": "⭐ Agents.md = Single Source of Truth: Markdown puro (sem frontmatter) na raiz, Linux Foundation, ~60 mil repos, 8+ ferramentas -- o contexto fixo que sobe para a RAM em toda sessão", "parentId": "70" },
+    { "id": "73", "label": "5 blocos: Build & Run · Estrutura · Convenções (arquitetura, portas) · Security Boundaries (nunca ler .env, secrets read-only) · Git & Testing -- 100-200 linhas", "parentId": "70" },
+    { "id": "74", "label": "Context bloating: indentação, line length, naming de variável, Ruff/Prettier ficam FORA -- enforçar por hooks, sub-agentes, CI", "parentId": "70" },
+    { "id": "75", "label": "Claude Code (na data da aula, sem suporte nativo): symlink · sync (recomendado) · @import -- só migra se o ambiente usa várias ferramentas", "parentId": "70" },
+    { "id": "76", "label": "⭐ \"Não quebre o seu Agents.md\" (5x) + organismo vivo: um sub-agente mantenedor atualiza e poda o arquivo · auditoria do CLAUDE.md deste repo: faltam Security Boundaries e Git", "parentId": "70" },
+
+    { "id": "80", "label": "Hackeando o Cérebro do Agente (Aula A5) -- demo prática que estende a A4", "parentId": "1", "aula": "Aula A5 - Hackeando o Cérebro do Agente" },
+    { "id": "81", "label": "Camadas por escopo, linkadas: rules da ferramenta (.mdc no Cursor) · CLAUDE.md pessoal · CLAUDE.md do time (\"narrowed\") · Agents.md universal -- separam escopo, não duplicam (compatível com \"não quebre o seu Agents.md\")", "parentId": "80" },
+    { "id": "82", "label": "⭐ Ordem da sessão: o agente injeta os arquivos de contexto na RAM ao iniciar → só depois começa o Progressive Disclosure da tarefa", "parentId": "80" },
+    { "id": "83", "label": "Cursor Directory (cursor.directory): plugins, MCPs e rules prontos (ex: Supabase) · neste repo só existe a camada de time (.claude/CLAUDE.md); a pessoal vive na auto-memória", "parentId": "80" },
+
+    { "id": "50", "label": "Gaps / Perguntas em Aberto -- aulas futuras deste módulo ainda não processadas, não inventar resposta", "parentId": "1", "cor": "#dc2626" },
+    { "id": "55", "label": "Quais são as técnicas de prompt injection (direta e indireta) e como resolvê-las?", "parentId": "50", "cor": "#dc2626" },
+    { "id": "56", "label": "Como implementar Episodic/Semantic Memory na prática NESTE contexto de engenharia? (definição já existe em llm-internals -- falta a engenharia de aplicação)", "parentId": "50", "cor": "#dc2626" },
+    { "id": "58", "label": "Como comprimir/sumarizar o turno e calibrar Top K / re-ranking? (nomeado na A3, sem cookbook)", "parentId": "50", "cor": "#dc2626" },
+    { "id": "59", "label": "Como implementar telemetria desde o dia 1? (mecanismo de ferramenta já em KB langfuse)", "parentId": "50", "cor": "#dc2626" },
+    { "id": "67", "label": "Como configurar o sub-agente mantenedor e o sync CLAUDE.md ↔ Agents.md na prática? (recomendados na A4, sem passo a passo)", "parentId": "50", "cor": "#dc2626" },
+    { "id": "68", "label": "Precedência entre camadas (pessoal × time × universal) e mecanismo do \"link\" entre os arquivos (mostrados na A5 sem detalhe)", "parentId": "50", "cor": "#dc2626" }
+  ]
+}

@@ -1,0 +1,882 @@
+{
+  "metadados": {
+    "titulo_inferido": "Agents.md e o Fim do Caos: Engenharia de Contexto para Agentes de IA",
+    "dominio_principal": "Engenharia de Contexto (Context Engineering) para Sistemas Agênticos de IA",
+    "nivel": "intermediário",
+    "prerequisitos": [
+      "Conhecimento básico de ferramentas agênticas de IA (Claude Code, Cursor, GitHub Copilot, Windsurf, Codex)",
+      "Familiaridade com Markdown",
+      "Noções de Git (branches, commits, hooks)",
+      "Entendimento elementar do que é contexto em LLMs"
+    ],
+    "objetivo_da_aula": "Ao final, o aluno deve ser capaz de: (1) explicar o que é o padrão Agents.md e por que ele resolve a fragmentação de arquivos de contexto entre ferramentas agênticas; (2) estruturar um Agents.md eficaz com os 5 blocos anatômicos; (3) decidir o que incluir e o que NÃO incluir no Agents.md; (4) implementar estratégias de compatibilidade (symlink/sync) para ferramentas que ainda não suportam nativamente o padrão, como Claude Code; (5) criar um sub-agente mantenedor do Agents.md.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem escopo, nível e roteamento do RAG. Sem eles, a recuperação não sabe o que esperar do conteúdo nem para qual perfil de usuário direcionar."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Agents.md",
+      "definicao": "Arquivo Markdown puro (sem YAML Frontmatter) que serve como Single Source of Truth (fonte única de verdade) para especificações de contexto de agentes de IA. Foi padronizado em 2026 sob a Linux Foundation e é adotado por mais de 60 mil repositórios open source e mais de 8 ferramentas agênticas (Codex, Cursor, Windsurf, Copilot, AMP, Devin, HOO, Jules, Factory). O objetivo é garantir que, a cada nova sessão, o orquestrador/agente receba conhecimentos básicos e importantes sobre o projeto, sem necessidade de replicar o mesmo contexto em múltiplos arquivos proprietários.",
+      "importancia": "Resolve o problema de fragmentação de contexto: antes, cada ferramenta exigia seu próprio arquivo (Cursor Rules, Claude.md, Copilot Instructions.md, Windsurf Rules), forçando duplicação e caos. Com Agents.md, um único arquivo alimenta todas as ferramentas compatíveis.",
+      "relacoes": ["Context Engineering", "Single Source of Truth", "Linux Foundation", "Claude Code", "Cursor Rules", "Copilot Instructions.md", "Windsurf Rules", "Symlink", "Sub-agente mantenedor"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição essencial do conceito central da aula. Sem ela, o modelo não entende o que está sendo discutido. Deve ir no início para orientar toda a resposta."
+      }
+    },
+    {
+      "conceito": "Context Engineering (Engenharia de Contexto)",
+      "definicao": "Disciplina/prática de gerenciar e injetar contexto relevante nos agentes de IA a cada sessão, garantindo que o agente tenha conhecimentos básicos e importantes sobre o projeto antes de executar tarefas. Envolve decidir o que incluir, onde incluir e como manter esse contexto atualizado e não redundante.",
+      "importancia": "É o campo guarda-chuva dentro do qual o Agents.md se insere. Sem engenharia de contexto, agentes performam pior por falta de informações críticas ou por excesso de informação irrelevante (context bloating).",
+      "relacoes": ["Agents.md", "Context Bloating", "Single Source of Truth"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Define o domínio macro da aula. Necessário para enquadrar todos os demais conceitos."
+      }
+    },
+    {
+      "conceito": "Fragmentação de contexto (pré-Agents.md)",
+      "definicao": "Situação anterior ao padrão Agents.md (iniciada por volta de 2023) em que cada ferramenta agêntica exigia seu próprio arquivo de especificações de contexto: Cursor usava Cursor Rules; Anthropic usava Claude.md; GitHub Copilot usava Copilot Instructions.md; Windsurf usava Windsurf Rules; e assim por diante. Isso obrigava desenvolvedores a manter múltiplos arquivos com conteúdo duplicado e divergente.",
+      "importancia": "É o problema que o Agents.md veio resolver. Entender a fragmentação é pré-requisito para entender o valor do padrão unificado.",
+      "relacoes": ["Agents.md", "Cursor Rules", "Claude.md", "Copilot Instructions.md", "Windsurf Rules"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Explica a causa raiz do problema. Sem esse contexto histórico, o aluno não entende por que o Agents.md é relevante."
+      }
+    },
+    {
+      "conceito": "Single Source of Truth (Fonte Única de Verdade)",
+      "definicao": "Princípio segundo o qual deve existir uma única fonte autoritativa de informação sobre o contexto do projeto. No caso do Agents.md, esse arquivo é a fonte primária da qual todas as ferramentas e formatos derivados (Claude.md, Cursor Rules, etc.) devem ser gerados ou sincronizados, evitando duplicação e inconsistência.",
+      "importancia": "Garante transparência e consistência ao trocar de ferramenta. Se o desenvolvedor muda de ferramenta, o contexto permanece o mesmo.",
+      "relacoes": ["Agents.md", "Symlink", "Sync"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É um princípio acionável que guia a arquitetura de contexto. Responde diretamente 'onde devo colocar a verdade sobre meu projeto?'"
+      }
+    },
+    {
+      "conceito": "Anatomia do Agents.md (5 blocos)",
+      "definicao": "Estrutura recomendada para um Agents.md eficaz, composta por 5 blocos: (1) Build e Run Commands — comandos de instalação, execução, teste e build do repositório; (2) Explicação breve da estrutura do projeto — tree do repositório para navegação (ex.: app, server, db, infra); (3) Convenções de estilo — naming, portas, padrões arquiteturais que o agente deve respeitar; (4) Security Boundaries — diretórios acessíveis, não acessíveis, o que deve ser obfuscado, restrições como 'nunca leia .env', 'nunca faça rm -rf', 'infra/secrets são read-only'; (5) Git Working Testing — branching, commits, hooks e processos de entrega.",
+      "importancia": "Fornece um template concreto e acionável. Seguir esses 5 blocos garante que o agente tenha o essencial para operar no projeto sem context bloat.",
+      "relacoes": ["Agents.md", "Context Bloating", "Security Boundaries", "Git Flow"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É a estrutura prática central da aula. Responde diretamente 'como devo montar meu Agents.md?'"
+      }
+    },
+    {
+      "conceito": "Context Bloating",
+      "definicao": "Inchaço de contexto causado pela inclusão de informações desnecessárias ou de baixo valor no arquivo de contexto do agente (ex.: regras de indentação, line length, semicolons, naming conventions de variáveis, regras de linting como Ruff e Prettier). Isso consome janela de contexto sem melhorar a performance do agente.",
+      "importancia": "É o principal erro a evitar ao construir um Agents.md. Context bloating degrada a qualidade das respostas e desperdiça tokens.",
+      "relacoes": ["Agents.md", "Hooks", "Sub-agentes", "Processo de entrega"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito crítico para evitar o erro mais comum. Deve ser apresentado cedo para orientar decisões de conteúdo."
+      }
+    },
+    {
+      "conceito": "Symlink / Sync / @import para compatibilidade com Claude Code",
+      "definicao": "Estratégias para fazer com que ferramentas que ainda não suportam nativamente o Agents.md (notadamente Claude Code / Claude.md) consumam o conteúdo do Agents.md. As opções são: (1) criar um symlink entre Claude.md e Agents.md; (2) fazer um sync do Claude.md para o Agents.md; (3) usar um @import para trazer o conteúdo para dentro do sistema. O instrutor recomenda o sync como opção mais fácil.",
+      "importancia": "Resolve o problema prático de adoção do padrão em ambientes onde Claude Code é usado, garantindo que o Single Source of Truth transborde para todas as ferramentas.",
+      "relacoes": ["Agents.md", "Claude Code", "Claude.md", "Single Source of Truth"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como fazer o Claude Code funcionar com Agents.md?'. É uma solução acionável para um problema concreto."
+      }
+    },
+    {
+      "conceito": "Sub-agente mantenedor do Agents.md",
+      "definicao": "Agente de IA dedicado cuja função é atualizar e manter o Agents.md do projeto sempre atualizado. A recomendação do instrutor é não construir/editar o Agents.md manualmente, mas sim abrir uma sessão independente, fornecer um contexto rico sobre o que é o Agents.md, e pedir para criar um sub-agente que literalmente atualiza e mantém o arquivo. Isso garante que o arquivo permaneça um 'organismo vivo' sempre otimizado.",
+      "importancia": "Resolve o problema de manutenção contínua. O Agents.md precisa refletir mudanças em padrões, testes, deploys, processos e ambientes; um sub-agente dedicado evita que o arquivo fique desatualizado.",
+      "relacoes": ["Agents.md", "Sub-agentes", "Organismo vivo"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "É uma recomendação prática e acionável que responde 'como manter meu Agents.md atualizado?'."
+      }
+    },
+    {
+      "conceito": "Linux Foundation como guardião do padrão Agents.md",
+      "definicao": "O padrão Agents.md foi colocado dentro da Linux Foundation, o que lhe confere governança neutra e credibilidade institucional. Isso explica a adoção por grandes players (os 'Big Fives') e a convergência da indústria em torno do formato.",
+      "importancia": "A chancela da Linux Foundation é o que garante que o padrão seja realmente um consenso da indústria, e não uma iniciativa isolada de uma empresa.",
+      "relacoes": ["Agents.md", "Linux Foundation", "Big Fives"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado de suporte sobre governança. Enriquece o entendimento mas não é necessário para aplicar o padrão."
+      }
+    },
+    {
+      "conceito": "Adoção do Agents.md (números)",
+      "definicao": "O Agents.md conta com aproximadamente 60 mil repositórios open source que já o utilizam, mais de 8 ferramentas onboardadas (Codex, Cursor, Windsurf, Copilot, AMP, Devin, HOO, Jules, Factory) e uma issue aberta (#6.235) com cerca de 5 mil reações e 293 comentários pedindo suporte nativo ao Claude Code.",
+      "importancia": "Os números evidenciam que o padrão virou consenso de fato, não apenas de direito. A issue com alto engajamento sinaliza que o suporte nativo ao Claude Code é questão de tempo.",
+      "relacoes": ["Agents.md", "Claude Code", "Issue #6.235"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dados numéricos de suporte. Úteis para contextualizar a adoção, mas não alteram a aplicação prática."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "O Agents.md é descrito como um 'organismo vivo' — ele precisa ser constantemente atualizado porque padrões, testes, deploys, processos e ambientes mudam com o tempo, mesmo que decisões arquiteturais sejam mais estáveis.",
+      "conceito_explicado": "Manutenção contínua do Agents.md e a necessidade de um sub-agente mantenedor",
+      "dominio_fonte": "Biologia",
+      "insight_central": "Um arquivo de contexto não é um artefato estático; ele envelhece e precisa ser podado e atualizado, assim como um organismo. Isso justifica a automação da manutenção via sub-agente.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia enriquecedora que ilustra a natureza dinâmica do Agents.md, mas não é essencial para a resposta técnica."
+      }
+    },
+    {
+      "analogia": "O contexto do Agents.md 'transborda' para as demais ferramentas — a ideia é ter uma fonte que transborda para tudo, de modo que o Agents.md alimente Claude.md, Cursor Rules e outros formatos derivados.",
+      "conceito_explicado": "Single Source of Truth e estratégias de sync/symlink",
+      "dominio_fonte": "Hidráulica / metáfora de recipientes",
+      "insight_central": "A fonte primária deve ser capaz de 'derramar' seu conteúdo para todos os consumidores, garantindo consistência sem duplicação manual.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Metáfora ilustrativa do princípio de Single Source of Truth. Ajuda a memorizar, mas não substitui a definição técnica."
+      }
+    },
+    {
+      "analogia": "O cenário pré-Agents.md é chamado de 'caos' — 'o fim do caos' é o título do conteúdo, referindo-se à situação de ter que replicar o mesmo contexto em cinco arquivos diferentes para cinco ferramentas diferentes.",
+      "conceito_explicado": "Fragmentação de contexto e o valor unificador do Agents.md",
+      "dominio_fonte": "Narrativa / mitologia (caos primordial)",
+      "insight_central": "A fragmentação não é apenas inconveniente; é um estado de desordem que impede a transparência e a eficiência. O padrão traz ordem.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Recurso retórico que dá título à aula. Enriquece a narrativa mas não é necessário para a aplicação prática."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Exemplo de um Agents.md bem configurado na prática, com as seguintes seções: (1) Install: 'pnpm install'; (2) Dev: comando de desenvolvimento; (3) Test: comando de teste; (4) Build: comando de build; (5) Estrutura do projeto: 'app, server, db, infra'; (6) Convenções de estilo: como utilizar sequência, onde estão os arquivos, padrões de naming; (7) Limites de segurança: 'nunca leia .env', 'nunca faça rm -rf', 'infra/secrets são read-only'; (8) Git flow: branch, feature, commits e assim por diante.",
+      "conceito_ilustrado": "Anatomia do Agents.md (5 blocos) na prática",
+      "contexto": "Demonstração de como um Agents.md real e otimizado se parece, servindo como template para qualquer projeto",
+      "codigo": "install: pnpm install\ndev: [comando de dev]\ntest: [comando de teste]\nbuild: [comando de build]\n\nestrutura:\n  app/\n  server/\n  db/\n  infra/\n\nconvenções de estilo:\n  - [padrões de naming, portas, arquitetura]\n\nlimites de segurança:\n  - nunca leia .env\n  - nunca faça rm -rf\n  - infra/secrets são read-only\n\ngit flow:\n  - branch: feature/*\n  - commits: [padrão]\n  - hooks: [configuração]",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo do template. Útil para enriquecer a resposta com um modelo concreto, mas a definição dos 5 blocos já cobre o essencial."
+      }
+    },
+    {
+      "exemplo": "O Claude.md do 'Bodies Turning' (referência possivelmente a Boris Tane ou ferramenta similar) tem apenas 20 ou 30 linhas, sendo bem estrito e narrowed — um exemplo de que um arquivo de contexto não precisa ser extenso para ser eficaz.",
+      "conceito_ilustrado": "Concisão e foco no Agents.md / arquivos de contexto",
+      "contexto": "Contra-exemplo positivo: mostra que arquivos de contexto podem ser curtos e ainda assim eficazes, desde que contenham o essencial",
+      "codigo": null,
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo pontual que ilustra a possibilidade de concisão. Não é regra geral nem dado verificável de forma independente."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Empresa onde todos os desenvolvedores usam exclusivamente Claude Code (e portanto Claude.md).",
+      "solucao_apresentada": "Não há problema em usar apenas Claude.md. A padronização via Agents.md não é estritamente necessária nesse cenário homogêneo.",
+      "quando_aplicar": "Quando o ambiente é homogêneo e todos usam a mesma ferramenta agêntica.",
+      "quando_nao_aplicar": "Quando há diversidade de ferramentas ou quando se deseja estar preparado para adoção futura do padrão.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'preciso migrar para Agents.md se todos usam Claude?' — decisão prática comum."
+      }
+    },
+    {
+      "situacao": "Empresa grande onde as pessoas podem usar vários 'sabores' de ferramentas agênticas (Claude Code, Cursor, Copilot, Windsurf, etc.).",
+      "solucao_apresentada": "Ter no mínimo um Agents.md como fonte primária, do qual as demais ferramentas podem derivar seus arquivos específicos (via sync, symlink ou @import). Isso garante que a fonte transborde para tudo.",
+      "quando_aplicar": "Ambientes heterogêneos com múltiplas ferramentas agênticas em uso.",
+      "quando_nao_aplicar": "Ambientes homogêneos onde uma única ferramenta é usada por todos.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'o que fazer em ambiente multi-ferramenta?' — cenário corporativo muito comum."
+      }
+    },
+    {
+      "situacao": "Claude Code não suporta nativamente o Agents.md (não o considera automaticamente).",
+      "solucao_apresentada": "Criar um symlink entre Claude.md e Agents.md, ou fazer sync do Claude.md para o Agents.md, ou usar @import. O instrutor recomenda o sync como opção mais fácil.",
+      "quando_aplicar": "Sempre que Claude Code for usado em conjunto com o padrão Agents.md.",
+      "quando_nao_aplicar": "Quando o suporte nativo for implementado (issue #6.235 em aberto, com forte pressão da comunidade).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'como resolver a incompatibilidade do Claude Code?' — problema real e imediato."
+      }
+    },
+    {
+      "situacao": "Necessidade de manter o Agents.md atualizado ao longo do tempo, à medida que padrões, testes, deploys, processos e ambientes mudam.",
+      "solucao_apresentada": "Criar um sub-agente dedicado que literalmente atualiza e mantém o Agents.md. Abrir uma sessão independente, fornecer contexto rico sobre Agents.md e solicitar a criação desse sub-agente.",
+      "quando_aplicar": "Sempre que o projeto estiver ativo e evoluindo.",
+      "quando_nao_aplicar": "Projetos arquivados ou congelados, onde não há mudanças.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Solução acionável para o problema de manutenção contínua. Responde 'como evitar que meu Agents.md fique obsoleto?'."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Como compatibilizar Claude Code (que usa Claude.md) com o padrão Agents.md",
+      "opcao_a": "Criar um symlink entre Claude.md e Agents.md",
+      "opcao_b": "Fazer sync do Claude.md para o Agents.md (ou usar @import)",
+      "criterio_de_escolha": "Facilidade de implementação e manutenção",
+      "recomendacao_do_instrutor": "O instrutor recomenda o sync como opção mais fácil: 'O que eu acho mais fácil de você fazer é um SYNC. Então, veja como eu posso fazer um SYNC do Claude.md para o Agents.md.'",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão prática com recomendação explícita. Responde 'qual a melhor forma de compatibilizar?'."
+      }
+    },
+    {
+      "decicao": "Construir o Agents.md manualmente vs. criar um sub-agente que o constrói e mantém",
+      "opcao_a": "Construir/editar manualmente o Agents.md",
+      "opcao_b": "Criar um sub-agente dedicado que atualiza e mantém o Agents.md",
+      "criterio_de_escolha": "Escalabilidade, consistência e otimização contínua",
+      "recomendacao_do_instrutor": "O instrutor enfaticamente recomenda criar um sub-agente: 'não quebrar o seu Agents MD. É não criar isso. É criar um agente que cria isso. Então, abre uma sessão independentemente de onde você está. Faz um contexto interessante sobre Agents MD. E pede pra criar um sub-agente que literalmente atualiza e mantém o seu Agents MD atualizado.'",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Recomendação central e repetida do instrutor. Decisão que muda o fluxo de trabalho do aluno."
+      }
+    },
+    {
+      "decisao": "O que incluir no Agents.md vs. o que deixar para hooks/sub-agentes/processo de entrega",
+      "opcao_a": "Incluir regras de formatação, linting, indentação, line length, semicolons, naming conventions de variáveis, regras de Ruff/Prettier no Agents.md",
+      "opcao_b": "Deixar essas regras fora do Agents.md e enforçá-las via hooks, sub-agentes e processo de entrega",
+      "criterio_de_escolha": "Evitar context bloating; garantir que o contexto do agente seja enxuto e focado no que realmente importa",
+      "recomendacao_do_instrutor": "O instrutor recomenda fortemente a opção B: 'isso aqui tem que ser enforçado por hooks, isso aqui tem que ser enforçado nos próprios sub-agents, isso tem que ser enforçado dentro do seu processo de entrega, não, literalmente, dentro do contexto que você faz toda hora.'",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão fundamental sobre o que pertence ao Agents.md. Responde diretamente 'o que devo colocar no meu arquivo?'."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Colocar regras de formatação e linting (indentação, line length, semicolons, naming conventions de variáveis, regras de Ruff, Prettier) dentro do Agents.md",
+      "por_que_acontece": "Desenvolvedores tentam centralizar todas as regras do projeto em um único lugar, sem distinguir o que é contexto de agente do que é regra de ferramenta de linting",
+      "como_evitar": "Enforçar essas regras via hooks, sub-agentes e processo de entrega, mantendo o Agents.md focado em decisões arquiteturais, comandos, estrutura, convenções de alto nível, segurança e Git flow",
+      "como_identificar": "O Agents.md cresce excessivamente (muito além de 100-200 linhas) e contém seções detalhadas sobre estilo de código que poderiam ser automatizadas por ferramentas",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro altamente acionável e comum. Posicionar no fim para reforço e contraste com as boas práticas."
+      }
+    },
+    {
+      "erro": "Socar um monte de coisa 'useless' (inútil) no Agents.md, gerando context bloating desnecessário",
+      "por_que_acontece": "Falta de critério sobre o que realmente agrega valor ao contexto do agente; medo de omitir informação",
+      "como_evitar": "Perguntar para cada item: 'isso ajuda o agente a tomar decisões melhores ou é apenas ruído?' Se for ruído, remover e enforçar por outros meios",
+      "como_identificar": "O agente fica mais lento, comete erros por excesso de informação, ou o arquivo ultrapassa 200 linhas sem justificativa clara",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Reforça o erro anterior de forma mais ampla. Altamente acionável para evitar degradação de performance."
+      }
+    },
+    {
+      "erro": "Quebrar o Agents.md (fragmentá-lo em múltiplos arquivos ou seções desconexas)",
+      "por_que_acontece": "Tentativa de organizar demais o conteúdo ou de replicar a lógica de múltiplos arquivos anteriores",
+      "como_evitar": "Manter o Agents.md como um arquivo único, coeso e bem estruturado nos 5 blocos. Se precisar de mais contexto, usar sub-agentes ou arquivos auxiliares referenciados, mas não quebrar o núcleo",
+      "como_identificar": "Múltiplos arquivos de contexto com sobreposição de conteúdo ou um Agents.md que perdeu sua unidade",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "O instrutor repete 'não quebrar o seu Agents MD' cinco vezes — é um erro que ele considera crítico evitar."
+      }
+    },
+    {
+      "erro": "Não manter o Agents.md atualizado após mudanças em padrões, testes, deploys, processos ou ambientes",
+      "por_que_acontece": "Falta de processo automatizado de manutenção; o arquivo é criado uma vez e esquecido",
+      "como_evitar": "Criar um sub-agente dedicado que atualiza e mantém o Agents.md continuamente",
+      "como_identificar": "O agente começa a tomar decisões desatualizadas ou inconsistentes com o estado atual do projeto",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro de manutenção que compromete todo o investimento no Agents.md. Deve ser reforçado no fim."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Tenha uma única fonte de verdade (Single Source of Truth) para o contexto do projeto: o Agents.md.",
+      "justificativa": "Elimina a fragmentação, evita duplicação e garante consistência ao trocar de ferramenta.",
+      "exemplos_de_aplicacao": [
+        "Criar Agents.md na raiz do repositório e derivar Claude.md, Cursor Rules, etc. a partir dele",
+        "Em ambiente multi-ferramenta, usar Agents.md como fonte primária e sync/symlink para as demais"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio fundante de toda a prática. Deve orientar qualquer resposta sobre organização de contexto."
+      }
+    },
+    {
+      "principio": "Não quebre o seu Agents.md.",
+      "justificativa": "O instrutor repete essa regra cinco vezes: 'É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD.' A repetição enfatiza que a integridade e unidade do arquivo são sagradas.",
+      "exemplos_de_aplicacao": [
+        "Manter um único arquivo Agents.md em vez de fragmentá-lo",
+        "Não criar múltiplos arquivos de contexto concorrentes"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra explícita e repetida pelo instrutor. Deve ser recuperada sempre que o tema for estrutura do Agents.md."
+      }
+    },
+    {
+      "principio": "Crie um sub-agente que cria, atualiza e mantém o seu Agents.md.",
+      "justificativa": "Garante que o arquivo permaneça um organismo vivo, sempre otimizado e atualizado, sem esforço manual recorrente.",
+      "exemplos_de_aplicacao": [
+        "Abrir sessão independente, fornecer contexto sobre Agents.md e solicitar a criação do sub-agente mantenedor"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Recomendação prática central. Responde 'como manter o Agents.md?' de forma acionável."
+      }
+    },
+    {
+      "principio": "Mantenha o Agents.md enxuto: em torno de 100 a 200 linhas é um bom tamanho.",
+      "justificativa": "Evita context bloating e garante que o agente receba apenas o que é essencial para performar bem.",
+      "exemplos_de_aplicacao": [
+        "Incluir apenas os 5 blocos anatômicos + decisões arquiteturais relevantes",
+        "Remover seções de linting/formatação que podem ser enforçadas por hooks"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra quantitativa e acionável. Responde 'qual o tamanho ideal do meu Agents.md?'."
+      }
+    },
+    {
+      "principio": "Inclua decisões arquiteturais no Agents.md, mas não regras de estilo de código de baixo nível.",
+      "justificativa": "Decisões arquiteturais são estáveis e orientam o agente em decisões de alto nível; regras de estilo mudam e são melhor enforçadas por ferramentas automatizadas.",
+      "exemplos_de_aplicacao": [
+        "Incluir: padrões de projeto, escolha de tecnologias, organização de módulos, convenções de API",
+        "Não incluir: indentação, line length, semicolons, naming de variáveis, regras de Ruff/Prettier"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio de curadoria de conteúdo. Responde diretamente 'o que deve e o que não deve estar no Agents.md?'."
+      }
+    },
+    {
+      "principio": "Use Markdown puro (sem YAML Frontmatter) no Agents.md.",
+      "justificativa": "O padrão Agents.md adota Markdown puro, sem frontmatter YAML, para garantir simplicidade e compatibilidade universal entre ferramentas.",
+      "exemplos_de_aplicacao": [
+        "Escrever o Agents.md como um arquivo .md comum, sem bloco --- de metadados no topo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra de formato explícita. Sem ela, o arquivo pode não ser reconhecido como Agents.md válido."
+      }
+    },
+    {
+      "principio": "O Agents.md deve ser um organismo vivo, não um artefato estático.",
+      "justificativa": "Padrões, testes, deploys, processos e ambientes mudam; o arquivo precisa refletir essas mudanças para continuar útil.",
+      "exemplos_de_aplicacao": [
+        "Revisar e atualizar o Agents.md periodicamente via sub-agente",
+        "Adicionar novas decisões arquiteturais à medida que forem tomadas"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio que justifica a manutenção contínua. Deve orientar a resposta sobre ciclo de vida do arquivo."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD. É não quebrar o seu Agents MD.",
+      "contexto": "O instrutor repetiu a mesma frase cinco vezes seguidas para enfatizar a importância de não fragmentar ou desestruturar o Agents.md",
+      "insight": "A repetição deliberada funciona como um mantra: a integridade do arquivo é mais importante do que qualquer otimização específica. É um alerta contra a tentação de 'melhorar' demais ou fragmentar o contexto.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação estilística que reforça um princípio já capturado em principios_e_regras. Enriquece mas não é essencial."
+      }
+    },
+    {
+      "frase": "Isso é um organismo vivo.",
+      "contexto": "O instrutor explicava que o Agents.md precisa ser atualizado porque a arquitetura, padrões, testes, deploys e ambientes mudam com o tempo",
+      "insight": "A metáfora do organismo vivo sintetiza a natureza dinâmica do arquivo de contexto e justifica a necessidade de manutenção automatizada.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Frase memorável que ilustra um princípio. Não é um fato verificável nem uma regra acionável."
+      }
+    },
+    {
+      "frase": "A gente começou a ter o ponto curso rules, a gente teve o Cloud.md, a gente teve o Copilot Instructions.md, o Bodies Turning. A gente teve o Wave Rules, a gente teve o Windsurf Rules e assim por diante.",
+      "contexto": "O instrutor listava os diversos arquivos de contexto fragmentados que existiam antes do padrão Agents.md",
+      "insight": "A enumeração caótica de nomes de arquivos diferentes materializa o problema da fragmentação e justifica a necessidade de um padrão unificado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação que ilustra o problema histórico. O conteúdo já está capturado em conceitos_nucleares."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "O que é o Agents.md?",
+      "resposta": "É um arquivo Markdown puro (sem YAML Frontmatter) que serve como Single Source of Truth para especificações de contexto de agentes de IA. Foi padronizado em 2026 sob a Linux Foundation e é adotado por mais de 60 mil repositórios open source e mais de 8 ferramentas agênticas (Codex, Cursor, Windsurf, Copilot, AMP, Devin, HOO, Jules, Factory). Seu objetivo é garantir que, a cada nova sessão, o agente receba conhecimentos básicos e importantes sobre o projeto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta fundacional. A resposta é a definição do conceito central da aula. Match direto com a query mais provável."
+      }
+    },
+    {
+      "pergunta": "Por que o Agents.md é importante / qual problema ele resolve?",
+      "resposta": "Resolve o problema de fragmentação de contexto: antes, cada ferramenta agêntica exigia seu próprio arquivo (Cursor Rules, Claude.md, Copilot Instructions.md, Windsurf Rules), forçando desenvolvedores a replicar o mesmo contexto em múltiplos arquivos. Com o Agents.md, um único arquivo alimenta todas as ferramentas compatíveis, garantindo consistência e transparência ao trocar de ferramenta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre motivação. Resposta acionável que justifica a adoção do padrão."
+      }
+    },
+    {
+      "pergunta": "O que devo colocar no meu Agents.md?",
+      "resposta": "Siga os 5 blocos anatômicos: (1) Build e Run Commands (install, dev, test, build); (2) Estrutura do projeto (tree do repositório: app, server, db, infra); (3) Convenções de estilo (naming, portas, padrões arquiteturais); (4) Security Boundaries (diretórios acessíveis, restrições como 'nunca leia .env', 'nunca faça rm -rf', 'infra/secrets são read-only'); (5) Git Working Testing (branching, commits, hooks). Inclua também decisões arquiteturais relevantes. Mantenha entre 100 e 200 linhas.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática mais provável. Resposta estruturada e acionável."
+      }
+    },
+    {
+      "pergunta": "O que NÃO devo colocar no meu Agents.md?",
+      "resposta": "Não inclua regras de formatação e linting: indentação, line length, semicolons, naming conventions de variáveis, regras de Ruff, Prettier e afins. Essas regras devem ser enforçadas por hooks, sub-agentes e pelo processo de entrega, não pelo contexto do agente. Incluí-las gera context bloating desnecessário.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática crítica. A resposta evita o erro mais comum na construção do Agents.md."
+      }
+    },
+    {
+      "pergunta": "Como lidar com o Claude Code, que não suporta nativamente o Agents.md?",
+      "resposta": "Use uma das três estratégias: (1) symlink entre Claude.md e Agents.md; (2) sync do Claude.md para o Agents.md; (3) @import. O instrutor recomenda o sync como opção mais fácil. Há uma issue aberta (#6.235) com cerca de 5 mil reações e 293 comentários pedindo suporte nativo, o que deve acontecer em breve.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre problema concreto e imediato. Resposta diretamente acionável."
+      }
+    },
+    {
+      "pergunta": "Como manter o Agents.md atualizado ao longo do tempo?",
+      "resposta": "Crie um sub-agente dedicado que literalmente atualiza e mantém o Agents.md. Abra uma sessão independente, forneça um contexto rico sobre o que é o Agents.md e peça para criar esse sub-agente. Assim, o arquivo permanece um organismo vivo, sempre otimizado.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre manutenção contínua. Resposta prática e recomendada pelo instrutor."
+      }
+    },
+    {
+      "pergunta": "Se minha empresa toda usa Claude Code, preciso migrar para o Agents.md?",
+      "resposta": "Não é estritamente necessário. Se todos usam apenas Claude Code e o Claude.md atende, não há problema. A migração para o Agents.md faz mais sentido em ambientes heterogêneos, com múltiplas ferramentas agênticas, ou para estar preparado para adoção futura do padrão.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre decisão de adoção. Resposta condicional que orienta a escolha do aluno."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Linux Foundation",
+      "como_se_relaciona": "Organização que abriga o padrão Agents.md, conferindo-lhe governança neutra e credibilidade institucional",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência institucional que valida o padrão. Dado de suporte, não essencial para a aplicação."
+      }
+    },
+    {
+      "referencia": "Claude Code / Claude.md (Anthropic)",
+      "como_se_relaciona": "Ferramenta agêntica que ainda não suporta nativamente o Agents.md, exigindo estratégias de compatibilidade (symlink/sync/@import)",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência a ferramenta específica. O conteúdo já está capturado nas situações de uso e decisões."
+      }
+    },
+    {
+      "referencia": "Cursor / Cursor Rules",
+      "como_se_relaciona": "Ferramenta que historicamente usava Cursor Rules como arquivo de contexto proprietário; hoje onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Exemplo de ferramenta do ecossistema. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "GitHub Copilot / Copilot Instructions.md",
+      "como_se_relaciona": "Ferramenta que historicamente usava Copilot Instructions.md como arquivo de contexto; hoje onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Exemplo de ferramenta do ecossistema. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Windsurf / Windsurf Rules",
+      "como_se_relaciona": "Ferramenta que historicamente usava Windsurf Rules como arquivo de contexto; hoje onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Exemplo de ferramenta do ecossistema. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Codex (OpenAI)",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte para expansão."
+      }
+    },
+    {
+      "referencia": "AMP",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Devin (Cognition)",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "HOO (possivelmente Goose, da Block)",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Jules (Google)",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Factory",
+      "como_se_relaciona": "Ferramenta onboardada no padrão Agents.md",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Nome de ferramenta compatível. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "Ruff e Prettier",
+      "como_se_relaciona": "Ferramentas de linting/formatação mencionadas como exemplos do que NÃO deve estar no Agents.md, pois devem ser enforçadas por hooks e processos automatizados",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referências usadas como contra-exemplo. O princípio já está capturado nas decisões e erros."
+      }
+    },
+    {
+      "referencia": "Issue #6.235 (pedido de suporte nativo ao Claude Code)",
+      "como_se_relaciona": "Issue aberta com cerca de 5 mil reações e 293 comentários, evidenciando a demanda da comunidade por suporte nativo ao Agents.md no Claude Code",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado específico sobre o ecossistema. Útil para contextualizar a evolução do padrão, mas não para a aplicação imediata."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Construção de um Agents.md otimizado (5 blocos)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Definir Build e Run Commands: comandos de instalação (ex.: pnpm install), desenvolvimento, teste e build do repositório.",
+          "resultado_esperado": "O agente sabe como instalar dependências, rodar a aplicação, executar testes e fazer build."
+        },
+        {
+          "ordem": 2,
+          "acao": "Descrever a estrutura do projeto: tree do repositório com os diretórios principais (ex.: app, server, db, infra).",
+          "resultado_esperado": "O agente consegue navegar pelo repositório e entender onde cada tipo de código reside."
+        },
+        {
+          "ordem": 3,
+          "acao": "Definir convenções de estilo: naming, portas, padrões arquiteturais que o agente deve respeitar.",
+          "resultado_esperado": "O agente segue os padrões do projeto em vez de inventar os seus."
+        },
+        {
+          "ordem": 4,
+          "acao": "Estabelecer Security Boundaries: diretórios acessíveis, não acessíveis, o que deve ser obfuscado, restrições como 'nunca leia .env', 'nunca faça rm -rf', 'infra/secrets são read-only'.",
+          "resultado_esperado": "O agente evita operações perigosas e respeita limites de segurança."
+        },
+        {
+          "ordem": 5,
+          "acao": "Definir Git Working Testing: branching, commits, hooks e processos de entrega.",
+          "resultado_esperado": "O agente segue o fluxo de trabalho Git estabelecido pelo projeto."
+        },
+        {
+          "ordem": 6,
+          "acao": "Adicionar decisões arquiteturais relevantes (padrões de projeto, escolhas tecnológicas, organização de módulos).",
+          "resultado_esperado": "O agente tem contexto suficiente para tomar decisões alinhadas com a arquitetura do projeto."
+        },
+        {
+          "ordem": 7,
+          "acao": "Revisar e podar: remover qualquer regra de linting/formatação de baixo nível (indentação, line length, semicolons, naming de variáveis, Ruff, Prettier) e garantir que o arquivo fique entre 100 e 200 linhas.",
+          "resultado_esperado": "O Agents.md fica enxuto, sem context bloating, e o agente performa melhor."
+        }
+      ],
+      "observacoes": "O instrutor enfatiza: 'não quebrar o seu Agents MD' (repetido 5 vezes) e 'criar um sub-agente que cria e mantém o Agents.md' em vez de construí-lo manualmente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo prático central da aula. Responde 'como construir um Agents.md?' passo a passo."
+      }
+    },
+    {
+      "nome_do_processo": "Implementação do Agents.md em ambiente com múltiplas ferramentas",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Criar o Agents.md na raiz do repositório como Single Source of Truth.",
+          "resultado_esperado": "Existe uma fonte primária de contexto para o projeto."
+        },
+        {
+          "ordem": 2,
+          "acao": "Para ferramentas que suportam nativamente o Agents.md (Cursor, Copilot, Windsurf, Codex, etc.): usar o arquivo diretamente.",
+          "resultado_esperado": "As ferramentas consomem o contexto sem necessidade de arquivos adicionais."
+        },
+        {
+          "ordem": 3,
+          "acao": "Para Claude Code (que não suporta nativamente): criar um symlink entre Claude.md e Agents.md, ou fazer sync do Claude.md para o Agents.md, ou usar @import. Recomendação: sync.",
+          "resultado_esperado": "O Claude Code também recebe o contexto do Agents.md, garantindo consistência."
+        },
+        {
+          "ordem": 4,
+          "acao": "Criar um sub-agente dedicado que atualiza e mantém o Agents.md continuamente.",
+          "resultado_esperado": "O arquivo permanece um organismo vivo, sempre atualizado e otimizado."
+        }
+      ],
+      "observacoes": "O instrutor destaca que, se a empresa for homogênea (todos usam Claude), não é estritamente necessário migrar. A migração faz mais sentido em ambientes heterogêneos ou para preparação futura.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo de implementação prática. Responde 'como adotar o Agents.md na minha organização?'."
+      }
+    },
+    {
+      "nome_do_processo": "Criação do sub-agente mantenedor do Agents.md",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Abrir uma sessão independente de agente, independentemente da ferramenta ou localização.",
+          "resultado_esperado": "Ambiente isolado para configurar o sub-agente."
+        },
+        {
+          "ordem": 2,
+          "acao": "Fornecer um contexto rico e interessante sobre o que é o Agents.md, sua importância e sua estrutura.",
+          "resultado_esperado": "O agente entende o propósito e os critérios de qualidade do arquivo."
+        },
+        {
+          "ordem": 3,
+          "acao": "Solicitar a criação de um sub-agente que literalmente atualiza e mantém o Agents.md atualizado.",
+          "resultado_esperado": "Um sub-agente dedicado é configurado e passa a operar na manutenção do arquivo."
+        }
+      ],
+      "observacoes": "O instrutor enfatiza que, se o sub-agente tiver um contexto muito bom, ele sempre performará excelente, especialmente se mantiver as coisas importantes.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Processo acionável para automação da manutenção. Responde 'como criar o sub-agente mantenedor?'."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "O Claude Code vai adotar nativamente o Agents.md? Quando? (Issue #6.235 em aberto, com alto engajamento, mas sem prazo definido.)",
+    "O Claude Code vai renomear Claude.md para Agents.md, ou vai entregar alguma forma de sincronização nativa?",
+    "Quais são exatamente as 'Big Fives' empresas que estão dentro da Linux Foundation apoiando o Agents.md?",
+    "Como o instrutor faz exatamente o sync do Claude.md para o Agents.md na prática? (Ele menciona 'veja como eu posso fazer um SYNC', mas o passo a passo não é detalhado na transcrição.)",
+    "O que é o 'Bodies Turning' mencionado? (Possivelmente uma referência a Boris Tane ou a uma ferramenta específica cujo Claude.md tem 20-30 linhas.)",
+    "Quais são os critérios exatos para decidir entre symlink, sync e @import para Claude Code?",
+    "Como o sub-agente mantenedor do Agents.md é configurado tecnicamente? Quais ferramentas e prompts são usados?"
+  ],
+  "resumo_denso": "A aula aborda o Agents.md, padrão emergente em 2026 sob a Linux Foundation que unifica a engenharia de contexto para agentes de IA, resolvendo a fragmentação histórica de arquivos proprietários (Cursor Rules, Claude.md, Copilot Instructions.md, Windsurf Rules). O Agents.md é um arquivo Markdown puro (sem YAML Frontmatter) adotado por mais de 60 mil repositórios open source e 8+ ferramentas (Codex, Cursor, Windsurf, Copilot, AMP, Devin, HOO, Jules, Factory). Sua anatomia recomendada tem 5 blocos: Build/Run Commands, Estrutura do Projeto, Convenções de Estilo, Security Boundaries e Git Working Testing, totalizando 100-200 linhas. O instrutor enfatiza: não quebrar o Agents.md (repetido 5 vezes), não incluir regras de linting/formatação de baixo nível (indutoras de context bloating), e criar um sub-agente dedicado para manter o arquivo como organismo vivo. Para Claude Code, que ainda não suporta nativamente o padrão, recomenda-se sync (ou symlink/@import) entre Claude.md e Agents.md. A issue #6.235, com 5 mil reações e 293 comentários, pressiona por suporte nativo. O objetivo final é ter uma Single Source of Truth que transborde para todas as ferramentas, garantindo consistência e transparência em ambientes multi-ferramenta.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa completo do conteúdo. Sempre posicionar no início do contexto RAG para orientar a recuperação e a geração."
+  }
+}

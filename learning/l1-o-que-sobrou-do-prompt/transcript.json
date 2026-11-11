@@ -1,0 +1,822 @@
+{
+  "metadados": {
+    "titulo_inferido": "O Que Sobrou do Prompt Engineering: Estruturas de Tags, XML e Anti-Patterns em Modelos de Reasoning (2026)",
+    "dominio_principal": "Engenharia de Prompt / AI Engineering / Arquitetura de Sistemas com LLMs",
+    "nivel": "intermediário a avançado",
+    "prerequisitos": [
+      "Familiaridade com LLMs (GPT, Claude, Gemini, Grok, Kimi)",
+      "Conhecimento básico de prompt engineering tradicional (chain of thought, few-shot)",
+      "Noção de context window e tokens",
+      "Experiência com desenvolvimento de software ou uso de modelos generativos no dia a dia"
+    ],
+    "objetivo_da_aula": "Capacitar o aluno a abandonar técnicas obsoletas de prompt engineering (think step by step, all caps, linguagem ameaçadora) e adotar as práticas que realmente funcionam em modelos de reasoning de 2026: estruturação com XML/tags canônicas (contexto, instrução, output), forçar schema de saída, gerenciar contexto com progressive disclosure e aplicar disciplina em cada prompt escrito.",
+    "classificacao_rag": {
+      "criticidade": "CRITICA",
+      "tipo": "FATO_CHAVE",
+      "posicao_recomendada": "INICIO",
+      "peso_reranking": 1.0,
+      "justificativa_classificacao": "Metadados definem o escopo e roteamento do RAG. Sem eles, a recuperação falha e o agente não sabe se este conteúdo é relevante para a query do usuário."
+    }
+  },
+  "conceitos_nucleares": [
+    {
+      "conceito": "Prompt Engineering como skill e não mais como profissão",
+      "definicao": "Prompt engineering deixou de ser uma profissão isolada e passou a ser uma skill transversal que todo AI Native Engineer deve dominar. O AI Data Engineer e o AI Native Engineer não são especialistas apenas em codecs, ChatGPT ou patterns: eles acumulam prompt engineering como uma habilidade entre várias, podendo navegar por front-end, back-end, camada de computação, comunicação e dados — o conceito de profissional 'A-shaped' (ou T-shaped).",
+      "importancia": "Muda o modelo mental do profissional: não se trata de ser 'o especialista em prompt', mas de integrar prompt engineering ao repertório de engenharia. Quanto mais entendimento em camadas distintas, mais entrega.",
+      "relacoes": ["AI Native Engineer", "Profissional A-shaped/T-shaped", "AI Data Engineer"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição conceitual essencial que enquadra todo o restante da aula. Deve ir no início para orientar o modelo sobre o contexto profissional do conteúdo."
+      }
+    },
+    {
+      "conceito": "Reasoning Models e thinking mode nativo",
+      "definicao": "Modelos de 2026 (ChatGPT/Codex, Opus, Sonnet 4.6, Kimi, Grok, Gemini) já possuem raciocínio nativo habilitado — o chamado thinking mode. Muitas vezes há um toggle on para habilitar; em alguns modelos já vem habilitado por padrão. O modelo decide de forma adaptativa se vai alocar thinking interno dependendo do tipo de problema, e o sistema aloca 'extra tokens internos' de raciocínio para o modelo pensar sem que o usuário precise injetar esse raciocínio no prompt.",
+      "importancia": "É a razão pela qual técnicas antigas como 'think step by step' se tornaram obsoletas: o modelo já pensa internamente. Injetar CoT manualmente adiciona ruído ao invés de melhorar o raciocínio.",
+      "relacoes": ["Chain of Thought (CoT)", "Think step by step", "Extra thinking tokens"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Conceito nuclear que explica por que as técnicas antigas falham. Definição crítica para entender o restante das regras."
+      }
+    },
+    {
+      "conceito": "Chain of Thought (CoT) e sua obsolescência em reasoning models",
+      "definicao": "Chain of Thought é uma técnica de prompt engineering que consistia em pedir ao modelo para quebrar o raciocínio em várias camadas verbalizadas ('pense passo a passo'). Em modelos SEM raciocínio nativo, isso destravava o raciocínio e gerava melhoria comprovada de 10% a 40% nos resultados. Em reasoning models de 2026, que já possuem thinking mode, injetar CoT manualmente adiciona ruído ao invés de melhorar — o modelo já aloca tokens internos de raciocínio e o CoT externo polui esse processo.",
+      "importancia": "Explica a transição histórica e o motivo técnico pelo qual uma técnica que funcionava agora prejudica. Sem esse entendimento, o profissional continua aplicando CoT por hábito.",
+      "relacoes": ["Reasoning Models", "Think step by step", "Extra thinking tokens"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição crítica de um conceito que aparece em muitas queries sobre prompt engineering. Explica o mecanismo da obsolescência."
+      }
+    },
+    {
+      "conceito": "Context window vs. needle in a haystack (gerenciamento de contexto)",
+      "definicao": "Ter contexto gigantesco (1M, 2M tokens) não é o grande boom que muitos acreditam. O que importa é a capacidade de encontrar o dado relevante dentro desse contexto (needle in a haystack). Se a habilidade de achar o dado é ruim, um contexto de 2M tokens é pior que um contexto de 256 tokens bem gerenciado de forma procedural ou em memórias. A qualidade da recuperação importa mais que o tamanho do contexto.",
+      "importancia": "Combate a ilusão de que 'mais contexto = melhor'. Fundamenta a prática de progressive disclosure e de contextos menores e mais certeiros.",
+      "relacoes": ["Progressive Disclosure", "Lost in the Middle", "Memórias procedurais"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição crítica que fundamenta a prática de gestão de contexto. Deve ir no início para orientar decisões sobre tamanho de contexto."
+      }
+    },
+    {
+      "conceito": "XML com tags canônicas (context, instruction, output)",
+      "definicao": "Estruturação de prompts usando XML com fronteiras explícitas de abertura e fechamento. As três tags canônicas são: contexto (background, dados, exemplos, restrições, domínio), instrução (o pedido em si, o que se quer) e output (a forma como se quer a entrega). O XML é preferível ao Markdown porque oferece fronteiras explícitas que o modelo consegue distinguir com facilidade: qual é o contexto, qual é a instrução, qual é a saída, qual é a razão. É documentado como canônico pela Anthropic, utilizado pelo Gemini (documentado no Vertex AI) e tolerado/levado em consideração pela OpenAI e pela Moonshot.",
+      "importancia": "É a prática central recomendada pela aula. Garante que o modelo saiba exatamente o que é cada parte do prompt, reduzindo ambiguidade e melhorando a qualidade da resposta. Funciona muito bem com Progressive Disclosure.",
+      "relacoes": ["Progressive Disclosure", "Output forçado", "Markdown", "Anthropic", "Vertex AI"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição do conceito central da aula. Essencial para entender as recomendações práticas. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "Output forçado / schema como contrato (tipagem de saída)",
+      "definicao": "Forçar um schema de saída significa definir um contrato de tipos obrigatórios que o LLM deve obrigatoriamente respeitar ao retornar o dado. Não se pede JSON de forma livre ('não peça JSON'), força-se JSON através de um esquema definido. Isso é especialmente importante quando se encadeiam projetos e produtos (upstream/downstream) ou subagentes: se você não sabe o output que vai receber, o sistema consome mais tokens e é mais difícil de medir. Dado estruturado é extremamente mais eficaz de analisar ao longo do tempo do que dado não estruturado.",
+      "importancia": "Garante previsibilidade e economia de tokens em sistemas multiagente e pipelines. Permite medir e analisar resultados. É um dos quatro pilares da aula.",
+      "relacoes": ["XML tags canônicas", "Pipelines multiagente", "Dados estruturados"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição crítica que fundamenta uma das regras mais acionáveis da aula. Deve orientar respostas sobre output de LLMs."
+      }
+    },
+    {
+      "conceito": "Progressive Disclosure",
+      "definicao": "Estratégia de fornecer contexto em pedaços progressivos e pequenos ao modelo, ao invés de despejar um contexto gigantesco de uma vez. Vai-se dando partes pequenas ('pissimils', no original) para o modelo entender progressivamente. Contextos muito menores e mais certeiros ('point') são frequentemente melhores que contextos gigantescos, porque dar muito contexto gera ainda mais noise.",
+      "importancia": "Mitiga o problema de ruído em contexto e o Lost in the Middle. É a alternativa recomendada ao contexto de 1M-2M tokens.",
+      "relacoes": ["Context window", "Needle in a haystack", "Lost in the Middle", "XML tags"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição crítica que fundamenta a gestão de contexto. Aparece em muitas queries sobre RAG e prompt engineering."
+      }
+    },
+    {
+      "conceito": "All caps como sinal de risco (refusal ao invés de obediência)",
+      "definicao": "Usar CAIXA ALTA (all caps) em prompts, especialmente com linguagem imperativa agressiva, ameaçadora ou do tipo 'or else', causa atenção desnecessária ao modelo. Ao invés de gerar obediência, o all caps adiciona um sinal de risco: o modelo tenta identificar substantivos e adjetivos naquela sentença para fazer refusal da ideia, ao invés de prestar atenção no fato. Instruções declarativas com motivação superam ordens em caixa alta. O recomendado é usar linguagem direta e linguística ('Inclua X' é melhor que 'Never include X').",
+      "importancia": "Explica um anti-pattern contraintuitivo: o que parece 'ênfase' na verdade dispara mecanismos de segurança/refusal. É um dos quatro pilares (o que evitar).",
+      "relacoes": ["Linguagem declarativa", "Refusal", "Anthropic (recomendação de linguagem direta)"],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Definição de anti-pattern crítico. Aparece em queries sobre como escrever prompts. Deve ir no início."
+      }
+    },
+    {
+      "conceito": "AI Native Engineer / Profissional A-shaped (T-shaped)",
+      "definicao": "O AI Native Engineer é um engenheiro que acumula prompt engineering como skill entre várias outras e pode navegar por front-end, back-end, camada de computação, comunicação, dados e todas as camadas eventualmente. O conceito de profissional 'A-shaped' (na fala, também referido como T-shaped) representa essa profundidade em uma área com amplitude em várias outras. É um processo e um caminho: quanto mais entendimento em camadas distintas, mais entrega.",
+      "importancia": "Define o perfil profissional alvo do treinamento e justifica por que prompt engineering é tratado como skill e não como especialidade isolada.",
+      "relacoes": ["Prompt Engineering como skill", "AI Data Engineer"],
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Contexto profissional enriquecedor. Ajuda a entender o enquadramento, mas não responde diretamente a perguntas técnicas sobre prompt engineering."
+      }
+    }
+  ],
+  "analogias": [
+    {
+      "analogia": "Prompt engineering como profissão que virou skill: assim como o rise das LLMs criou a 'role' de engenheiro de prompt, ao longo dos anos essa role se transformou em skill. É o mesmo movimento do profissional que deixa de ser especialista em uma única coisa para se tornar A-shaped/T-shaped.",
+      "conceito_explicado": "Transição de prompt engineering de profissão para skill transversal do AI Native Engineer",
+      "dominio_fonte": "Mercado de trabalho / carreira em tecnologia",
+      "insight_central": "Mostra que a evolução da técnica acompanha a evolução do perfil profissional: não se trata de abandonar prompt engineering, mas de integrá-lo a um repertório mais amplo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia de carreira que enriquece o contexto mas não é essencial para responder perguntas técnicas. Pode ir no meio."
+      }
+    },
+    {
+      "analogia": "Contexto gigantesco vs. needle in a haystack: ter um contexto de 1M-2M tokens é como ter um palheiro gigante — se você não consegue achar a agulha (o dado relevante) dentro dele, o tamanho não ajuda. Melhor ter um palheiro pequeno (256 tokens) onde você sabe exatamente onde está a agulha.",
+      "conceito_explicado": "Gerenciamento de contexto e a inutilidade de context windows gigantes sem boa recuperação",
+      "dominio_fonte": "Expressão idiomática 'needle in a haystack' (agulha no palheiro)",
+      "insight_central": "Revela que o valor está na recuperação (encontrar o dado), não no volume (ter o dado). Um contexto menor e certeiro supera um contexto grande e ruidoso.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia ilustrativa que reforça o conceito de needle in a haystack. Enriquecedora, mas o conceito técnico já está definido nos conceitos nucleares."
+      }
+    },
+    {
+      "analogia": "XML como fronteiras explícitas vs. Markdown: no XML você tem um evento de abertura e fechamento que delimita regiões. É como cercas explícitas que dizem 'aqui começa o contexto, aqui termina; aqui começa a instrução, aqui termina'. O modelo consegue entender facilmente qual é o seu contexto, qual é a sua instrução, qual é a sua saída, qual é a sua razão.",
+      "conceito_explicado": "Vantagem do XML sobre Markdown na estruturação de prompts",
+      "dominio_fonte": "Marcação/estrutura de documentos (XML vs. Markdown)",
+      "insight_central": "Revela que a vantagem do XML não é estética, mas funcional: fronteiras explícitas reduzem a ambiguidade na interpretação do modelo.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Analogia explicativa que enriquece o entendimento do XML. O conceito técnico já está nos conceitos nucleares."
+      }
+    }
+  ],
+  "exemplos_praticos": [
+    {
+      "exemplo": "Prompt ANTIGO (a evitar): 'Haja como especialista em finanças. PENSE PASSO A PASSO. ANALISE O RELATÓRIO ABAIXO. E me diga o que está ruim. Seja detalhado.' — Este prompt usa all caps, linguagem imperativa e 'pense passo a passo'. O modelo provavelmente fará refusal da parte em caps ao invés de obedecer.",
+      "conceito_ilustrado": "Anti-pattern de prompt: all caps + think step by step + linguagem imperativa",
+      "contexto": "Análise de relatório financeiro",
+      "codigo": "Haja como especialista em finanças. PENSE PASSO A PASSO. ANALISE O RELATÓRIO ABAIXO. E me diga o que está ruim. Seja detalhado.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Exemplo ilustrativo de anti-pattern. Útil para contraste, mas o anti-pattern já está definido nos erros comuns."
+      }
+    },
+    {
+      "exemplo": "Prompt NOVO (recomendado, com XML): <contexto> Relatório financeiro Q3 2026, empresa SaaS. </contexto> <instrucao> Identifique três sinais de risco. Cite a métrica e a página. </instrucao> <output> Lista numerada. Cada item: métrica, página, risco em uma frase. </output>",
+      "conceito_ilustrado": "Estruturação com XML canônico (contexto, instrução, output)",
+      "contexto": "Análise de relatório financeiro Q3 2026 de empresa SaaS",
+      "codigo": "<contexto>\nRelatório financeiro Q3 2026. Empresa SaaS.\n</contexto>\n<instrucao>\nIdentifique três sinais de risco. Cite a métrica e a página.\n</instrucao>\n<output>\nLista numerada. Cada item: métrica, página, risco em uma frase.\n</output>",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Exemplo canônico da estrutura recomendada. Serve como template direto para o usuário. Deve ir no início para orientar a resposta."
+      }
+    },
+    {
+      "exemplo": "Teste A/B de prompts: o instrutor coloca a mesma mensagem em três diferentes tabs e às vezes em três diferentes modelos para entender qual o behavior — se é o mesmo ou não. Recomenda que o aluno faça esses testes.",
+      "conceito_ilustrado": "Metodologia de teste empírico de prompts entre modelos",
+      "contexto": "Trabalho diário do instrutor com prompt engineering; teste de behavior entre modelos",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Dica metodológica enriquecedora. Útil como prática, mas não é regra nem conceito essencial."
+      }
+    },
+    {
+      "exemplo": "Prompt livre vs. prompt com schema forçado: no prompt livre, o modelo retorna free text (dado não estruturado). No prompt com schema, você define o esquema e o modelo retorna o dado na forma especificada (dado estruturado), que é extremamente mais eficaz de analisar ao longo do tempo.",
+      "conceito_ilustrado": "Output forçado / schema como contrato",
+      "contexto": "Encadeamento de projetos, produtos e subagentes (upstream/downstream)",
+      "codigo": "",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Exemplo crítico que ilustra a diferença entre saída livre e saída tipada. Responde diretamente 'como forçar output'."
+      }
+    }
+  ],
+  "situacoes_e_casos_de_uso": [
+    {
+      "situacao": "Modelos de reasoning de 2026 (ChatGPT/Codex, Opus, Sonnet 4.6, Kimi, Grok, Gemini) já possuem thinking mode nativo. O profissional formado em técnicas antigas continua usando 'think step by step' por hábito, obtendo resultados piores do que obteria sem essa instrução.",
+      "solucao_apresentada": "Abandonar 'think step by step' e 'pense passo a passo' em reasoning models. O modelo já aloca extra thinking tokens internos. Injetar CoT externo adiciona ruído.",
+      "quando_aplicar": "Sempre que estiver usando modelos com thinking mode habilitado (reasoning models de 2026 em diante).",
+      "quando_nao_aplicar": "Em modelos antigos ou sem raciocínio nativo, onde CoT verbalizado ainda gera melhoria comprovada de 10% a 40%.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'quando usar think step by step?' — núcleo do conhecimento acionável. Sempre nas extremidades."
+      }
+    },
+    {
+      "situacao": "Profissional precisa decidir entre contexto gigantesco (1M-2M tokens) e contexto menor (256 tokens) para uma tarefa. A crença comum é que 'mais contexto é melhor'.",
+      "solucao_apresentada": "Preferir contexto menor e mais certeiro, gerenciado de forma procedural ou em memórias, com progressive disclosure. Se o needle in a haystack é ruim, o contexto de 2M é inútil. Melhor 256 tokens bem gerenciados.",
+      "quando_aplicar": "Sempre que estiver montando contexto para LLMs, especialmente em pipelines RAG ou sistemas com múltiplos prompts.",
+      "quando_nao_aplicar": "Quando o modelo tem excelente needle in a haystack e você realmente precisa de volume de dados que não pode ser fragmentado.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'quanto contexto usar?'. Decisão acionável de alto impacto."
+      }
+    },
+    {
+      "situacao": "Ao construir features, o instrutor não faz 'vibe code' puro. Ele segue um processo de spectrum development, ou pelo menos um processo de PRDs, ou um processo com spec kit, ou alguma coisa estruturada quando está tipando features.",
+      "solucao_apresentada": "Adotar um processo estruturado (spectrum development, PRDs, spec kit) ao invés de simplesmente 'vibe codar'. Disciplina de processo se aplica também ao prompt engineering.",
+      "quando_aplicar": "Ao construir features e sistemas que envolvem LLMs de forma séria.",
+      "quando_nao_aplicar": "Em experimentos exploratórios pequenos e rápidos, onde o processo estruturado pode ser overhead.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Dado de suporte sobre metodologia de trabalho. Útil como referência, mas não responde diretamente a perguntas técnicas de prompt."
+      }
+    },
+    {
+      "situacao": "Ao longo da trajetória de prompting, o profissional percebe que está rodando em círculos ao invés de ser assertivo — muitos prompts acontecendo ao mesmo tempo, muita coisa acontecendo, e a curácia do prompt não melhora.",
+      "solucao_apresentada": "Respirar em cada prompt. Pensar realmente, encaixar um prompt para um resultado muito melhor, ao invés de ficar simplesmente com a sensação de que está trabalhando muito em todos eles. Disciplina em cada prompt escrito.",
+      "quando_aplicar": "Quando o profissional percebe que está produzindo muitos prompts sem melhoria de resultado.",
+      "quando_nao_aplicar": "Em iteração exploratória rápida onde o volume de tentativas é intencional para descobrir behavior.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Responde diretamente 'por que meus prompts não melhoram?'. Recomendação acionável de disciplina."
+      }
+    }
+  ],
+  "decisoes_e_tradeoffs": [
+    {
+      "decisao": "Usar XML ou Markdown para estruturar prompts",
+      "opcao_a": "XML com tags canônicas (contexto, instrução, output) — fronteiras explícitas de abertura e fechamento",
+      "opcao_b": "Markdown — estrutura visual mais familiar, mas sem fronteiras explícitas",
+      "criterio_de_escolha": "Necessidade de o modelo distinguir com clareza qual é o contexto, qual é a instrução, qual é a saída e qual é a razão. Se a ambiguidade for risco, XML é superior.",
+      "recomendacao_do_instrutor": "Recomenda XML com tags canônicas como padrão. Markdown é interessante, mas o XML oferece fronteiras explícitas que o modelo entende facilmente. Se não quiser usar XML, pelo menos estruture com contexto, instrução e output. No pior cenário, sempre estruture o prompt com pelo menos essas três tags.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão central da aula com recomendação clara. Responde diretamente 'XML ou Markdown?'. Núcleo do conhecimento acionável."
+      }
+    },
+    {
+      "decisao": "Pedir JSON de forma livre ou forçar JSON com schema",
+      "opcao_a": "Pedir JSON no prompt de forma natural ('não peça JSON')",
+      "opcao_b": "Forçar JSON através de um esquema de tipos obrigatórios ('force JSON')",
+      "criterio_de_escolha": "Se o sistema encadeia projetos e produtos (upstream/downstream) ou subagentes, o output forçado é obrigatório. Se é uma pergunta exploratória isolada, output livre pode bastar.",
+      "recomendacao_do_instrutor": "Forçar o schema. Não peçar JSON, force JSON. O schema é um contrato de tipos obrigatórios. Dado estruturado é extremamente mais eficaz de analisar ao longo do tempo. Se você não sabe o output que vai receber, o sistema consome mais tokens e é mais difícil de medir.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão com recomendação clara e critério definido. Responde diretamente 'como garantir output estruturado?'."
+      }
+    },
+    {
+      "decisao": "Usar all caps / linguagem imperativa agressiva ou linguagem declarativa com motivação",
+      "opcao_a": "All caps, comandos imperativos, linguagem de ameaça, 'or else'",
+      "opcao_b": "Instruções declarativas com motivação, linguagem direta e linguística ('Inclua X' em vez de 'Never include X')",
+      "criterio_de_escolha": "All caps adiciona sinal de risco e dispara refusal. Linguagem declarativa com motivação supera ordem em caixa alta.",
+      "recomendacao_do_instrutor": "Abandonar all caps. A Anthropic recomenda linguagem direta com o modelo. Usar 'Inclua X' em vez de 'Never include X'. Instruções declarativas com motivação superam ordens em caixa alta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão com recomendação clara e referência externa (Anthropic). Responde diretamente 'devo usar caps?'."
+      }
+    },
+    {
+      "decisao": "Usar 'think step by step' ou confiar no thinking mode nativo do modelo",
+      "opcao_a": "Injetar CoT manual ('pense passo a passo') no prompt",
+      "opcao_b": "Confiar no thinking mode nativo do reasoning model, que aloca extra thinking tokens internos",
+      "criterio_de_escolha": "Se o modelo é um reasoning model com thinking mode habilitado, CoT manual adiciona ruído. Se o modelo não tem raciocínio nativo, CoT manual ainda gera melhoria de 10-40%.",
+      "recomendacao_do_instrutor": "Em modelos de 2026 com thinking mode, não usar 'think step by step'. O modelo já pensa internamente. Injetar CoT externo injeta ruído. Reservar CoT manual para modelos sem raciocínio nativo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Decisão com critério claro baseado no tipo de modelo. Responde diretamente 'devo usar think step by step?'."
+      }
+    }
+  ],
+  "erros_comuns_e_armadilhas": [
+    {
+      "erro": "Usar 'think step by step' / 'pense passo a passo' em reasoning models",
+      "por_que_acontece": "Era uma técnica comprovada (10-40% de melhoria) em modelos sem raciocínio nativo. Profissionais formados nessa época continuam usando por hábito, mesmo com modelos de 2026 que já possuem thinking mode.",
+      "como_evitar": "Verificar se o modelo tem thinking mode habilitado. Se sim, remover 'think step by step' do prompt. Deixar o modelo alocar os extra thinking tokens internos sem injetar CoT externo.",
+      "como_identificar": "O prompt contém 'pense passo a passo', 'think step by step', 'raciocine passo a passo' ou similar, e o modelo usado é um reasoning model (Opus, Sonnet 4.6, ChatGPT/Codex, Kimi, Grok, Gemini com thinking).",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro altamente acionável. Posicionar no fim para reforço após o contexto. Sem essa informação, o usuário continua aplicando técnica obsoleta."
+      }
+    },
+    {
+      "erro": "Usar all caps / CAIXA ALTA / linguagem imperativa agressiva ou ameaçadora no prompt",
+      "por_que_acontece": "A crença de que 'ênfase' melhora a obediência do modelo. Historicamente, comandos imperativos e agressivos pareciam funcionar. Hoje, o all caps adiciona um sinal de risco e pede refusal ao invés de obediência.",
+      "como_evitar": "Usar instruções declarativas com motivação. Linguagem direta e linguística. 'Inclua X' em vez de 'Never include X'. Evitar todos os caps dentro do modelo.",
+      "como_identificar": "O prompt contém palavras ou frases inteiras em CAIXA ALTA, linguagem de ameaça ('or else'), ou comandos agressivos. O modelo responde com recusa ou de forma incompleta.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro contraintuitivo e altamente acionável. Posicionar no fim para reforço. Quem não sabe disso usa caps achando que está ajudando."
+      }
+    },
+    {
+      "erro": "Acreditar que contexto gigantesco (1M-2M tokens) é o grande boom e resolve todos os problemas",
+      "por_que_acontece": "Marketing dos provedores de modelos e a crença de que 'mais dados = melhor'. Muitos acreditam que o tamanho do contexto é o principal diferencial.",
+      "como_evitar": "Avaliar a qualidade do needle in a haystack. Preferir contexto menor e mais certeiro, gerenciado proceduralmente ou em memórias, com progressive disclosure. Ter contexto é importante, mas não adianta ter contexto gigantesco se a recuperação é ruim.",
+      "como_identificar": "Você está sempre aumentando o contexto e ainda assim não consegue resultados precisos. A curácia não melhora proporcionalmente ao aumento do contexto.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro comum que leva a decisões arquiteturais ruins. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Pedir JSON de forma livre ('não peça JSON') ao invés de forçar um schema",
+      "por_que_acontece": "A informalidade de pedir 'me retorne um JSON' parece suficiente. O profissional não percebe que sem um contrato de tipos obrigatórios o modelo pode retornar formatos ligeiramente diferentes a cada chamada.",
+      "como_evitar": "Forçar um schema com tipos obrigatórios. Definir o output como um contrato. Tipar a saída. Em sistemas encadeados (upstream/downstream, subagentes), o schema forçado é obrigatório.",
+      "como_identificar": "O modelo retorna JSON mas o formato varia entre chamadas, campos faltam ou sobram, ou o parsing downstream quebra intermitentemente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro que quebra pipelines downstream. Altamente acionável. Posicionar no fim para reforço."
+      }
+    },
+    {
+      "erro": "Rodar em círculos: promptar muitas coisas ao mesmo tempo sem disciplina, acumulando prompts ruins sem perceber a baixa curácia",
+      "por_que_acontece": "A sensação de produtividade (muitos prompts sendo escritos) mascara a falta de resultado assertivo. Muitos prompts acontecendo ao mesmo tempo, muita coisa no momento.",
+      "como_evitar": "Respirar em cada página/prompt. Pensar realmente, encaixar um prompt para um resultado muito melhor. Disciplina em cada prompt escrito. Ter um processo (spectrum development, PRDs, spec kit) ao invés de 'vibe code' puro.",
+      "como_identificar": "Você está escrevendo muitos prompts mas a curácia não melhora. A sensação é de estar trabalhando muito em todos os prompts sem resultado proporcional.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Erro comportamental que anula o progresso. Disciplina é a palavra-chave da aula. Posicionar no fim para reforço."
+      }
+    }
+  ],
+  "principios_e_regras": [
+    {
+      "principio": "Sempre estruture o prompt com pelo menos contexto, instrução e output",
+      "justificativa": "Estruturar com essas três tags canônicas garante que o modelo saiba exatamente o que é cada parte do prompt. No pior cenário, se não usar XML completo, pelo menos essas três tags devem estar presentes. A diferença de resultado é muito interessante.",
+      "exemplos_de_aplicacao": [
+        "Uso de <contexto>, <instrucao>, <output> em XML",
+        "Prompt de análise financeira com as três seções separadas",
+        "Prompt de extração de dados com schema forçado"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio central da aula, acionável e direto. Deve orientar a resposta desde o início."
+      }
+    },
+    {
+      "principio": "Não use 'think step by step' / 'pense passo a passo' em reasoning models",
+      "justificativa": "Modelos de 2026 já possuem thinking mode nativo e alocam extra thinking tokens internos. Injetar CoT manualmente adiciona ruído ao invés de melhorar o raciocínio. Em modelos antigos sem raciocínio nativo, CoT verbalizado gerava melhoria de 10-40%, mas isso não se aplica aos modelos atuais.",
+      "exemplos_de_aplicacao": [
+        "Remover 'pense passo a passo' de prompts para ChatGPT/Codex, Opus, Sonnet 4.6, Kimi, Grok, Gemini com thinking",
+        "Confiar no thinking mode adaptativo do modelo"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra negativa (nunca faça X) altamente acionável. Deve ir no início para evitar que o modelo de linguagem recomende CoT."
+      }
+    },
+    {
+      "principio": "Não use all caps; prefira instruções declarativas com motivação",
+      "justificativa": "All caps adiciona um sinal de risco: o modelo tenta fazer refusal da ideia ao invés de prestar atenção nela. Instruções declarativas com motivação superam ordens em caixa alta. A Anthropic recomenda linguagem direta com o modelo. 'Inclua X' é melhor que 'Never include X'.",
+      "exemplos_de_aplicacao": [
+        "Substituir 'ANALISE O RELATÓRIO' por 'Analise o relatório'",
+        "Usar 'Inclua a métrica' em vez de 'NUNCA omita a métrica'",
+        "Evitar 'or else' e linguagem de ameaça"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra negativa com recomendação de substituição. Deve ir no início para orientar a escrita de prompts."
+      }
+    },
+    {
+      "principio": "Não peça JSON, force JSON com schema (contrato de tipos obrigatórios)",
+      "justificativa": "Forçar um schema garante dado estruturado, que é extremamente mais eficaz de analisar ao longo do tempo do que dado não estruturado. Em sistemas encadeados (upstream/downstream, subagentes), se você não sabe o output que vai receber, o sistema consome mais tokens e é mais difícil de medir. Tipar a saída é obrigatório em pipelines.",
+      "exemplos_de_aplicacao": [
+        "Definir tipos obrigatórios para cada campo do output",
+        "Usar schema forçado em sistemas multiagente",
+        "Evitar free text em saídas que serão consumidas por outros sistemas"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra acionável central para pipelines. Deve orientar respostas sobre output de LLMs."
+      }
+    },
+    {
+      "principio": "Prefira contexto menor e certeiro a contexto gigantesco e ruidoso",
+      "justificativa": "Ter contexto de 1M-2M tokens não resolve se o needle in a haystack é ruim. Melhor ter 256 tokens bem gerenciados (proceduralmente ou em memórias) com progressive disclosure do que um contexto enorme onde você não consegue achar o dado. Dar muito contexto gera ainda mais noise.",
+      "exemplos_de_aplicacao": [
+        "Usar progressive disclosure em pipelines RAG",
+        "Gerenciar memórias procedurais ao invés de despejar tudo no contexto",
+        "Avaliar a qualidade da recuperação antes de aumentar o contexto"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio de gestão de contexto com impacto direto em arquitetura RAG. Deve ir no início."
+      }
+    },
+    {
+      "principio": "Use XML com tags canônicas (Anthropic como canônico, Gemini documentado no Vertex AI, OpenAI e Moonshot toleram)",
+      "justificativa": "O XML é usado literalmente por baixo dos panos na Anthropic para o modelo se comportar e encontrar thresholds e processos. O Gemini utiliza e documenta no Vertex AI. A OpenAI e a Moonshot toleram e levam em consideração. No pior cenário, sempre estruture com as três tags.",
+      "exemplos_de_aplicacao": [
+        "Estruturar prompts com <contexto>, <instrucao>, <output>",
+        "Separar background, dados, exemplos, restrições e domínio dentro de <contexto>",
+        "Usar XML em pipelines que integram múltiplos provedores de LLM"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Regra de estruturação com suporte documentado por múltiplos provedores. Deve orientar a resposta sobre estrutura de prompt."
+      }
+    },
+    {
+      "principio": "Tenha disciplina em cada prompt escrito",
+      "justificativa": "A teoria é simples (XML, output forçado, sem caps, sem step by step), mas a prática exige disciplina. É melhor respirar em cada prompt e encaixar um resultado muito melhor do que rodar em círculos com muitos prompts ruins. A palavra-chave da aula é disciplina.",
+      "exemplos_de_aplicacao": [
+        "Revisar cada prompt antes de enviar",
+        "Não acumular prompts sem avaliar a curácia",
+        "Seguir um processo (PRDs, spec kit, spectrum development) ao invés de vibe code puro"
+      ],
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Princípio meta que condensa a mensagem da aula. Deve orientar o comportamento do usuário."
+      }
+    }
+  ],
+  "citacoes_e_frases_marcantes": [
+    {
+      "frase": "Esqueça o AJA como especialista. Não vão ser tão enfáticos sobre isso, mas eu vou explicar do porquê. E pense passo a passo. Os modelos de 2026 odeiam esses truques. E pior que é verdade.",
+      "contexto": "Introdução da seção sobre o que parou de funcionar em prompt engineering",
+      "insight": "Condensa a tese central da aula: as técnicas que consagraram o prompt engineering como profissão se tornaram anti-patterns nos modelos de 2026.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação estilística que resume a tese, mas o conteúdo técnico já está nos conceitos e regras."
+      }
+    },
+    {
+      "frase": "É melhor você ter um contexto de 256 e aprender a gerenciar isso de forma procedural ou em memórias do que de fato você ter um puta contexto grande e você não conseguir utilizar o mesmo.",
+      "contexto": "Discussão sobre a ilusão do contexto gigantesco (1M-2M tokens)",
+      "insight": "Sintetiza o princípio de gestão de contexto: qualidade de recuperação supera volume de dados.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.2,
+        "justificativa_classificacao": "Citação memorável, mas o princípio já está formulado nas regras."
+      }
+    },
+    {
+      "frase": "Instruções declarativas com motivação superam ordem em caixa alta.",
+      "contexto": "Explicação sobre por que all caps não funciona e dispara refusal",
+      "insight": "Regra de ouro da escrita de prompts: declarativo com motivação > imperativo em caps.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Frase-regra altamente acionável que pode ser usada diretamente como resposta a queries sobre como escrever prompts."
+      }
+    },
+    {
+      "frase": "Não peça JSON. Force JSON. Isso é uma coisa muito importante.",
+      "contexto": "Seção sobre output forçado e schema como contrato",
+      "insight": "Regra curta e direta que muda o comportamento de quem escreve prompts.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Frase-regra acionável. Match direto com queries sobre output de LLMs."
+      }
+    },
+    {
+      "frase": "A teoria é simples e a prática exige disciplina. Essa é a parte perfeita. Essa palavra você deve literalmente guardar: disciplina em cada prompt que você escreve.",
+      "contexto": "Conclusão da aula, fechamento dos quatro pilares",
+      "insight": "A palavra-chave da aula é disciplina. A teoria (XML, output forçado, sem caps, sem step by step) é fácil de entender, mas exige disciplina para aplicar consistentemente.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "NAO_FATO_CHAVE",
+        "posicao_recomendada": "FIM",
+        "peso_reranking": 0.8,
+        "justificativa_classificacao": "Frase que encapsula a mensagem final. Posicionar no fim para reforço da mensagem principal."
+      }
+    }
+  ],
+  "perguntas_e_respostas": [
+    {
+      "pergunta": "XML é lenda ou realidade? Por que usar XML e não Markdown?",
+      "resposta": "É realidade. O XML é canônico na Anthropic (usado literalmente por baixo dos panos para o modelo encontrar thresholds e processos), utilizado e documentado pelo Gemini (Vertex AI) e tolerado/levado em consideração pela OpenAI e Moonshot. No XML você tem fronteiras explícitas: o modelo consegue entender facilmente qual é o contexto, qual é a instrução, qual é a saída, qual é a razão. Markdown é interessante, mas o XML oferece regiões delimitadas por eventos de abertura e fechamento que reduzem a ambiguidade. Use XML com tags canônicas; se não quiser, pelo menos estruture com contexto, instrução e output.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta e resposta diretas sobre a estrutura central da aula. Match ideal para RAG."
+      }
+    },
+    {
+      "pergunta": "O que parou de funcionar em prompt engineering nos modelos de 2026?",
+      "resposta": "Três coisas principais pararam de funcionar: (1) 'Think step by step' / 'pense passo a passo' — models de 2026 já têm thinking mode nativo e alocam extra thinking tokens internos; injetar CoT externo adiciona ruído. (2) All caps / CAIXA ALTA / linguagem agressiva — adiciona sinal de risco e dispara refusal ao invés de obediência. (3) A crença de que contexto gigantesco (1M-2M tokens) é o grande boom — se o needle in a haystack é ruim, o tamanho não ajuda; melhor contexto menor e certeiro. Além disso, pedir JSON de forma livre ao invés de forçar schema é um erro em sistemas encadeados.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta central da aula com resposta que lista os anti-patterns. Match direto com queries sobre o que evitar."
+      }
+    },
+    {
+      "pergunta": "Como estruturar um prompt com XML? Quais tags usar?",
+      "resposta": "Use três tags canônicas: <contexto> (background, dados, exemplos, restrições, domínio), <instrucao> (o pedido em si, o que você quer) e <output> (a forma como você quer a entrega). Exemplo: <contexto>Relatório financeiro Q3 2026, empresa SaaS.</contexto><instrucao>Identifique três sinais de risco. Cite a métrica e a página.</instrucao><output>Lista numerada. Cada item: métrica, página, risco em uma frase.</output>. Essas três tags, no pior cenário, devem estar sempre presentes. O XML funciona muito bem com Progressive Disclosure.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta prática com resposta template. Match ideal para queries de 'como fazer'."
+      }
+    },
+    {
+      "pergunta": "Por que não usar all caps no prompt?",
+      "resposta": "All caps causa atenção desnecessária ao modelo. Ao invés de obediência, o all caps adiciona um sinal de risco: o modelo tenta identificar substantivos e adjetivos naquela sentença para fazer refusal da ideia, ao invés de prestar atenção no fato. Instruções declarativas com motivação superam ordem em caixa alta. A Anthropic recomenda linguagem direta. 'Inclua X' é melhor que 'Never include X'. Evite todos os caps dentro do modelo.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta direta sobre anti-pattern com resposta mecanística. Match ideal para RAG."
+      }
+    },
+    {
+      "pergunta": "Qual a diferença entre pedir JSON e forçar JSON?",
+      "resposta": "Pedir JSON de forma livre resulta em free text com formatação variável. Forçar JSON significa definir um schema de tipos obrigatórios — um contrato de saída. O LLM vai obrigatoriamente entregar o dado na forma especificada. Isso é essencial em sistemas encadeados (upstream/downstream, subagentes) porque dado estruturado é extremamente mais eficaz de analisar ao longo do tempo. Se você não sabe o output que vai receber, o sistema consome mais tokens e é mais difícil de medir.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Pergunta sobre conceito central com resposta acionável. Match direto."
+      }
+    }
+  ],
+  "conexoes_externas": [
+    {
+      "referencia": "Anthropic (Claude / Opus / Sonnet 4.6)",
+      "como_se_relaciona": "Fonte canônica do uso de XML por baixo dos panos. A Anthropic recomenda linguagem direta com o modelo. O instrutor cita o modelo Opus 4.5 como marco temporal em que usava as técnicas antigas com bons resultados, antes de perceber que pararam de funcionar.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa importante para contexto, mas não é o núcleo da resposta. Útil para expansão."
+      }
+    },
+    {
+      "referencia": "Gemini / Vertex AI",
+      "como_se_relaciona": "O Gemini utiliza XML e isso é documentado no Vertex AI, incluindo como shippa essas features.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência que corrobora o uso de XML. Dado de suporte."
+      }
+    },
+    {
+      "referencia": "OpenAI / ChatGPT / Codex / Moonshot",
+      "como_se_relaciona": "A OpenAI e a Moonshot toleram/levam em consideração o uso de XML. ChatGPT e Codex são citados como reasoning models com thinking mode.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa de suporte."
+      }
+    },
+    {
+      "referencia": "Kimi / Grok",
+      "como_se_relaciona": "Citados como reasoning models com thinking mode habilitado (ou toggle on).",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referência externa de suporte."
+      }
+    },
+    {
+      "referencia": "Spectrum Development / PRDs / Spec Kit",
+      "como_se_relaciona": "Processos estruturados que o instrutor segue ao construir features, em oposição a 'vibe code' puro. Exemplos de abordagem disciplinada de desenvolvimento.",
+      "profundidade_mencionada": "superficial",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Referências metodológicas de suporte. Não são o foco da aula de prompt engineering."
+      }
+    },
+    {
+      "referencia": "Progressive Disclosure",
+      "como_se_relaciona": "Conceito de gestão de contexto que se conecta diretamente com a estrutura XML. O instrutor menciona que XML funciona muito bem com Progressive Disclosure.",
+      "profundidade_mencionada": "explicada",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Conceito externo conectado, mas já abordado nos conceitos nucleares. Referência de suporte."
+      }
+    }
+  ],
+  "fluxos_e_processos": [
+    {
+      "nome_do_processo": "Estruturação de prompt com XML canônico (contexto, instrução, output)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Abrir a tag <contexto> e inserir background, dados, exemplos, restrições e domínio",
+          "resultado_esperado": "O modelo identifica claramente qual informação é contextual e não confunde com instrução"
+        },
+        {
+          "ordem": 2,
+          "acao": "Abrir a tag <instrucao> e inserir o pedido em si — o que você quer que o modelo faça",
+          "resultado_esperado": "O modelo distingue o pedido do contexto, reduzindo ambiguidade"
+        },
+        {
+          "ordem": 3,
+          "acao": "Abrir a tag <output> e definir a forma exata da entrega (formato, campos, organização)",
+          "resultado_esperado": "O modelo retorna o dado na forma especificada, facilitando consumo downstream"
+        }
+      ],
+      "observacoes": "No pior cenário, sempre estruturar o prompt por pelo menos essas três tags. O XML é canônico na Anthropic, documentado no Gemini/Vertex AI, tolerado por OpenAI e Moonshot. Funciona muito bem com Progressive Disclosure. Markdown é interessante, mas XML tem fronteiras explícitas de abertura e fechamento.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável passo a passo para a prática central da aula. Deve ser recuperado e posicionado no início."
+      }
+    },
+    {
+      "nome_do_processo": "Forçar schema de output (contrato de tipos obrigatórios)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Definir o esquema de saída com os tipos obrigatórios de cada campo (contrato)",
+          "resultado_esperado": "O modelo sabe exatamente quais campos e formatos deve retornar"
+        },
+        {
+          "ordem": 2,
+          "acao": "Incluir o schema na instrução ou na tag <output> do prompt",
+          "resultado_esperado": "O modelo é forçado a retornar o dado na forma especificada, sem variação entre chamadas"
+        },
+        {
+          "ordem": 3,
+          "acao": "Consumir o output estruturado em pipelines downstream (análise, subagentes, produtos)",
+          "resultado_esperado": "Dado estruturado extremamente mais eficaz de analisar ao longo do tempo; menos tokens consumidos; medição confiável"
+        }
+      ],
+      "observacoes": "Não peça JSON, force JSON. Em sistemas encadeados (upstream/downstream, subagentes), o output forçado é obrigatório. Se você não sabe o output que vai receber, o sistema consome mais tokens e é mais difícil de medir.",
+      "classificacao_rag": {
+        "criticidade": "CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "INICIO",
+        "peso_reranking": 1.0,
+        "justificativa_classificacao": "Fluxo acionável para garantir saída estruturada. Essencial para pipelines RAG e multiagente."
+      }
+    },
+    {
+      "nome_do_processo": "Teste empírico de prompts entre modelos (A/B em tabs)",
+      "passos": [
+        {
+          "ordem": 1,
+          "acao": "Colocar a mesma mensagem em três diferentes tabs e/ou três diferentes modelos",
+          "resultado_esperado": "Observar o behavior de cada modelo"
+        },
+        {
+          "ordem": 2,
+          "acao": "Comparar se o behavior é o mesmo ou não entre os modelos",
+          "resultado_esperado": "Entendimento de como cada modelo está respondendo à mesma instrução"
+        },
+        {
+          "ordem": 3,
+          "acao": "Documentar as diferenças e ajustar o prompt conforme necessário",
+          "resultado_esperado": "Prompt mais robusto e assertivo para o modelo-alvo"
+        }
+      ],
+      "observacoes": "O instrutor recomenda fortemente que o aluno faça esses testes. É um processo de trabalho diário do instrutor. Esses testes são importantíssimos de você fazer.",
+      "classificacao_rag": {
+        "criticidade": "NAO_CRITICA",
+        "tipo": "FATO_CHAVE",
+        "posicao_recomendada": "MEIO",
+        "peso_reranking": 0.5,
+        "justificativa_classificacao": "Processo metodológico de suporte. Útil como prática recomendada, mas não é o núcleo da resposta técnica."
+      }
+    }
+  ],
+  "perguntas_que_ficam_abertas": [
+    "Quais são os critérios exatos para decidir quando usar contexto menor (256 tokens) versus contexto maior (1M-2M tokens) em situações onde o needle in a haystack é bom?",
+    "Como medir e avaliar a qualidade do needle in a haystack de um modelo específico antes de decidir o tamanho do contexto?",
+    "Quais são os limites e as boas práticas de memórias procedurais mencionadas como alternativa ao contexto gigantesco?",
+    "Como exatamente implementar Progressive Disclosure na prática em um pipeline RAG (além da menção conceitual)?",
+    "O instrutor menciona que vai ver 'um pouquinho mais sobre isso' na próxima aula — quais são os tópicos aprofundados na sequência?",
+    "Quais são os quatro pilares exatos mencionados na conclusão? (A aula lista: sem step by step, sem all caps, XML com tags canônicas, output forçado — mas não explicita como 'quatro pilares' formalmente)"
+  ],
+  "resumo_denso": "A aula aborda a evolução do prompt engineering de profissão para skill transversal do AI Native Engineer em 2026. O núcleo é a substituição de técnicas obsoletas por práticas adequadas aos reasoning models. Pararam de funcionar: 'think step by step' (modelos já têm thinking mode nativo com extra thinking tokens; CoT externo adiciona ruído), all caps e linguagem imperativa agressiva (disparam refusal ao invés de obediência; usar instruções declarativas com motivação e linguagem direta, como recomenda a Anthropic) e a ilusão do contexto gigantesco (1M-2M tokens não resolve se o needle in a haystack é ruim; preferir 256 tokens bem gerenciados proceduralmente ou em memórias com progressive disclosure). O que funciona: estruturar prompts com XML e tags canônicas — contexto (background, dados, exemplos, restrições, domínio), instrução (o pedido) e output (a forma da entrega) —, canônico na Anthropic, documentado no Gemini/Vertex AI e tolerado por OpenAI e Moonshot. Também é fundamental forçar schema de output (contrato de tipos obrigatórios) em vez de pedir JSON livre, especialmente em sistemas encadeados e subagentes. Quatro pilares: sem step by step, sem all caps, XML com tags canônicas e output forçado. A palavra-chave é disciplina: a teoria é simples, mas a prática exige disciplina em cada prompt escrito. Testar prompts em diferentes modelos e tabs é recomendado. Contextos menores e certeiros superam contextos grandes e ruidosos.",
+  "classificacao_rag_resumo_denso": {
+    "criticidade": "CRITICA",
+    "tipo": "NAO_FATO_CHAVE",
+    "posicao_recomendada": "INICIO",
+    "peso_reranking": 1.0,
+    "justificativa_classificacao": "Resumo denso é o mapa do conteúdo. Sempre posicionar no início do contexto RAG para orientar o modelo sobre o escopo geral antes de detalhes."
+  }
+}
