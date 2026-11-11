@@ -1,0 +1,47 @@
+# Recria mapa-mental/arquitetura.excalidraw a partir de um spec compacto.
+# python .claude/skills/excalidraw-diagram/scripts/excalidraw-gen.py <este arquivo> -o out.excalidraw
+title: "ShopAgent -- Arquitetura (Dia 4)"
+subtitle: "The Ledger (dado exato) + The Memory (significado) + crew de 3 agentes"
+direction: LR
+
+sections:
+  - {id: gen,   label: "1. Geração de dados"}
+  - {id: store, label: "2. Armazenamento"}
+  - {id: tools, label: "3. Tools (CrewAI @tool)"}
+  - {id: crew,  label: "4. Crew -- Process.sequential"}
+  - {id: ui,    label: "5. Interface"}
+
+nodes:
+  - {id: shadow,  section: gen,   slot: 0, color: yellow, label: "ShadowTraffic\n(Docker)"}
+  - {id: jsonl,   section: gen,   slot: 1, color: yellow, label: "reviews.jsonl\n(reviews em PT-BR)"}
+  - {id: pg,      section: store, slot: 0, color: blue,   label: "Postgres / Supabase\nTHE LEDGER\ncustomers · products · orders"}
+  - {id: qdrant,  section: store, slot: 1, color: green,  label: "Qdrant\nTHE MEMORY\nembeddings das reviews"}
+  - {id: sqltool, section: tools, slot: 0, color: gray,   label: "supabase_execute_sql\n(psycopg)"}
+  - {id: vectool, section: tools, slot: 1, color: gray,   label: "qdrant_semantic_search\n(FastEmbed + qdrant-client)"}
+  - {id: analyst, section: crew,  slot: 0, color: violet, label: "AnalystAgent\nanalista SQL"}
+  - {id: research, section: crew, slot: 1, color: violet, label: "ResearchAgent\npesquisa de experiência"}
+  - {id: reporter, section: crew, slot: 2, color: violet, label: "ReporterAgent\nsíntese executiva"}
+  - {id: eval,    section: crew,  slot: 3, color: red,    label: "eval_agent.py\nDeepEval (métricas) + LangFuse (traces)"}
+  - {id: chainlit, section: ui,   slot: 0, color: blue,   label: "Chainlit\n(chat, Dias 3-4)"}
+  - {id: fastapi, section: ui,    slot: 1, color: blue,   label: "FastAPI sidecar\nPOST /query → SSE"}
+  - {id: observatory, section: ui, slot: 2, color: blue,  label: "Observatory (Next.js)\n+ Commerce frontend"}
+
+frames:
+  - {id: crewframe, label: "CrewAI · Claude Haiku 4.5", nodes: [analyst, research, reporter]}
+
+edges:
+  - {from: shadow,   to: pg,       label: "pedidos sintéticos"}
+  - {from: jsonl,    to: qdrant,   label: "LlamaIndex (Dia 2)"}
+  - {from: sqltool,  to: pg,       label: "SQL"}
+  - {from: vectool,  to: qdrant,   label: "busca semântica"}
+  - {from: analyst,  to: sqltool}
+  - {from: research, to: vectool}
+  - {from: analyst,  to: research, label: "contexto"}
+  - {from: research, to: reporter, label: "contexto"}
+  - {from: chainlit, to: analyst,  label: "pergunta"}
+  - {from: fastapi,  to: research, label: "run_crew_with_emitter"}
+  - {from: fastapi,  to: observatory, label: "eventos SSE"}
+  - {from: eval,     to: crewframe, label: "avalia + rastreia", style: dashed, color: red}
+
+notes:
+  - text: "Nota: no Dia 2 o acesso aos bancos foi via MCP (Claude Code).\nNo Dia 4 as tools chamam Postgres/Qdrant direto."
